@@ -51,7 +51,7 @@ Built this yourself? Here's what you'd pay for each module separately:
 | **Universal Payment Adapter** | $2,000+      | Unified interface for 5 providers. Months saved.              |     |
 | **AI Chat + RAG Pipeline**    | $1,500+      | Vector embeddings, retrieval, chat UI with optimistic updates |     |
 | **ElevenLabs Voice**          | $800+        | Real-time TTS/STT with audio wave visualization               |     |
-| **Admin Dashboard & CMS**     | $1,000+      | Full CRUD for users, tickets, content. Not a DB viewer.       |     |
+| **super-admin Dashboard & CMS**     | $1,000+      | Full CRUD for users, tickets, content. Not a DB viewer.       |     |
 | **OWASP Security Audit**      | $3,000+      | Published PDF for enterprise sales closings                   |     |
 | **Total Value**               | **$8,800+**  | **You pay: $287** (Starter) — **96.74% off**                  |     |
 
@@ -63,13 +63,13 @@ Built this yourself? Here's what you'd pay for each module separately:
 
 Product idea + limited time. Need production infra on Day 1 to focus on core business logic.
 
-**You get:** Auth, payments, AI chat, admin panel, legal docs, deployment — pre-wired. Add your feature. Ship.
+**You get:** Auth, payments, AI chat, super-admin panel, legal docs, deployment — pre-wired. Add your feature. Ship.
 
 ### 👥 Small Teams (2–5 Devs)
 
 Skip the "infrastructure sprint." Go straight to feature development. Need a codebase everyone can onboard to fast.
 
-**You get:** AI-readable architecture docs, 18 workflow playbooks, typed everything, admin dashboard your non-technical co-founder uses from Day 1.
+**You get:** AI-readable architecture docs, 18 workflow playbooks, typed everything, super-admin dashboard your non-technical co-founder uses from Day 1.
 
 ### 🏢 Agencies & Consultancies (5+ Devs)
 
@@ -118,7 +118,7 @@ RSC + Server Actions architecture. Minimal client JavaScript. Server does the he
 4. **Server Actions** → auth check → Zod validation → Drizzle query → `revalidatePath()` + `revalidateTag(..., "max")`
 5. **Webhooks** → HMAC-SHA256 verified → durable event ID required → retry-safe `webhook_logs` claim → provider-resource upsert/dedup → synced to DB
 
-**Performance posture:** production config avoids unstable Next.js flags; independent reads parallelize via Promise.all(); Drizzle reads use explicit projections; webhook admin lists clamp to 100 rows; hydration-stable ChartContainer; fixed-aspect `next/image` assets preserve intrinsic ratios with explicit auto sizing.
+**Performance posture:** production config avoids unstable Next.js flags; independent reads parallelize via Promise.all(); Drizzle reads use explicit projections; webhook super-admin lists clamp to 100 rows; hydration-stable ChartContainer; fixed-aspect `next/image` assets preserve intrinsic ratios with explicit auto sizing.
 
 ---
 
@@ -212,7 +212,7 @@ Complete AI support infrastructure — chat to knowledge base:
 | **AI Intent Detection** | Gemini `classifyIntent()`               | Escalation, priority classification — any language                  |
 | **RAG Pipeline**        | `gemini-embedding-2-preview` + pgvector | Semantic search over your knowledge base                            |
 | **Multilingual Voice**  | ElevenLabs/Murf TTS + ElevenLabs STT    | Voice conversations with speech output and ElevenLabs transcription |
-| **Real-Time Sync**      | Supabase Realtime Broadcasts            | Live sync between user widget and admin                             |
+| **Real-Time Sync**      | Supabase Realtime Broadcasts            | Live sync between user widget and super-admin                             |
 | **Lazy Creation**       | Server Actions                          | Conversations created on first message — zero empty records         |
 | **Escalation**          | Support Tickets                         | AI escalates complex issues to human queue                          |
 | **Lifecycle**           | Archive / Unarchive / Delete            | Full management flow with defensive deletion safeguards             |
@@ -235,9 +235,9 @@ Built-in referral tracking with full attribution:
 - **Dynamic Chart Loading** — `next/dynamic` for Recharts (~100-150KB savings)
 - **Real-Time Sync** — Supabase Realtime subscriptions
 
-### 🛡️ Admin Dashboard (17 Modules / Super Admin RBAC)
+### 🛡️ super-admin Dashboard (17 Modules / Super-Admin RBAC)
 
-Full-featured admin panel at `/super-admin` — no third-party tools. All 17 modules feature standardized Glassmorphism 2.0 `CardHeader` layouts, client-side filtering, and unified CSV export.
+Full-featured super-admin panel at `/super-admin` — no third-party tools. All 17 modules feature standardized Glassmorphism 2.0 `CardHeader` layouts, client-side filtering, and unified CSV export.
 
 - 👥 **User Management** — Search, metrics, roles, subscription status, org hierarchy badges, deletion (via centralized `account-deletion` service), super-admin shielding, and automatic waitlist-to-profile metadata synchronization.
 - 🏢 **Organization Management** — List, search, members, deletion
@@ -273,17 +273,17 @@ Security isn't a feature you add later. It's in every layer:
 | **Error Containment**    | Generic translated API/action failures; no Zod `flatten()` payloads or raw provider errors                                                                                                                                       | Schema disclosure, noisy UX, support escalations         |
 | **Session Management**   | Supabase Auth with auto-refresh                                                                                                                                                                                                  | Session hijacking, token expiry                          |
 | **QStash Security**      | Triple-guard bypass constraints (`QSTASH_ALLOW_DEV_BYPASS`)                                                                                                                                                                      | Unauthorized background job execution                    |
-| **Step-Up Auth**         | Server-side password re-verification via `FormData` for high-risk actions (MFA disablement) to prevent log leakage                                                               | Account takeover, log-exposure of secrets                |
-| **AAL Enforcement**      | Middleware blocks `/dashboard` until TOTP done; administrative bypassing restricted to secure server actions                                                                     | MFA bypass                                               |
-| **WebAuthn Auditing**    | Challenge lifecycle persistence (`status`) creates immutable audit trails for passkey events                                                                                     | Repudiation of authentication events                     |
+| **Step-Up Auth**         | Server-side password re-verification via `FormData` for high-risk actions (MFA disablement) to prevent log leakage                                                                                                               | Account takeover, log-exposure of secrets                |
+| **AAL Enforcement**      | Middleware blocks `/dashboard` until TOTP done; administrative bypassing restricted to secure server actions                                                                                                                     | MFA bypass                                               |
+| **WebAuthn Auditing**    | Challenge lifecycle persistence (`status`) creates immutable audit trails for passkey events                                                                                                                                     | Repudiation of authentication events                     |
 | **CSRF Protection**      | HMAC-bound double-submit cookie with root-level client context, authenticated page-route token seeding, `csrfFetch()` for browser mutations, and same-origin oRPC CSRF headers; guest chat remains public only without a session | Cross-site request forgery                               |
-| **Impersonation State**  | HMAC-signed `impersonation-context` cookie with read-time admin/target revalidation                                                                                                                                              | Local cookie tampering and stale target privilege drift  |
+| **Impersonation State**  | HMAC-signed `impersonation-context` cookie with read-time super-admin/target revalidation                                                                                                                                              | Local cookie tampering and stale target privilege drift  |
 | **SSRF Protection**      | `lib/security/ssrf.ts` blocks private IPs, metadata, and provider-returned Murf audio URLs                                                                                                                                       | Server-Side Request Forgery                              |
 | **XSS Protection**       | `lib/security/xss.ts` input sanitization + CSP nonces                                                                                                                                                                            | Cross-site scripting (XSS)                               |
 | **Crypto Security**      | `lib/security/crypto.ts` — zero `Math.random()` in server code                                                                                                                                                                   | Predictable token generation                             |
 | **Credit Guard**         | `p_amount > 0` check in `deduct_credits()`                                                                                                                                                                                       | Credit inflation via negatives                           |
 | **Profiles Lock**        | RLS blocks 6 billing fields from user UPDATEs                                                                                                                                                                                    | Privilege escalation                                     |
-| **Cursor Pagination**    | All admin queries cursor-based                                                                                                                                                                                                   | Memory exhaustion                                        |
+| **Cursor Pagination**    | All super-admin queries cursor-based                                                                                                                                                                                                   | Memory exhaustion                                        |
 | **Invoice Lockdown**     | INSERT restricted to `service_role` + `amount > 0` CHECK                                                                                                                                                                         | User-fabricated or negative invoices                     |
 | **Storage Scoping**      | `post-images` INSERT scoped to user folder; upload object extensions derive from validated MIME type                                                                                                                             | Cross-user file uploads and active-content confusion     |
 | **CI Build Gating**      | `build: needs: [quality]` — lint + type-check first                                                                                                                                                                              | Deploying broken code                                    |
@@ -361,7 +361,7 @@ Independent newsletter subscription infrastructure — decoupled from waitlist a
 - 📧 **Public Subscription** — `subscribeToNewsletter` server action with IP-based rate limiting and Zod input validation
 - 🔁 **Idempotent Signup** — Duplicate email submissions return success without creating duplicate records
 - 📊 **Source Tracking** — `source` column tracks subscription origin (`website`, `landing_page`, `footer`)
-- 🛡️ **Admin Management** — Dedicated `/super-admin/newsletter` interface with subscriber CRUD and oversight
+- 🛡️ **Super-Admin Management** — Dedicated `/super-admin/newsletter` interface with subscriber CRUD and oversight
 - ⚙️ **13 i18n Templates** — Welcome, Password Reset, Receipt, Trial Expiring, Purchase Confirmation, Waitlist Approved, Onboarding Day 3, Org Joined, Credits Low, Payment Failed, Weekly Digest, and more.
 - 🎨 **Brand-Consistent UI** — `NewsletterForm` component with `motion/react` success/error states and `next-intl` label resolution
 
@@ -382,7 +382,7 @@ Built-in team/org system with role-based access:
 - 🔑 **API Key Management** — Secure developer keys with SHA-256 hashing, scopes, rate limits, and usage tracking
 - 📊 **Usage Analytics** — `api_usage_logs` for tracking API consumption, status codes, and latency
 - 📖 **API Documentation** — OpenAPI 3.0.3 with Scalar interactive docs
-- 🩺 **Health Endpoint** — `/api/health` and public oRPC health expose minimal liveness; admin-only health surfaces show dependency readiness
+- 🩺 **Health Endpoint** — `/api/health` and public oRPC health expose minimal liveness; super-admin-only health surfaces show dependency readiness
 - 🔄 **Onboarding Flow** — Multi-step wizard with Enter key progression, `useCallback`-stabilized refs, dynamic `config.app.shortName` branding
 - ♻ **Keyboard Accessibility** — Enter key on all dialogs/modals/forms, `CornerDownLeft` indicators, keyboard-only operation across entire app
 - 🔍 **i18n Validation** — `find-missing-locale-keys.ts` + `find-missing-translations.ts` with automated reporting
@@ -546,16 +546,16 @@ Edit this file → entire app updates. Header logo to email footer. No search-an
 
 /app
   /actions                 # ⚡ Server Actions (mutations, form handlers)
-    /api                     # 🌐 API Routes (REST, webhooks, admin, billing, support, upload)
+    /api                     # 🌐 API Routes (REST, webhooks, super-admin, billing, support, upload)
     /webhooks              #    Payment webhook handlers
-    /admin                 #    Admin-only endpoints
+    /super-admin           #    Super-Admin-only endpoints
     /billing               #    Checkout, portal, subscription
     /support               #    AI chat, RAG, voice, tickets
   /(auth)                  # 🔐 Auth Pages (login, signup, forgot/reset password, invite, verified)
   /(marketing)             # 📢 Public Pages (landing, pricing, blog, legal)
   /(protected)             # 🛡️ Authenticated Routes
-    /dashboard             #    Home, settings, projects, support, admin
-    /super-admin           # 🛡️ Admin Panel Pages
+    /dashboard             #    Home, settings, projects, support
+    /super-admin           # 🛡️ super-admin Panel Pages
     /billing               #    Subscription management
     /onboarding            #    Multi-step setup wizard
 
@@ -569,7 +569,7 @@ Edit this file → entire app updates. Header logo to email footer. No search-an
   /marketing               # 📢 Landing Page Components
   /providers               # 🔌 Global Context Providers
   /seo                     # 🔍 Metadata & JSON-LD Scripts
-  /super-admin             # 🛡️ Admin Panel UI Modules
+  /super-admin             # 🛡️ super-admin Panel UI Modules
   /support                 # 💬 Live Chat Widget & Tickets
   /ui                      # 🎨 shadcn/ui Design System (57 components)
 
@@ -659,7 +659,7 @@ Edit this file → entire app updates. Header logo to email footer. No search-an
 | **Dashboard Analytics**     |                       ✅ Built-in                        |       ❌       |       ❌       |       ❌       | ⏳ Weeks  |
 | **oRPC Type-Safe API**      |                       ✅ Built-in                        |       ❌       |       ❌       |       ❌       | ⏳ Weeks  |
 | **AI Legal Generator**      |                            ✅                            |       ❌       |       ❌       |       ❌       |    ❌     |
-| **Admin Dashboard**         |                 ✅ Full + Impersonation                  |    ⚠️ Basic    |       ✅       |       ❌       | ⏳ Weeks  |
+| **super-admin Dashboard**         |                 ✅ Full + Impersonation                  |    ⚠️ Basic    |       ✅       |       ❌       | ⏳ Weeks  |
 | **E2E + Unit Tests + CI**   | ✅ 865+ test definitions across 75+ unit test files + CI |       ❌       |    ⚠️ Basic    |       ❌       |  ⏳ Days  |
 | **Rate Limiting + Breaker** |                     ✅ Edge + Redis                      |       ❌       |       ❌       |       ❌       |  ⏳ Days  |
 | **Seat-Based Billing**      |                  ✅ Stripe-native + DB                   |       ❌       |       ❌       |       ❌       |  ⏳ Days  |

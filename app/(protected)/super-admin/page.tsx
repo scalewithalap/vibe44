@@ -20,7 +20,7 @@ import {
 } from "@/lib/db/schema";
 import { sql } from "drizzle-orm";
 import { getTranslations } from "next-intl/server";
-import { requireAdmin } from "@/app/actions/admin/_shared";
+import { requireAdmin } from "@/app/actions/super-admin/_shared";
 import { redirect } from "next/navigation";
 import { formatCompactCurrency } from "@/lib/utils";
 
@@ -116,7 +116,7 @@ export default async function SuperAdminDashboardPage() {
           <p className="text-muted-foreground font-medium flex flex-col items-center gap-2 text-center">
             <span>More detailed analytics components can be added here.</span>
             <span className="text-sm opacity-70">
-              See the `actions/admin` and `components/super-admin` folders for
+              See the `actions/super-admin` and `components/super-admin` folders for
               available charts.
             </span>
           </p>

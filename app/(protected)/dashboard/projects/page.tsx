@@ -17,7 +17,7 @@ import { generatePageMetadata } from "@/lib/seo";
 import { getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
 import { requireUser } from "@/lib/auth/server";
-import { getEffectiveUserId } from "@/lib/admin/impersonation";
+import { getEffectiveUserId } from "@/lib/super-admin/impersonation";
 import { db } from "@/lib/db";
 import { profiles } from "@/lib/db/schema";
 import { eq } from "drizzle-orm";

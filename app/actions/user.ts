@@ -36,7 +36,7 @@ import {
 } from "@/lib/validations/user";
 import { getTranslations } from "next-intl/server";
 import { eq } from "drizzle-orm";
-import { getEffectiveUserId } from "@/lib/admin/impersonation";
+import { getEffectiveUserId } from "@/lib/super-admin/impersonation";
 import { z } from "zod";
 import { cachedQuery, CACHE_TAGS, CACHE_TTL } from "@/lib/config/cache";
 

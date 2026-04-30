@@ -39,10 +39,10 @@ import {
   clearImpersonationCookie,
   getImpersonationContext,
   type ImpersonationContext,
-} from "@/lib/admin/impersonation";
+} from "@/lib/super-admin/impersonation";
 import { getTranslations } from "next-intl/server";
 import { createServiceRoleClient } from "@/lib/supabase/server";
-import { verifyAdmin } from "@/lib/admin";
+import { verifyAdmin } from "@/lib/super-admin";
 import type { ActionResult } from "@/lib/types/action-result";
 
 // =============================================================================

@@ -21,7 +21,7 @@ import { createRateLimitResponse } from "@/lib/ratelimit";
 import { getDefaultTierId } from "@/lib/config/pricing";
 import { log } from "@/lib/system/logger";
 import { captureError } from "@/lib/system/sentry";
-import { getEffectiveUserId } from "@/lib/admin/impersonation";
+import { getEffectiveUserId } from "@/lib/super-admin/impersonation";
 
 export const dynamic = "force-dynamic";
 

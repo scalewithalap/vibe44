@@ -35,7 +35,7 @@ import { getClientIp } from "@/lib/utils";
 import { getTranslations } from "next-intl/server";
 import { rateLimit, isRateLimitingEnabled } from "@/lib/ratelimit";
 import { getDefaultTierId } from "@/lib/config/pricing";
-import { verifyAdmin } from "@/lib/admin";
+import { verifyAdmin } from "@/lib/super-admin";
 import { isWaitlistEnabled } from "@/lib/config/app";
 import { revalidatePath } from "next/cache";
 import { log } from "@/lib/system/logger";

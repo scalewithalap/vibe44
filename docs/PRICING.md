@@ -15,7 +15,7 @@ One-time purchase. No monthly fees. No per-seat SaaS tax. Pay once, own forever,
 | **Commercial Rights**     | ✅                | ✅                           | ✅                          |
 | **Payment Providers (5)** | ✅                | ✅                           | ✅                          |
 | **AI Chat + RAG + Voice** | ✅                | ✅                           | ✅                          |
-| **Admin Panel + CMS**     | ✅                | ✅                           | ✅                          |
+| **super-admin Panel + CMS**     | ✅                | ✅                           | ✅                          |
 | **Multi-Tenancy (RBAC)**  | ✅                | ✅                           | ✅                          |
 | **Affiliate System**      | ✅                | ✅                           | ✅                          |
 | **OWASP Security Audit**  | ✅                | ✅                           | ✅                          |
@@ -52,6 +52,6 @@ Built this yourself? Here's what you'd pay for each module separately:
 | **Universal Payment Adapter** | $2,000+      | Unified interface for 5 providers. Months saved.              |
 | **AI Chat + RAG Pipeline**    | $1,500+      | Vector embeddings, retrieval, chat UI with optimistic updates |
 | **ElevenLabs Voice**          | $800+        | Real-time TTS/STT with audio wave visualization               |
-| **Admin Dashboard & CMS**     | $1,000+      | Full CRUD for users, tickets, content. Not a DB viewer.       |
+| **super-admin Dashboard & CMS**     | $1,000+      | Full CRUD for users, tickets, content. Not a DB viewer.       |
 | **OWASP Security Audit**      | $3,000+      | Published PDF for enterprise sales closings                   |
 | **Total Value**               | **$8,800+**  | **You pay: $287** (Starter) — **96.74% off**                  |     |

@@ -8,7 +8,7 @@
  * =============================================================================
  */
 
-import { getOrganizations } from "@/app/actions/admin";
+import { getOrganizations } from "@/app/actions/super-admin";
 import { AdminPageShell } from "@/components/super-admin/common/page-shell";
 import { OrganizationsTable } from "@/components/super-admin/organizations/organizations-table";
 import { Card, CardContent } from "@/components/ui/card";

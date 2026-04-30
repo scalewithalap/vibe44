@@ -56,7 +56,7 @@ import {
   approveAffiliate,
   rejectAffiliate,
   processAffiliatePayout,
-} from "@/app/actions/admin";
+} from "@/app/actions/super-admin";
 import { useTranslations } from "next-intl";
 
 /** Narrow type for dynamic translation keys (template literals not inferrable at compile time). */

@@ -39,7 +39,7 @@ import { cachedQuery, CACHE_TAGS, CACHE_TTL } from "@/lib/config/cache";
  */
 
 import { requireUser } from "@/lib/auth/server";
-import { getEffectiveUserId } from "@/lib/admin/impersonation";
+import { getEffectiveUserId } from "@/lib/super-admin/impersonation";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { db } from "@/lib/db/drizzle";
 import { invoices, activityLogs, profiles } from "@/lib/db/schema";

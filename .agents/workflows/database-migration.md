@@ -75,7 +75,7 @@ export const newTableUserIdCreatedAtIdx = index(
 ).on(newTable.userId, newTable.createdAt);
 ```
 
-**Partial** (RLS admin checks):
+**Partial** (RLS super-admin checks):
 
 ```sql
 CREATE INDEX IF NOT EXISTS idx_new_table_role_filter

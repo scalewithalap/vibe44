@@ -101,21 +101,21 @@ test.describe("Admin API Endpoints", () => {
   test("admin users API returns 403 for unauthenticated requests", async ({
     request,
   }) => {
-    const response = await request.get("/api/admin/users");
+    const response = await request.get("/api/super-admin/users");
     expect(response.status()).toBe(403);
   });
 
   test("admin support-tickets API returns 403 for unauthenticated requests", async ({
     request,
   }) => {
-    const response = await request.get("/api/admin/support-tickets");
+    const response = await request.get("/api/super-admin/support-tickets");
     expect(response.status()).toBe(403);
   });
 
   test("admin conversations API returns 403 for unauthenticated requests", async ({
     request,
   }) => {
-    const response = await request.get("/api/admin/conversations");
+    const response = await request.get("/api/super-admin/conversations");
     expect(response.status()).toBe(403);
   });
 });

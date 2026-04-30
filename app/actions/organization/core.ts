@@ -13,7 +13,7 @@ import { db } from "@/lib/db";
 import { getTranslations } from "next-intl/server";
 import { orgMembers, profiles, organizations } from "@/lib/db/schema";
 import { eq, and, desc } from "drizzle-orm";
-import { getEffectiveUserId } from "@/lib/admin/impersonation";
+import { getEffectiveUserId } from "@/lib/super-admin/impersonation";
 import { logActivity } from "@/lib/activity";
 import type { ActionResult } from "@/lib/types/action-result";
 import { isOrganizationsEnabled } from "@/lib/config/app";

@@ -86,7 +86,7 @@ getAIProvider().streamChat() responds grounded in context
 
 ### Knowledge Base Management
 
-Super Admin → Knowledge Base:
+Super-Admin → Knowledge Base:
 
 | Operation     | Action                            |
 | :------------ | :-------------------------------- |
@@ -126,7 +126,7 @@ The Universal AI Provider generates versioned legal documents (Privacy Policy, T
 
 | Step                 | What Happens                                                                                            |
 | :------------------- | :------------------------------------------------------------------------------------------------------ |
-| 1. Admin triggers    | `generateLegalDocAction(type, locale)` in `app/actions/admin/legal.ts`                                  |
+| 1. Super-Admin triggers    | `generateLegalDocAction(type, locale)` in `app/actions/super-admin/legal.ts`                                  |
 | 2. AI provider call  | `getAIProvider().generateStructuredOutput()`, `temperature: 0.3`                                        |
 | 3. Structured output | `responseMimeType: "application/json"` + `responseSchema` → `{ title, content }`                        |
 | 4. Personalization   | `LegalDocContext` injects `companyName`, `companyUrl`, `supportEmail`, `jurisdiction` from `config.app` |

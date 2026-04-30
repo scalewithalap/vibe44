@@ -104,7 +104,7 @@ node dist/index.js --dry-run --yes --skip-install --skip-db
 - Payment webhooks must claim `webhook_logs(provider, event_id)` before mutation and respect unique provider subscription/payment IDs.
 - Account deletion must go through `performAccountDeletion` from `@/lib/services/account-deletion`.
 - Provider-returned media URLs must pass SSRF checks before server-side fetches.
-- Super-Admin aggregate logic (e.g. merging subscriptions and one-time purchases) must reside in dedicated actions (e.g., `app/actions/admin/transactions.ts`) guarded by `requireAdmin()`.
+- Super-Admin aggregate logic (e.g. merging subscriptions and one-time purchases) must reside in dedicated actions (e.g., `app/actions/super-admin/transactions.ts`) guarded by `requireAdmin()`.
 
 ## Frontend Patterns
 

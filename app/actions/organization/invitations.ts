@@ -21,7 +21,7 @@ import { eq, and, desc, count } from "drizzle-orm";
 import { sendEmail } from "@/lib/email";
 import { config } from "@/lib/config";
 import { logActivity } from "@/lib/activity";
-import { getEffectiveUserId } from "@/lib/admin/impersonation";
+import { getEffectiveUserId } from "@/lib/super-admin/impersonation";
 import type { ActionResult } from "@/lib/types/action-result";
 import {
   createInvitationSchema,

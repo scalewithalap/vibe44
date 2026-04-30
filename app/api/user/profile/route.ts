@@ -13,7 +13,7 @@ import { createClient } from "@/lib/auth/server";
 import { db } from "@/lib/db";
 import { profiles } from "@/lib/db/schema";
 import { eq } from "drizzle-orm";
-import { getEffectiveUserId } from "@/lib/admin/impersonation";
+import { getEffectiveUserId } from "@/lib/super-admin/impersonation";
 import { z } from "zod";
 import { getTranslations } from "next-intl/server";
 import { log } from "@/lib/system/logger";

@@ -38,7 +38,7 @@ interface ConversationStats {
  * Monitoring dashboard for AI-user interactions.
  *
  * ARCHITECTURE:
- * - **Client-Side Data**: Fetches ticket stats from `/api/admin/support-tickets`.
+ * - **Client-Side Data**: Fetches ticket stats from `/api/super-admin/support-tickets`.
  * - **Glassmorphism 2.0**: Stats cards use standard glassmorphic style.
  */
 export default function AdminConversationsPage() {
@@ -55,7 +55,7 @@ export default function AdminConversationsPage() {
 
   const fetchStats = async () => {
     try {
-      const res = await fetch("/api/admin/conversations");
+      const res = await fetch("/api/super-admin/conversations");
       if (res.ok) {
         const data = await res.json();
         // Compute stats from AI conversation data

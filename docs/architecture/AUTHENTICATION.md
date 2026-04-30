@@ -216,26 +216,26 @@ When changing passwords from `Dashboard → Settings`:
 | Role          | Access                                                     |
 | :------------ | :--------------------------------------------------------- |
 | `user`        | Dashboard, billing, settings, projects, orgs, AI chat      |
-| `super-admin` | Everything + 17-module modular admin panel + impersonation |
+| `super-admin` | Everything + 17-module modular super-admin panel + impersonation |
 
-> `profiles.role` column. Value is `super-admin` (**hyphenated**) — `admin` and `super_admin` are invalid.
+> `profiles.role` column. Value is `super-admin` (**hyphenated**) — `super-admin` and `super_admin` are invalid.
 
 ### Organization Roles
 
 | Role     | Permissions                       |
 | :------- | :-------------------------------- |
 | `owner`  | Full control, billing, delete org |
-| `admin`  | Manage members, settings          |
+| `super-admin`  | Manage members, settings          |
 | `member` | View and participate              |
 
 Stored in `org_members.role`. Independent of platform roles.
 
 ### Super-Admin Protections
 
-- Self-shielding — cannot be deleted via admin UI
-- Impersonation — HMAC-signed cookie-based context, 1h auto-expiry, read-time admin/target revalidation, context propagation via `x-impersonating-*` headers, `getEffectiveUserId()` isolation. Signing uses `IMPERSONATION_COOKIE_SECRET`, falling back to `NEXT_AUTH_SECRET` or `CSRF_SECRET`.
+- Self-shielding — cannot be deleted via super-admin UI
+- Impersonation — HMAC-signed cookie-based context, 1h auto-expiry, read-time super-admin/target revalidation, context propagation via `x-impersonating-*` headers, `getEffectiveUserId()` isolation. Signing uses `IMPERSONATION_COOKIE_SECRET`, falling back to `NEXT_AUTH_SECRET` or `CSRF_SECRET`.
 - All actions → `activity_logs` (36 typed categories)
-- Every admin page checks `role === 'super-admin'`
+- Every super-admin page checks `role === 'super-admin'`
 
 ---
 
@@ -254,7 +254,7 @@ CREATE POLICY "Users can insert own data"
   ON [table] FOR INSERT
   WITH CHECK ((select auth.uid()) = user_id);
 
--- Admin override
+-- Super-Admin override
 CREATE POLICY "Admins can view all"
   ON [table] FOR SELECT
   USING (
@@ -285,7 +285,7 @@ CREATE POLICY "Admins can view all"
 When `isWaitlistEnabled()` is `true`, the system enforces a "Waitlist Only" mode:
 
 1. **Auth Callback Enforcement**: The callback route (`app/auth/callback/route.ts`) queries the `waitlist_subscribers` table for the authenticating user's email.
-2. **Real-time Deletion**: If the user is **not approved**, their Supabase Auth account is immediately deleted via the `service_role` admin client to prevent ghost account accumulation.
+2. **Real-time Deletion**: If the user is **not approved**, their Supabase Auth account is immediately deleted via the `service_role` super-admin client to prevent ghost account accumulation.
 3. **User Feedback**: The user is redirected to the signup page with a localized `waitlist_not_approved` error toast.
 
 ### Profile Metadata Synchronization

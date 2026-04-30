@@ -11,7 +11,7 @@
  * =============================================================================
  */
 
-import admin from "./admin/en";
+import superAdmin from "./super-admin/en";
 import auth from "./auth/en";
 import billing from "./billing/en";
 import common from "./common/en";
@@ -35,7 +35,7 @@ const messages = {
   ...projects,
   ...marketing,
   ...dashboard,
-  ...admin,
+  ...superAdmin,
   ...legal,
   ...form,
   ...authHead,

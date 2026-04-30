@@ -69,7 +69,7 @@ All 32 tables have RLS enabled with data isolation policies.
 | :------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | User reads own data  | `USING ((select auth.uid()) = user_id)`                                                                                                                        |
 | User writes own data | `WITH CHECK ((select auth.uid()) = user_id)`                                                                                                                   |
-| Admin override       | `EXISTS (SELECT 1 FROM profiles WHERE id = (select auth.uid()) AND role = 'super-admin')`                                                                      |
+| Super-Admin override       | `EXISTS (SELECT 1 FROM profiles WHERE id = (select auth.uid()) AND role = 'super-admin')`                                                                      |
 | Org membership       | `EXISTS (SELECT 1 FROM org_members WHERE org_id = [table].org_id AND user_id = (select auth.uid()))`                                                           |
 | Avatar Upload        | ✅ — Resolved storage `403` by migrating `api/user/avatar` to `service_role` client (bypassing RLS) while maintaining identity verification via session check. |
 
@@ -97,8 +97,8 @@ effective user.
 
 ### Super-Admin Protection
 
-- Self-shielding — super-admin accounts cannot be deleted via admin UI
-- Impersonation — HMAC-signed cookie context, 1-hour auto-expiry, read-time admin/target revalidation, audit trail
+- Self-shielding — super-admin accounts cannot be deleted via super-admin UI
+- Impersonation — HMAC-signed cookie context, 1-hour auto-expiry, read-time super-admin/target revalidation, audit trail
 - Context propagation — `proxy.ts` injects `x-impersonating-*` headers for Server Components and audit logging
 - `getEffectiveUserId()` — read/write isolation during impersonation; `PATCH /api/user/profile` correctly targets the impersonated user context
 - Layout Synchronization — Reactive CSS variables (`--topbar-height`) manage real-time UI reflow across decoupled components (Sidebar, Banner) to eliminate jitter during session transitions
@@ -148,7 +148,7 @@ if (!parsed.success) {
 }
 ```
 
-**Verified:** No action accepts raw, unvalidated input. No schema uses `z.any()` or `z.unknown()` without refinement. API and Server Action responses across user, support, developer, admin, checkout, upload, and voice surfaces are sanitized to remove verbose Zod validation error strings and use centralized i18n/domain keys, preventing internal schema structures or provider details from leaking. Guest checkout, passkey login, and account deletion failures return stable user-facing messages while preserving root causes in server logs and Sentry.
+**Verified:** No action accepts raw, unvalidated input. No schema uses `z.any()` or `z.unknown()` without refinement. API and Server Action responses across user, support, developer, super-admin, checkout, upload, and voice surfaces are sanitized to remove verbose Zod validation error strings and use centralized i18n/domain keys, preventing internal schema structures or provider details from leaking. Guest checkout, passkey login, and account deletion failures return stable user-facing messages while preserving root causes in server logs and Sentry.
 
 Upload signing validates bucket, declared MIME type, and size metadata before issuing a Supabase signed upload URL. Stored object extensions are derived from the validated MIME allowlist, not the client-provided filename, so `invoice.html` with `application/pdf` stores as `.pdf` or fails if no safe mapping exists. Production bucket MIME and size policies remain mandatory server-side enforcement for direct browser-to-storage uploads.
 
@@ -276,7 +276,7 @@ Limits defined in `lib/config/pricing.ts` — single source of truth.
 
 Beyond the edge middleware, an exhaustive inline `checkRateLimit(request)` higher-order function pattern enforces rate limiting at the route handler level.
 
-**Verified:** Enforced across 56+ public and authenticated API route files, including Admin `/api/admin/*` and User-management `/api/user/*` endpoints, securing sensitive mutations and query paths from burst abuse.
+**Verified:** Enforced across 56+ public and authenticated API route files, including Super-Admin `/api/super-admin/*` and User-management `/api/user/*` endpoints, securing sensitive mutations and query paths from burst abuse.
 
 ### Circuit Breaker
 
@@ -354,7 +354,7 @@ Backend reads use explicit Drizzle projections instead of bare `.select()`. Dash
 
 `logAuthEvent()` records all events. `checkAndAlertBruteForce()` triggers on sliding window threshold breach.
 
-**Security Dashboard** — real-time in Super Admin: stat cards, paginated event table with severity badges, time-range filtering (24h/7d/30d).
+**Security Dashboard** — real-time in Super-Admin: stat cards, paginated event table with severity badges, time-range filtering (24h/7d/30d).
 
 ---
 
@@ -379,17 +379,17 @@ Backend reads use explicit Drizzle projections instead of bare `.select()`. Dash
 
 | Secret                | Rotation                | Owner          | Notes                                |
 | :-------------------- | :---------------------- | :------------- | :----------------------------------- |
-| `SUPABASE_SECRET_KEY` | On compromise           | Platform admin | Dashboard → Settings → API Keys      |
-| Stripe API key        | Quarterly / compromise  | Billing admin  | Dashboard → Developers → Roll        |
-| Creem API key         | Quarterly / compromise  | Billing admin  | Dashboard → API Settings             |
-| Polar access token    | Quarterly / compromise  | Billing admin  | Dashboard → Settings → API           |
-| Dodo API key          | Quarterly / compromise  | Billing admin  | Dashboard → API Keys                 |
-| LemonSqueezy API key  | Quarterly / compromise  | Billing admin  | Dashboard → Settings → API           |
-| Webhook secrets (×5)  | On compromise           | Billing admin  | Update provider + env simultaneously |
+| `SUPABASE_SECRET_KEY` | On compromise           | Platform super-admin | Dashboard → Settings → API Keys      |
+| Stripe API key        | Quarterly / compromise  | Billing super-admin  | Dashboard → Developers → Roll        |
+| Creem API key         | Quarterly / compromise  | Billing super-admin  | Dashboard → API Settings             |
+| Polar access token    | Quarterly / compromise  | Billing super-admin  | Dashboard → Settings → API           |
+| Dodo API key          | Quarterly / compromise  | Billing super-admin  | Dashboard → API Keys                 |
+| LemonSqueezy API key  | Quarterly / compromise  | Billing super-admin  | Dashboard → Settings → API           |
+| Webhook secrets (×5)  | On compromise           | Billing super-admin  | Update provider + env simultaneously |
 | `NEXT_AUTH_SECRET`    | On compromise           | DevOps         | Requires user re-authentication      |
 | `CSRF_SECRET`         | On deploy (recommended) | DevOps         | No user impact — sessions valid      |
-| `GEMINI_API_KEY`      | On compromise           | AI admin       | Cloud Console → Credentials          |
-| Upstash Redis creds   | On compromise           | Platform admin | Upstash Console → Database           |
+| `GEMINI_API_KEY`      | On compromise           | AI super-admin       | Cloud Console → Credentials          |
+| Upstash Redis creds   | On compromise           | Platform super-admin | Upstash Console → Database           |
 | JWT signing key       | Managed by Supabase     | N/A            | Auto-rotated internally              |
 
 **Rotation Procedure:**
@@ -409,7 +409,7 @@ Backend reads use explicit Drizzle projections instead of bare `.select()`. Dash
 | :------------ | :--------- | ----: | ----: | :------------------------------------------------------------- |
 | Unit          | Vitest     |  75+ |  865+ | Actions, utilities, config, payments, auth, security, services |
 | E2E: Auth     | Playwright |     1 |     — | Signup, login, reset, sessions                                 |
-| E2E: Admin    | Playwright |     1 |     — | Users, impersonation, RBAC                                     |
+| E2E: Super-Admin    | Playwright |     1 |     — | Users, impersonation, RBAC                                     |
 | E2E: Billing  | Playwright |     1 |     — | Checkout, subscriptions, portal                                |
 | E2E: Checkout | Playwright |     1 |     — | Guest checkout, tier selection                                 |
 | E2E: Orgs     | Playwright |     1 |     — | Org CRUD, invitations, members                                 |

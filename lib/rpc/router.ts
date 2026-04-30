@@ -16,7 +16,7 @@ import { userRouter } from "./routers/user";
 import { developerRouter } from "./routers/developer";
 import { billingRouter } from "./routers/billing";
 import { supportRouter } from "./routers/support";
-import { adminRouter } from "./routers/admin";
+import { superAdminRouter } from "./routers/super-admin";
 
 /**
  * Router.
@@ -27,7 +27,7 @@ export const router = {
   developer: developerRouter,
   billing: billingRouter,
   support: supportRouter,
-  admin: adminRouter,
+  superAdmin: superAdminRouter,
 };
 
 /** Type-export for client inference */

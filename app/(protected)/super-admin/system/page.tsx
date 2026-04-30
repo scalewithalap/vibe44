@@ -11,7 +11,7 @@
 import {
   getSystemHealthAction,
   triggerUsageResetAction,
-} from "@/app/actions/admin";
+} from "@/app/actions/super-admin";
 import { getTranslations } from "next-intl/server";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";

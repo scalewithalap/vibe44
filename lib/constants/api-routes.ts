@@ -31,10 +31,10 @@ export const API_ROUTES = {
   BILLING_GUEST_CHECKOUT: "/api/billing/guest-checkout",
 
   // ── Admin ──────────────────────────────────────────────────────────────────
-  ADMIN_POSTS: "/api/admin/blog",
-  ADMIN_BLOG_CATEGORIES: "/api/admin/blog-categories",
-  ADMIN_CONVERSATIONS: "/api/admin/conversations",
-  ADMIN_LEGAL: "/api/admin/legal",
+  ADMIN_POSTS: "/api/super-admin/blog",
+  ADMIN_BLOG_CATEGORIES: "/api/super-admin/blog-categories",
+  ADMIN_CONVERSATIONS: "/api/super-admin/conversations",
+  ADMIN_LEGAL: "/api/super-admin/legal",
 
   // ── Developer ──────────────────────────────────────────────────────────────
   DEVELOPER_KEYS: "/api/developer/keys",

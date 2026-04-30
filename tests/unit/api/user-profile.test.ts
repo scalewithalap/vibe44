@@ -70,7 +70,7 @@ vi.mock("drizzle-orm", () => ({
 
 // Mock impersonation
 const mockGetEffectiveUserId = vi.fn();
-vi.mock("@/lib/admin/impersonation", () => ({
+vi.mock("@/lib/super-admin/impersonation", () => ({
   getEffectiveUserId: (...args: unknown[]) => mockGetEffectiveUserId(...args),
 }));
 

@@ -47,7 +47,7 @@
 | Table             | Purpose                  | Key Columns                                           |
 | :---------------- | :----------------------- | :---------------------------------------------------- |
 | `organizations`   | Team/company entities    | `name`, `slug`, `owner_id`, `logo_url`                |
-| `org_members`     | Users ↔ orgs (many:many) | `org_id`, `user_id`, `role` (owner/admin/member)      |
+| `org_members`     | Users ↔ orgs (many:many) | `org_id`, `user_id`, `role` (owner/super-admin/member)      |
 | `org_invitations` | Pending invites          | `org_id`, `email`, `role`, `invited_by`, `expires_at` |
 
 ### Developer Tools Domain

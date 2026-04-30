@@ -134,7 +134,7 @@ export function KnowledgeBaseManager({
     try {
       if (editingDoc) {
         // Update
-        const res = await csrfFetch("/api/admin/knowledge-base", {
+        const res = await csrfFetch("/api/super-admin/knowledge-base", {
           method: "PATCH",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ ...data, id: editingDoc.id }),
@@ -143,7 +143,7 @@ export function KnowledgeBaseManager({
         toast.success(t("editor.updateSuccess"));
       } else {
         // Create
-        const res = await csrfFetch("/api/admin/knowledge-base", {
+        const res = await csrfFetch("/api/super-admin/knowledge-base", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(data),
@@ -161,7 +161,7 @@ export function KnowledgeBaseManager({
     if (!confirm(t("deleteConfirmAlert"))) return;
 
     try {
-      const res = await csrfFetch(`/api/admin/knowledge-base?id=${doc.id}`, {
+      const res = await csrfFetch(`/api/super-admin/knowledge-base?id=${doc.id}`, {
         method: "DELETE",
       });
       if (!res.ok) throw new Error("Failed to delete");
@@ -173,7 +173,7 @@ export function KnowledgeBaseManager({
 
   const handleToggleActive = async (doc: KnowledgeBaseDoc) => {
     try {
-      const res = await csrfFetch("/api/admin/knowledge-base", {
+      const res = await csrfFetch("/api/super-admin/knowledge-base", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ id: doc.id, isActive: !doc.isActive }),

@@ -33,7 +33,7 @@ AI reads a workflow before performing a task. Each workflow:
 | Remove Mock Data     | `remove-mock-data.md`       | Production cleanup                                 |
 | Add AI Provider      | `add-ai-provider.md`        | `AIProvider` interface implementation              |
 | Add Email Provider   | `add-email-provider.md`     | `EmailProvider` interface implementation           |
-| Manage Support       | `manage-support-tickets.md` | Support tickets, AI escalation, admin workflow     |
+| Manage Support       | `manage-support-tickets.md` | Support tickets, AI escalation, super-admin workflow     |
 | Graphify             | `graphify.md`               | Knowledge graph orientation and dependency tracing |
 
 ---

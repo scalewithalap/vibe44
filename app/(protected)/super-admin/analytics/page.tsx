@@ -43,7 +43,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { getApiUsageStatsAction } from "@/app/actions/admin";
+import { getApiUsageStatsAction } from "@/app/actions/super-admin";
 import { AdminPageShell } from "@/components/super-admin/common/page-shell";
 import { AdminStatsCard } from "@/components/super-admin/common/stats-card";
 import { useTranslations } from "next-intl";

@@ -143,7 +143,7 @@ lib/i18n/
 Each locale has a root entry (`locales/frontend/en.ts`) that imports and spreads all sub-modules:
 
 ```typescript
-import admin from "./admin/en";
+import superAdmin from "./super-admin/en";
 import auth from "./auth/en";
 import billing from "./billing/en";
 import common from "./common/en";
@@ -446,16 +446,17 @@ Component renders translated string
 ---
 
 ## Transactional Email Localization
- 
+
 Transactional emails (such as waitlist approval, welcome emails, and receipts) are fully localized. The system retrieves the user's preferred language from their profile or waitlist entry and uses the `getEmailContent(locale)` factory to serve the correct template.
- 
+
 **Waitlist Localization Flow:**
+
 1. **Signup**: The `joinWaitlist` action captures the user's active `NEXT_LOCALE` cookie and stores it in the `waitlist_subscribers` table.
 2. **Approval**: When an admin approves a subscriber, the system reads the stored `locale` and sends the `waitlistApproved` email in that specific language.
- 
+
 13 templates supported: welcome, passwordReset, subscriptionConfirmed, paymentReceipt, trialExpiring, contactNotification, purchaseConfirmation, waitlistApproved, onboardingDay3, orgMemberJoined, creditsLow, paymentFailed, weeklyDigest.
- 
- > 📖 **Deep Dive:** [docs/architecture/EMAIL.md](../../docs/architecture/EMAIL.md)
+
+> 📖 **Deep Dive:** [docs/architecture/EMAIL.md](../../docs/architecture/EMAIL.md)
 
 ---
 

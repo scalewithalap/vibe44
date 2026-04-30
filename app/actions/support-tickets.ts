@@ -44,7 +44,7 @@ import {
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
 import { logActivity } from "@/lib/activity";
 import { eq, desc, and, isNull, ilike, or, isNotNull } from "drizzle-orm";
-import { getEffectiveUserId } from "@/lib/admin/impersonation";
+import { getEffectiveUserId } from "@/lib/super-admin/impersonation";
 import { z } from "zod";
 import { getTicketSchemas } from "@/lib/validations";
 import { captureError } from "@/lib/system/sentry";

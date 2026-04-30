@@ -17,7 +17,7 @@ import { createServerClient } from "@/lib/supabase/server";
 import { db } from "@/lib/db";
 import { profiles } from "@/lib/db/schema";
 import { getDefaultTierId } from "@/lib/config/pricing";
-import { getEffectiveUserId } from "@/lib/admin/impersonation";
+import { getEffectiveUserId } from "@/lib/super-admin/impersonation";
 import { eq } from "drizzle-orm";
 
 // -----------------------------------------------------------------------------
@@ -106,10 +106,10 @@ const authMiddleware = base.middleware(async ({ next }) => {
 export const protectedProcedure = base.use(authMiddleware);
 
 // -----------------------------------------------------------------------------
-// ADMIN MIDDLEWARE
+// SUPER-ADMIN MIDDLEWARE
 // -----------------------------------------------------------------------------
 
-const adminMiddleware = base.middleware(async ({ context, next }) => {
+const superAdminMiddleware = base.middleware(async ({ context, next }) => {
   const t = await getTranslations("Common.serverErrors");
   // Auth middleware already ran → context.user is guaranteed
   const ctx = context as { user: AuthenticatedUser };
@@ -124,4 +124,4 @@ const adminMiddleware = base.middleware(async ({ context, next }) => {
 });
 
 /** Procedure requiring admin role */
-export const adminProcedure = base.use(authMiddleware).use(adminMiddleware);
+export const superAdminProcedure = base.use(authMiddleware).use(superAdminMiddleware);

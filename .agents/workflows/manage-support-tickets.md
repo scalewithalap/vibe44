@@ -1,6 +1,6 @@
 ---
 name: manage-support-tickets
-description: Use when changing support tickets, AI chat escalation, ticket admin workflows, ticket status logic, or support UI.
+description: Use when changing support tickets, AI chat escalation, ticket super-admin workflows, ticket status logic, or support UI.
 argument-hint: "[ticket-scope]"
 ---
 
@@ -34,12 +34,12 @@ When adding a new ticket category (e.g., `refund_request`):
 3. Add the corresponding i18n keys to `messages/en/Support.json`, `es/Support.json`, and `fr/Support.json`.
 4. Update Zod validation schemas in `lib/validations/support.ts`.
 
-## Admin Impersonation
+## Super-Admin Impersonation
 
 Support staff can impersonate users directly from the ticket view to see exactly what the user sees.
 
 - Ensure the read path uses `getEffectiveUserId(user.id)`.
-- Ensure any action you take as the admin (e.g., adding an internal note) uses your actual `user.id` so it is not incorrectly attributed to the customer.
+- Ensure any action you take as the super-admin (e.g., adding an internal note) uses your actual `user.id` so it is not incorrectly attributed to the customer.
 
 ## API & Actions
 

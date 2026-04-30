@@ -122,7 +122,7 @@ export default async function DashboardLayout({
 
   if (isAdminUser) {
     const { getImpersonationContext } =
-      await import("@/lib/admin/impersonation");
+      await import("@/lib/super-admin/impersonation");
     const context = await getImpersonationContext();
     if (context.targetEmail && context.startedAt) {
       const remaining = context.remainingMs ?? 0;

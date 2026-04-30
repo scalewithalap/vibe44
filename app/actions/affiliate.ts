@@ -31,7 +31,7 @@ import {
 } from "@/lib/db/schema";
 import { logActivity } from "@/lib/activity";
 import { eq, and, desc, gte } from "drizzle-orm";
-import { getEffectiveUserId } from "@/lib/admin/impersonation";
+import { getEffectiveUserId } from "@/lib/super-admin/impersonation";
 import { captureError } from "@/lib/system/sentry";
 import { getTranslations } from "next-intl/server";
 import type { ActionResult } from "@/lib/types/action-result";

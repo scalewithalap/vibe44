@@ -47,7 +47,7 @@ import {
   getWebhookLogsAction,
   getWebhookStatsAction,
   retryWebhookAction,
-} from "@/app/actions/admin";
+} from "@/app/actions/super-admin";
 import { exportToCsv } from "@/lib/utils";
 import { toast } from "sonner";
 import { AdminPageShell } from "@/components/super-admin/common/page-shell";

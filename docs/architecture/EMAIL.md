@@ -117,7 +117,7 @@ Typos caught at compile time.
 | `subscriptionConfirmed` | `subscription-confirmed.tsx` | Checkout complete       | Confirmation + plan details   |
 | `paymentReceipt`        | `payment-receipt.tsx`        | Payment processed       | Receipt + invoice link        |
 | `trialExpiring`         | `trial-expiring.tsx`         | Trial nearing end       | Upgrade CTA                   |
-| `contactNotification`   | `contact-notification.tsx`   | Contact form submitted  | Admin notification            |
+| `contactNotification`   | `contact-notification.tsx`   | Contact form submitted  | Super-Admin notification            |
 | `creditsLow`            | `credits-low.tsx`            | Credits below threshold | Top-up CTA                    |
 | `onboardingDay3`        | `onboarding-day3.tsx`        | Day 3 post-signup       | Engagement nudge              |
 | `orgMemberJoined`      | `org-member-joined.tsx`      | Team member joins       | Join notification             |

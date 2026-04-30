@@ -83,8 +83,8 @@ describe("security audit regressions", () => {
 
   it("requires signed impersonation cookies in middleware and server helpers", () => {
     const proxy = read("proxy.ts");
-    const impersonation = read("lib/admin/impersonation.ts");
-    const cookie = read("lib/admin/impersonation-cookie.ts");
+    const impersonation = read("lib/super-admin/impersonation.ts");
+    const cookie = read("lib/super-admin/impersonation-cookie.ts");
 
     expect(proxy).toContain("verifySignedImpersonationCookieValue");
     expect(proxy).not.toContain("JSON.parse(impersonationCookie");
@@ -194,13 +194,13 @@ describe("security audit regressions", () => {
       read("app/api/support/conversations/[id]/route.ts"),
       read("app/api/developer/keys/route.ts"),
       read("app/api/developer/keys/[id]/route.ts"),
-      read("app/api/admin/legal/route.ts"),
-      read("app/api/admin/knowledge-base/route.ts"),
-      read("app/api/admin/conversations/[id]/route.ts"),
-      read("app/api/admin/blog/route.ts"),
-      read("app/api/admin/blog/[id]/route.ts"),
-      read("app/api/admin/blog-categories/route.ts"),
-      read("app/api/admin/blog-categories/[id]/route.ts"),
+      read("app/api/super-admin/legal/route.ts"),
+      read("app/api/super-admin/knowledge-base/route.ts"),
+      read("app/api/super-admin/conversations/[id]/route.ts"),
+      read("app/api/super-admin/blog/route.ts"),
+      read("app/api/super-admin/blog/[id]/route.ts"),
+      read("app/api/super-admin/blog-categories/route.ts"),
+      read("app/api/super-admin/blog-categories/[id]/route.ts"),
       read("app/actions/api-keys.ts"),
     ];
 
@@ -255,7 +255,7 @@ describe("security audit regressions", () => {
 
     expect(healthRouter).toContain("PublicHealthResponseSchema");
     expect(healthRouter).toContain("DetailedHealthResponseSchema");
-    expect(healthRouter).toContain("export const details = adminProcedure");
+    expect(healthRouter).toContain("export const details = superAdminProcedure");
     expect(healthRouter).toContain("export const get = publicProcedure");
     expect(healthRouter).toContain("const { dependencies: _dependencies");
     expect(healthRouter).not.toContain("database: checkDatabaseHealth");

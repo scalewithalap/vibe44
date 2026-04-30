@@ -3,7 +3,7 @@ import { AdminPageShell } from "@/components/super-admin/common/page-shell";
 import {
   getSecurityOverview,
   getSecurityEvents,
-} from "@/app/actions/admin/security";
+} from "@/app/actions/super-admin/security";
 import { SecurityStats } from "@/components/super-admin/security/security-stats";
 import { SecurityEventsTable } from "@/components/super-admin/security/security-events-table";
 import { TimeRangeFilter } from "@/components/super-admin/security/time-range-filter";

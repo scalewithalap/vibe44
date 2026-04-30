@@ -62,20 +62,20 @@ Backend reads minimize payload size before optimizing transport:
 | `billing.ts`         | Checkout, portal, credit deduction, subscription sync                                             |
 | `organization.ts`    | Org CRUD, invite/remove/role change (barrel export)                                               |
 | `projects.ts`        | Project CRUD with org or user ownership                                                           |
-| `admin.ts`           | Super-admin user management, impersonation, system health (barrel export)                         |
+| `super-admin.ts`           | Super-admin user management, impersonation, system health (barrel export)                         |
 | `support-tickets.ts` | Ticket CRUD, replies, status transitions, archive/unarchive/delete lifecycle, AI canned responses |
 | `api-keys.ts`        | Key generation (SHA-256), revocation, usage tracking                                              |
 | `dashboard.ts`       | SSR-safe data fetching for metrics, charts, and activity logs with mock fallback                  |
-| `admin/legal.ts`     | AI legal doc generation, version control, publish/unpublish                                       |
-| `contact.ts`         | Contact form submission, admin status management, internal notes                                  |
+| `super-admin/legal.ts`     | AI legal doc generation, version control, publish/unpublish                                       |
+| `contact.ts`         | Contact form submission, super-admin status management, internal notes                                  |
 | `affiliate.ts`       | Registration, referral tracking, payouts                                                          |
 | `waitlist.ts`        | Pre-launch signup                                                                                 |
-| `newsletter.ts`      | Newsletter subscription, admin CRUD, source tracking                                              |
+| `newsletter.ts`      | Newsletter subscription, super-admin CRUD, source tracking                                              |
 | `onboarding.ts`      | Goal selection, profile completion tracking                                                       |
 | `mfa.ts`             | TOTP enrollment, challenge, unenrollment                                                          |
 | `passkeys.ts`        | WebAuthn registration + login                                                                     |
 | `impersonation.ts`   | Super-admin user impersonation session management                                                 |
-| `admin/_shared.ts`   | Internal `requireAdmin()` wrapper forActionResult pattern                                         |
+| `super-admin/_shared.ts`   | Internal `requireAdmin()` wrapper forActionResult pattern                                         |
 
 ### 🏗️ Administrative Patterns
 
@@ -92,7 +92,7 @@ The platform provides a secure developer API key management system:
 Administrative modules (Contacts, Waitlist, Newsletter) must implement the **Profile Resolution** pattern to link incoming data with registered user accounts.
 
 - **Trigger**: Incoming email address matches a record in the `profiles` table.
-- **Implementation**: Admin views perform a relational lookup to fetch the user's `avatar_url`, `full_name`, and `username`.
+- **Implementation**: Super-Admin views perform a relational lookup to fetch the user's `avatar_url`, `full_name`, and `username`.
 - **UI Benefit**: Displays official identity markers (avatars) instead of anonymous initials, improving staff oversight.
 
 #### Standardized CSV Data Extraction
@@ -115,7 +115,7 @@ The system implements a mandatory single-entry-point for permanent account destr
   2.  **Storage**: Deletes all user-owned files under the user prefix from every configured Supabase Storage bucket.
   3.  **Logs**: Purges user-scoped activity logs while writing a retained, privacy-minimized `auth_events.account_deleted` audit event.
   4.  **Marketing**: Removes the user's email from `waitlist_subscribers` to ensure PII cleanup.
-  5.  **Auth**: Deletes the Supabase Auth user record via the `service_role` admin client.
+  5.  **Auth**: Deletes the Supabase Auth user record via the `service_role` super-admin client.
   6.  **Profile**: Cascades from the `auth.users` deletion and is not treated as an independent best-effort cleanup.
 
 ---
@@ -140,11 +140,11 @@ Type-safe RPC at `/api/rpc/*` via oRPC. Generates OpenAPI 3.0.3. Interactive doc
 
 ```
 lib/rpc/
-├── server.ts            # publicProcedure, protectedProcedure, adminProcedure
+├── server.ts            # publicProcedure, protectedProcedure, superAdminProcedure
 ├── router.ts            # Root router & OpenAPI contract definition
 ├── client.ts            # Type-safe client (shared)
 └── routers/
-    ├── admin.ts         # Admin operations
+    ├── super-admin.ts         # Super-Admin operations
     ├── billing.ts       # Credits, usage
     ├── developer.ts     # Developer API key management
     ├── health.ts        # Service health
@@ -156,7 +156,7 @@ lib/rpc/
 | :------------------- | :---------- | :----------------------- |
 | `publicProcedure`    | No          | Public, aggregate health |
 | `protectedProcedure` | Yes         | User data                |
-| `adminProcedure`     | Yes + Admin | Admin ops                |
+| `superAdminProcedure`     | Yes + Super-Admin | Super-Admin ops                |
 
 **Error handling:**
 
@@ -176,7 +176,7 @@ Codes: `NOT_FOUND`, `UNAUTHORIZED`, `FORBIDDEN`, `BAD_REQUEST`, `INTERNAL_SERVER
 
 Runs on every request before App Router:
 
-1. **Route classification** — public / auth / protected / admin / API
+1. **Route classification** — public / auth / protected / super-admin / API
 2. **Rate limiting** — Upstash Redis, per-tier from `lib/config/pricing.ts`
 3. **Circuit breaker** — auto IP ban after 5 violations
 4. **CSP nonce** — per-request, `strict-dynamic`
@@ -185,7 +185,7 @@ Runs on every request before App Router:
 7. **MFA enforcement** — AAL2 check, redirect if not met (fail-closed on error)
 8. **Feature flags** — disabled modules → `/dashboard`
 9. **Header injection** — `x-pathname`, `x-org-id`, `x-nonce`, `x-impersonating-*`
-10. **Impersonation context** — verifies signed cookie, 1-hour auto-expiry tracking, and read-time admin/target revalidation
+10. **Impersonation context** — verifies signed cookie, 1-hour auto-expiry tracking, and read-time super-admin/target revalidation
 11. **Locale negotiation** — Accept-Language detection + `NEXT_LOCALE` cookie persistence
 
 Production deployments treat the edge limiter as security-critical: if Upstash
@@ -202,7 +202,7 @@ untrusted forwarding headers.
 | Public    | `/`, `/pricing`, `/blog/*`       | No auth, rate limited              |
 | Auth      | `/login`, `/signup`, `/forgot-*` | Redirect to dashboard if logged in |
 | Protected | `/dashboard/*`, `/billing/*`     | Redirect to login if not authed    |
-| Admin     | `/super-admin/*`                 | Require `super-admin` role         |
+| Super-Admin     | `/super-admin/*`                 | Require `super-admin` role         |
 | API       | `/api/*`                         | Rate limiting, Same-origin only    |
 
 ---
@@ -222,7 +222,7 @@ The Vibe44 API enforces a strict **Same-Origin Policy** by default. There is no 
 | `/api/auth/callback`           | GET    | OAuth, magic link, and password-reset code exchange (PKCE)                       |
 | `/api/health`                  | GET    | Minimal public liveness metadata                                                 |
 | `/api/legal`                   | GET    | Public published legal docs (rate-limited, CDN-cached)                           |
-| `/api/rpc/[...path]`           | ALL    | oRPC typed API; public health is aggregate-only, dependency health is admin-only |
+| `/api/rpc/[...path]`           | ALL    | oRPC typed API; public health is aggregate-only, dependency health is super-admin-only |
 | `/api/webhooks/stripe`         | POST   | Stripe webhooks                                                                  |
 | `/api/webhooks/polar`          | POST   | Polar webhooks                                                                   |
 | `/api/webhooks/lemon-squeezy`  | POST   | Lemon Squeezy webhooks                                                           |
@@ -232,13 +232,13 @@ The Vibe44 API enforces a strict **Same-Origin Policy** by default. There is no 
 | `/api/auth/passkey/login/*`    | POST   | WebAuthn authentication                                                          |
 | `/api/chat`                    | POST   | AI chat (SSE streaming)                                                          |
 | `/api/voice/*`                 | POST   | Voice TTS via ElevenLabs/Murf; STT requires ElevenLabs                           |
-| `/api/admin/*`                 | ALL    | Admin-only REST endpoints (Blog, Knowledge Base, Tickets, etc.)                  |
+| `/api/super-admin/*`                 | ALL    | Super-Admin-only REST endpoints (Blog, Knowledge Base, Tickets, etc.)                  |
 
 ---
 
-API routes validate every route param, query param, and JSON body with local Zod schemas before using values in Drizzle predicates. Admin routes call `verifyAdmin()` first, then validate params, then run explicit-column queries or mutations.
+API routes validate every route param, query param, and JSON body with local Zod schemas before using values in Drizzle predicates. Super-Admin routes call `verifyAdmin()` first, then validate params, then run explicit-column queries or mutations.
 
-API routes and Server Actions must not return `parsed.error.flatten()` or raw provider exceptions. User, support, developer, admin, checkout, upload, and voice surfaces return stable translated/domain errors; detailed validation failures stay in server logs and Sentry.
+API routes and Server Actions must not return `parsed.error.flatten()` or raw provider exceptions. User, support, developer, super-admin, checkout, upload, and voice surfaces return stable translated/domain errors; detailed validation failures stay in server logs and Sentry.
 
 REST billing routes mirror Server Action identity semantics. Checkout, portal,
 cancel, and subscription routes resolve `getEffectiveUserId(user.id)` before
@@ -258,12 +258,12 @@ escalation tickets.
 
 ## ⚖️ AI Legal Document Generation
 
-AI-powered legal doc generation via `lib/legal-generator/index.ts` + admin Server Actions in `app/actions/admin/legal.ts`.
+AI-powered legal doc generation via `lib/legal-generator/index.ts` + super-admin Server Actions in `app/actions/super-admin/legal.ts`.
 
 ### Generation Flow
 
 ```
-Admin triggers generateLegalDocAction(type, locale)
+Super-Admin triggers generateLegalDocAction(type, locale)
     ↓
 getAIProvider().generateStructuredOutput()
 Structured output (responseMimeType: "application/json", responseSchema)
@@ -445,7 +445,7 @@ app/api/cron/
 ```
 
 Detailed dependency diagnostics, including Redis and payment readiness, belong
-to authenticated admin-only health surfaces. Payment readiness comes from
+to authenticated super-admin-only health surfaces. Payment readiness comes from
 `lib/payments/readiness.ts` and reports missing variable names without exposing
 secret values.
 

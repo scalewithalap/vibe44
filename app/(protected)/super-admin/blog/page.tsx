@@ -61,7 +61,7 @@ export default function AdminPostsPage() {
 
   const fetchPosts = useCallback(async () => {
     try {
-      const res = await fetch("/api/admin/blog");
+      const res = await fetch("/api/super-admin/blog");
       if (res.ok) {
         const data = await res.json();
         setPosts(data);
@@ -87,7 +87,7 @@ export default function AdminPostsPage() {
     if (!confirm(t("table.deleteConfirm", { title }))) return;
 
     try {
-      const res = await csrfFetch(`/api/admin/blog/${id}`, {
+      const res = await csrfFetch(`/api/super-admin/blog/${id}`, {
         method: "DELETE",
       });
 

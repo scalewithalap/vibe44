@@ -17,7 +17,7 @@
  *
  * ADMIN ROUTES:
  * - /super-admin/* - Admin panel
- * - /api/admin/* - Admin API routes
+ * - /api/super-admin/* - Admin API routes
  *
  * PUBLIC ROUTES:
  * - Everything else (marketing, blog, auth pages, etc.)
@@ -46,7 +46,7 @@ import { getClientIp } from "@/lib/utils";
 import {
   IMPERSONATION_COOKIE_NAME,
   verifySignedImpersonationCookieValue,
-} from "@/lib/admin/impersonation-cookie";
+} from "@/lib/super-admin/impersonation-cookie";
 
 // =============================================================================
 // LOCALE NEGOTIATION (i18n)
@@ -111,7 +111,7 @@ const PROTECTED_ROUTES = [
  * Routes that require admin role (super-admin).
  * Non-admin users will be redirected to /dashboard.
  */
-const ADMIN_ROUTES = ["/super-admin", "/api/admin"];
+const ADMIN_ROUTES = ["/super-admin", "/api/super-admin"];
 
 /**
  * Auth-related routes.

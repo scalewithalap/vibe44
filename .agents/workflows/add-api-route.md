@@ -201,7 +201,7 @@ shared helper from `@/lib/validations/query` before calling `.limit()`,
 `.offset()`, or enum filters. Never pass `Number(searchParams.get(...))`
 directly into Drizzle.
 
-Client-facing, developer, and admin routes must not return
+Client-facing, developer, and super-admin routes must not return
 `parsed.error.flatten()` or raw provider exception text. Log validation details
 server-side and return a stable generic or translated error payload.
 
@@ -220,7 +220,7 @@ not from the client-provided filename.
 
 Public health routes must expose aggregate liveness only. Dependency readiness,
 missing-secret details, Redis state, and payment readiness belong behind
-authenticated admin/oRPC health surfaces.
+authenticated super-admin/oRPC health surfaces.
 
 ## 7. Payment Webhook Idempotency
 
@@ -263,7 +263,7 @@ Subscription and purchase sync must also respect provider-resource uniqueness:
 - [ ] Route file created in `app/api/`
 - [ ] Zod validation for request body, query params, and dynamic route params
 - [ ] Auth check (if not public)
-- [ ] Admin routes use `verifyAdmin()` before mutation logic
+- [ ] Super-Admin routes use `verifyAdmin()` before mutation logic
 - [ ] Drizzle queries select explicit fields only
 - [ ] Rate limiting implemented via `checkRateLimit(request)`
 - [ ] Redirect URLs are secured using `buildSameOriginUrl()`
@@ -273,7 +273,7 @@ Subscription and purchase sync must also respect provider-resource uniqueness:
 - [ ] CSRF-aware: authenticated mutating browser routes are covered by middleware and client calls send `X-CSRF-Token`
 - [ ] Upload-safe: signed upload URLs validate bucket, MIME, size, and MIME-derived extension
 - [ ] Health-safe: public health responses do not expose dependency names, secret names, or provider readiness details
-- [ ] Public, authenticated, developer, and admin validation errors do not include `parsed.error.flatten()` or raw provider details
+- [ ] Public, authenticated, developer, and super-admin validation errors do not include `parsed.error.flatten()` or raw provider details
 - [ ] Payment webhooks claim `webhook_logs(provider, event_id)` before DB mutations
 - [ ] Payment sync remains idempotent at provider resource level
 - [ ] JSDoc documentation

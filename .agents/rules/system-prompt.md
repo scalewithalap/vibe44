@@ -108,7 +108,7 @@ Account deletion:
 - Cancel every active-like stored provider subscription (`active`, `trialing`, `past_due`, `unpaid`, `paused`) before storage, waitlist, profile, and Supabase Auth deletion.
 - Missing provider IDs, unsupported providers, cancellation failure, storage failure, or Auth deletion failure must fail closed.
 - Log root causes server-side and return stable account-deletion failure copy to callers.
-- Super-Admin aggregate logic (e.g. merging subscriptions and one-time purchases) must reside in dedicated actions (e.g., `app/actions/admin/transactions.ts`) guarded by `requireAdmin()`.
+- Super-Admin aggregate logic (e.g. merging subscriptions and one-time purchases) must reside in dedicated actions (e.g., `app/actions/super-admin/transactions.ts`) guarded by `requireAdmin()`.
 
 Waitlist:
 

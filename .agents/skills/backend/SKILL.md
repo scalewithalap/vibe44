@@ -240,7 +240,7 @@ proxy.ts                  # Root middleware (auth, rate limit, CSRF, i18n)
 >
 > 📖 **Full 22-rule list:** [docs/security/SECURITY_AUDIT.md](../../docs/security/SECURITY_AUDIT.md)
 >
-> **Admin routes:** ALWAYS use `verifyAdmin()` from `@/lib/admin`. Return type: `{ userId, email, role }` — use `.userId`, NEVER `.id`.
+> **Admin routes:** ALWAYS use `verifyAdmin()` from `@/lib/super-admin`. Return type: `{ userId, email, role }` — use `.userId`, NEVER `.id`.
 
 **Support conversation ownership:** Treat client-provided `conversationId` as untrusted. Authenticated support-chat routes must resolve it with `getConversationForUser(conversationId, effectiveUserId)` before reading history, appending messages, broadcasting updates, changing status, or creating escalation tickets.
 
@@ -263,7 +263,7 @@ proxy.ts                  # Root middleware (auth, rate limit, CSRF, i18n)
 | `ActionResult<T>`      | `@/lib/types/action-result`                                                                                                                       | Canonical response type for all server actions                                                                                                          |
 | `requireUser()`        | `@/lib/auth/server`                                                                                                                               | Auth check — throws if unauthenticated                                                                                                                  |
 | `getUser()`            | `@/lib/auth/server`                                                                                                                               | Auth check — returns `null` if unauthenticated                                                                                                          |
-| `verifyAdmin()`        | `@/lib/admin`                                                                                                                                     | Admin auth — returns `{ userId, email, role }` or `null`                                                                                                |
+| `verifyAdmin()`        | `@/lib/super-admin`                                                                                                                                     | Admin auth — returns `{ userId, email, role }` or `null`                                                                                                |
 | `logActivity()`        | `@/lib/activity`                                                                                                                                  | Activity logging — NEVER use inline `db.insert(activityLogs)`                                                                                           |
 | `cachedQuery()`        | `@/lib/cache`                                                                                                                                     | Caches async functions; gated by `shouldEnableCache()`                                                                                                  |
 | `CACHE_TAGS`           | `@/lib/cache`                                                                                                                                     | Type-safe cache tag constants for `revalidateTag()` invalidation                                                                                        |
@@ -409,7 +409,7 @@ export type CreateProjectInput = z.infer<SchemasReturn["create"]>;
 **CSRF Cookie Seeding Protocol:** To resolve Next.js Server Component limitations (which cannot set cookies), `proxy.ts` seeds or refreshes the `__csrf_token` cookie for authenticated users during page requests, including public marketing and invite routes. `app/layout.tsx` reads that cookie and wraps the full client tree in `CSRFProvider`, so public-page authenticated mutations can use `csrfFetch()` without route-local providers.
 
 **Protected Routes:** `/dashboard`, `/dashboard/settings`, `/billing`, `/onboarding`, `/super-admin`, `/api/protected`, `/api/user`, `/api/billing`, `/api/developer`, `/api/invoices` → require auth
-**Admin Routes:** `/super-admin/*`, `/api/admin/*` → require `role === 'super-admin'`
+**Admin Routes:** `/super-admin/*`, `/api/super-admin/*` → require `role === 'super-admin'`
 
 **Auth Methods:** Email/password, magic links, OAuth (Google/GitHub enabled; Discord/Twitter/Apple/Facebook/LinkedIn scaffolded but commented), Passkeys (WebAuthn), MFA (TOTP)
 
@@ -477,7 +477,7 @@ const TIER_LIMITS = {
 
 `lib/ai/legal.ts` uses `getAIProvider().generateStructuredOutput()` with structured output (`responseMimeType: "application/json"`, `responseSchema`) to generate Privacy Policies, Terms of Service, Cookie Policies, and Refund Policies.
 
-**Admin Actions** (`app/actions/admin/legal.ts`):
+**Admin Actions** (`app/actions/super-admin/legal.ts`):
 
 - `generateLegalDocAction(type, locale)` — Gemini generation → `generatedLegalDocs` table, auto-versioning
 - `publishLegalDocAction(docId)` — atomic publish via `db.transaction()`, auto-unpublishes prior version
@@ -541,7 +541,7 @@ const TIER_LIMITS = {
 HMAC-signed cookie-based context switch. 1-hour auto-expiry, read-time admin/target revalidation, full audit trail.
 
 ```typescript
-import { getEffectiveUserId } from "@/lib/admin/impersonation";
+import { getEffectiveUserId } from "@/lib/super-admin/impersonation";
 const effectiveId = await getEffectiveUserId(user.id); // Read paths only
 ```
 
@@ -578,7 +578,7 @@ Full list: `isProjectsEnabled()`, `isOrganizationsEnabled()`, `isCreditsEnabled(
 
 Additive layer — coexists with Server Actions and API routes.
 
-**3 Procedure Types:** `publicProcedure` (no auth; aggregate public health only), `protectedProcedure` (JWT + profile), `adminProcedure` (super-admin dependency health and admin operations)
+**3 Procedure Types:** `publicProcedure` (no auth; aggregate public health only), `protectedProcedure` (JWT + profile), `superAdminProcedure` (super-admin dependency health and admin operations)
 **6 Routers:** health, user, developer, billing, support, admin
 
 ```typescript

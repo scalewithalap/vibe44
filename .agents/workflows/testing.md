@@ -102,7 +102,7 @@ Expected evidence: tests pass, TypeScript exits 0, `dist/index.js` rebuilds, dry
 | Payments    | DB sync, checkout, product mapping, provider factory, 5 webhooks                                     |
 | Security    | SSRF, crypto, headers, URL validation, audit regressions                                             |
 | Services    | account deletion, billing usage, downloads, AI, email, qstash, ratelimit, analytics, provider health |
-| Validations | project, admin, shared validation schemas                                                            |
+| Validations | project, super-admin, shared validation schemas                                                            |
 | Utilities   | config, formatting, client IP, SEO, onboarding constants                                             |
 
 ### E2E Tests (`tests/e2e/`)
@@ -112,13 +112,13 @@ Expected evidence: tests pass, TypeScript exits 0, `dist/index.js` rebuilds, dry
 | Area           | Files                                                                                                                   |
 | :------------- | :---------------------------------------------------------------------------------------------------------------------- |
 | Public/auth    | `auth.spec.ts`, `checkout.spec.ts`, `example.spec.ts`                                                                   |
-| Authenticated  | `admin.spec.ts`, `billing.spec.ts`, `org-invite.spec.ts`, `account-deletion.spec.ts`, `mfa.spec.ts`, `passkeys.spec.ts` |
+| Authenticated  | `super-admin.spec.ts`, `billing.spec.ts`, `org-invite.spec.ts`, `account-deletion.spec.ts`, `mfa.spec.ts`, `passkeys.spec.ts` |
 | Infrastructure | `auth.setup.ts`, `fixtures.ts`                                                                                          |
 
 Playwright projects:
 
 - `chromium`: public pages and unauthenticated flows.
-- `chromium-authenticated`: authenticated admin, billing, MFA, passkey, org, and account-deletion flows.
+- `chromium-authenticated`: authenticated super-admin, billing, MFA, passkey, org, and account-deletion flows.
 
 ## Unit-Test Rules
 

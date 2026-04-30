@@ -16,7 +16,7 @@ import { eq, and, desc } from "drizzle-orm";
 import type { ActionResult } from "@/lib/types/action-result";
 import { updateMemberRoleSchema, type OrgRole } from "./_shared";
 import { isOrganizationsEnabled } from "@/lib/config/app";
-import { getEffectiveUserId } from "@/lib/admin/impersonation";
+import { getEffectiveUserId } from "@/lib/super-admin/impersonation";
 import { logActivity } from "@/lib/activity";
 
 // -----------------------------------------------------------------------------

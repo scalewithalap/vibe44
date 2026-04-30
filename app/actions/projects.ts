@@ -25,7 +25,7 @@ import { db } from "@/lib/db";
 import { projects, profiles } from "@/lib/db/schema";
 import { logActivity } from "@/lib/activity";
 import { eq, and, desc, or, lt, gt, count } from "drizzle-orm";
-import { getEffectiveUserId } from "@/lib/admin/impersonation";
+import { getEffectiveUserId } from "@/lib/super-admin/impersonation";
 import { isProjectsEnabled } from "@/lib/config/app";
 import { getPricingTier, getDefaultTierId } from "@/lib/config/pricing";
 import {

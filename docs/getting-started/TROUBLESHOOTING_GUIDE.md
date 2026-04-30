@@ -245,13 +245,13 @@ npm test -- --reporter=verbose                # Verbose
 
 ---
 
-## 👑 Super Admin
+## 👑 Super-Admin
 
 | Problem                       | Fix                                         |
 | :---------------------------- | :------------------------------------------ |
 | Can't access `/super-admin/*` | `role = 'super-admin'` in profiles          |
 | Redirects to dashboard        | `SUPABASE_SECRET_KEY` set                   |
-| Actions not logging           | RLS allows admin inserts to `activity_logs` |
+| Actions not logging           | RLS allows super-admin inserts to `activity_logs` |
 | Role change no effect         | User must re-login                          |
 
 ---

@@ -38,7 +38,7 @@ argument-hint: "[component-name]"
 | Auth flows      | `components/auth/[component].tsx`                 |
 | Dashboard       | `components/dashboard/[feature]/[component].tsx`  |
 | Marketing       | `components/marketing/[section]/[component].tsx`  |
-| Admin panels    | `components/super-admin/[module]/[component].tsx` |
+| Super-Admin panels    | `components/super-admin/[module]/[component].tsx` |
 | Support widgets | `components/support/[component].tsx`              |
 
 ## 3. Component Template

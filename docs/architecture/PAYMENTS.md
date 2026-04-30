@@ -98,7 +98,7 @@ The readiness helper checks:
 - active paid-tier lifetime price/product IDs when lifetime purchases are enabled.
 
 It does not call provider APIs and never returns configured secret values.
-Detailed dependency readiness belongs to authenticated admin/oRPC health
+Detailed dependency readiness belongs to authenticated super-admin/oRPC health
 surfaces. The public `/api/health` route only returns minimal liveness metadata.
 
 ---

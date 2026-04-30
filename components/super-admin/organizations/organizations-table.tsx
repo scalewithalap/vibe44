@@ -53,7 +53,7 @@ import {
   Download,
 } from "lucide-react";
 import { toast } from "sonner";
-import { adminDeleteOrganization } from "@/app/actions/admin";
+import { adminDeleteOrganization } from "@/app/actions/super-admin";
 import { OrgDetailSheet } from "@/components/super-admin/organizations/org-detail-sheet";
 
 interface Organization {

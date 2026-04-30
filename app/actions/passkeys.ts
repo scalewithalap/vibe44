@@ -13,7 +13,7 @@
 import { captureError } from "@/lib/system/sentry";
 import { log } from "@/lib/system/logger";
 
-import { getEffectiveUserId } from "@/lib/admin/impersonation";
+import { getEffectiveUserId } from "@/lib/super-admin/impersonation";
 import { logActivity } from "@/lib/activity";
 
 /**

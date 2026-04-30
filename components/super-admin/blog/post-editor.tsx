@@ -170,7 +170,7 @@ export function AdminPostEditor({
   };
 
   useEffect(() => {
-    fetch("/api/admin/blog-categories")
+    fetch("/api/super-admin/blog-categories")
       .then((res) => (res.ok ? res.json() : []))
       .then((data: Category[]) => setCategories(data))
       .catch(() => setCategories([]));
@@ -207,7 +207,7 @@ export function AdminPostEditor({
 
     setLoading(true);
     try {
-      const url = isNew ? "/api/admin/blog" : `/api/admin/blog/${post?.id}`;
+      const url = isNew ? "/api/super-admin/blog" : `/api/super-admin/blog/${post?.id}`;
       const method = isNew ? "POST" : "PATCH";
 
       const res = await csrfFetch(url, {

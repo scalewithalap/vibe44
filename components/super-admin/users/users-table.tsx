@@ -57,13 +57,13 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { startImpersonationAction } from "@/app/actions/impersonation";
-import { deleteUserAction } from "@/app/actions/admin/users";
+import { deleteUserAction } from "@/app/actions/super-admin/users";
 import { useRouter } from "next/navigation";
 import { useTranslations, useFormatter } from "next-intl";
 import { getTierBadgeClasses } from "@/lib/config/pricing";
 import { exportToCsv } from "@/lib/utils";
 
-import type { AdminUser } from "@/app/actions/admin/users";
+import type { AdminUser } from "@/app/actions/super-admin/users";
 
 interface UsersTableProps {
   initialUsers: AdminUser[];

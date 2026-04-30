@@ -11,7 +11,7 @@
 import {
   getAffiliateApplications,
   getAffiliatePendingPayouts,
-} from "@/app/actions/admin";
+} from "@/app/actions/super-admin";
 import { AdminAffiliateClient } from "@/components/super-admin/affiliates/affiliates-client";
 import { generatePageMetadata } from "@/lib/seo";
 import { redirect } from "next/navigation";

@@ -23,7 +23,7 @@
 - **Bento Grid Layouts** — Deploy 8-column responsive grid for high information density
 - **GlowCard Component** — Support animated shine, mesh gradients, and colored glow effects
 - **Spring Animations** — Use `motion/react` with `stiffness: 300, damping: 30` and staggered fade-ins via LazyMotion
-- **Floating Label Inputs** — Provide premium animated labels on all forms across auth, checkout, settings, and admin
+- **Floating Label Inputs** — Provide premium animated labels on all forms across auth, checkout, settings, and super-admin
 - **Emoji Loader** — Spin `⏳` as the universal loading indicator
 - **Smart Sticky Header** — Toggle scroll-aware header using `motion/react`; hide on scroll-down (>50px) and reveal on accumulated scroll-up (>150px) with spring physics
 - **Collapsible Nested Navigation** — Primary nav items expand into animated sub-link dropdowns on desktop (hover) and mobile (tap)
@@ -32,7 +32,7 @@
 - **Next.js Image Compliance** — Enforce `style={{ width: "auto", height: "auto" }}` for all `next/image` instances to ensure aspect ratio safety
 - **Mobile Overlay Scroll Safety** — Navigation overlays use `max-h-[calc(100vh-6rem)]` + `overflow-y-auto`; CTAs hide when mobile menu is open
 - **Granular Loading States** — Implement per-ticket `pendingTicketId` tracking in `TicketList` to isolate UI feedback during server operations
-- **Modular Admin Architecture** — Organize the administrative system into a modular component-driven architecture in `components/super-admin/` for maximum logic reuse and cleaner routing separation. Standardize all 17 Super-Admin modules (including Contacts, Newsletter, Organizations, Security Events, Users, Waitlist, and Transactions) with consistent Glassmorphism 2.0 `CardHeader` layouts, central search, status filtering, and reusable CSV export logic in `lib/utils`.
+- **Modular Super-Admin Architecture** — Organize the administrative system into a modular component-driven architecture in `components/super-admin/` for maximum logic reuse and cleaner routing separation. Standardize all 17 Super-Admin modules (including Contacts, Newsletter, Organizations, Security Events, Users, Waitlist, and Transactions) with consistent Glassmorphism 2.0 `CardHeader` layouts, central search, status filtering, and reusable CSV export logic in `lib/utils`.
 - **Transaction Module** — Build a unified Super-Admin `Transactions` dashboard that aggregates subscriptions and one-time purchases via the `AdminTransaction` view, resolving paid amounts from recent invoices and mapping complex `priceId` strings to human-readable product tiers.
 - **Documentation Parity Sync** — Synchronize the entire project documentation suite (`README.md`, `packages/setup-wizard/README.md`, `docs/**/*.md`) and AI agent workflows to maintain 100% parity with the latest V1.0.0 architecture and modular UI structures.
 - **Identity-Aware Contact Sync** — Support direct database status synchronization for contact submissions in `ContactDetailView` with automatic sidebar identity resolution
@@ -104,9 +104,9 @@
 - **Credits** — Use `deduct_credits()` with `FOR UPDATE` row locking for atomic credit deduction
 - **Checkout Pipeline Security** — Enforce rate limiting on checkout/cancel/portal routes and minimize data on all queries
 - **Billing Route Impersonation Parity** — Align checkout, portal, cancel, and subscription REST routes with Server Action effective-user semantics through `getEffectiveUserId()`
-- **Route-Level Rate Limiting** — Enforce `checkRateLimit(request)` early-return pattern across 56+ public and authenticated API route files, including all Admin endpoints
-- **Data Minimization & Sanitization** — Strip raw Zod validation errors across user, support, developer, admin, and API-key action responses to prevent internal schema disclosure; refactor insecure bare `.select()` queries into explicit Drizzle column projections
-- **Webhook Log Query Projection** — Project webhook retry, list, and detail reads through explicit column maps and clamp admin-controlled list limits to 100 rows
+- **Route-Level Rate Limiting** — Enforce `checkRateLimit(request)` early-return pattern across 56+ public and authenticated API route files, including all Super-Admin endpoints
+- **Data Minimization & Sanitization** — Strip raw Zod validation errors across user, support, developer, super-admin, and API-key action responses to prevent internal schema disclosure; refactor insecure bare `.select()` queries into explicit Drizzle column projections
+- **Webhook Log Query Projection** — Project webhook retry, list, and detail reads through explicit column maps and clamp super-admin-controlled list limits to 100 rows
 - **Background Job Payload Minimization** — Project subscription and trial reminder profile reads to `email`, `fullName`, and `subscriptionTier` only
 - **Privilege Separation** — Standardize all administrative/webhook API clients to use `createServiceRoleClient()` to maintain strict privilege isolation
 - **Pricing Transparency** — Update cost-benefit analysis and pricing tier metrics in `PRICING.md` to reflect platform infrastructure costs
@@ -118,7 +118,7 @@
 - **Agent-Native Architecture** — Ship with `AGENTS.md` and `CLAUDE.md` (for Claude Code) along with the `.agents/` folder containing standardized skills and workflows for zero-hallucination AI development
 - **Universal AI Provider Adapter** — `getAIProvider()` factory supports 4 providers: Gemini, OpenAI, Anthropic, and DeepSeek
 - **Core Capabilities** — Deliver `streamChat()` (SSE), `classifyIntent()` (multilingual), and `generateStructuredOutput()` (typed JSON) across 4 providers
-- **RAG Pipeline** — Use `gemini-embedding-2-preview` + pgvector (3072 dimensions) with an admin-managed knowledge base
+- **RAG Pipeline** — Use `gemini-embedding-2-preview` + pgvector (3072 dimensions) with a super-admin-managed knowledge base
 - **Universal Voice Adapter** — Support TTS and STT via ElevenLabs (`eleven_multilingual_v2`, 29+ languages) and Murf AI
 - **Murf Audio URL Sanitization** — Validate provider-returned Murf `audioFile` URLs through `sanitizeUrl()` before server-side fetches to keep SSRF protections active on voice delivery
 - **100+ Language Chat** — AI Support Agent detects input language and responds in kind
@@ -127,8 +127,8 @@
 ### 🎫 Support System
 
 - **AI Chat Widget** — Provide 24/7 automated support on every page with guest access; lazy-load via `next/dynamic`
-- **Supabase Realtime** — Sync user widget and admin panel live
-- **Ticket System** — Support full CRUD with status, priority, category, and admin assignment
+- **Supabase Realtime** — Sync user widget and super-admin panel live
+- **Ticket System** — Support full CRUD with status, priority, category, and super-admin assignment
 - **Human Escalation** — Escalate AI conversations to human tickets with context and multilingual intent detection
 - **Feature Flag** — `isSupportTicketsEnabled()` guards sidebar, routes, actions, and API
 - **Conversation Ownership Guard** — Resolve caller-provided AI conversation IDs by `getEffectiveUserId()` before loading history, appending messages, broadcasting updates, or creating escalation tickets
@@ -169,7 +169,7 @@
 - **Full Feature Gating** — `isProjectsEnabled()` guards server actions, API routes, sidebar, and pages
 - **Independence** — Decouple Projects and Orgs so disabling one has no effect on the other
 
-### 🛡️ Admin Panel (Super Admin)
+### 🛡️ super-admin Panel (Super-Admin)
 
 - **17 Modules** — Manage Users, Organizations, Analytics, Affiliates, Blog, Blog Categories, Contacts, Conversations, Knowledge Base, Legal, Newsletter, Security, System Health, Support Tickets, Waitlist, and Webhooks
 - **Dynamic Sidebar** — `filteredAdminItems` respects feature flags and strips disabled modules entirely
@@ -180,30 +180,30 @@
 - **Administrative UI/UX Overhaul** — Transition contact management to high-fidelity Glassmorphism 2.0 detail views with staggered animations
 - **Identity-Aware Contact Resolution** — Resolve registered user profiles (avatars, names) for contact submissions automatically
 - **Unified Administrative Search** — Provide debounced global search and CSV data extraction across Support and Contact modules
-- **Premium Admin Controls** — Integrate theme-aware status management and internal staff notes for administrative modules
+- **Premium Super-Admin Controls** — Integrate theme-aware status management and internal staff notes for administrative modules
 - **Ticket List Consolidation** — Merge `TicketFilters` into `TicketList` for zero-bloat state management via URL parameters
-- **Admin UI Theme Parity** — Resolve accessibility and contrast issues in Light mode for administrative controls
+- **Super-Admin UI Theme Parity** — Resolve accessibility and contrast issues in Light mode for administrative controls
 - **Registered User Identity System** — Associate incoming contact submissions with registered user profiles via email lookup
 - **Impersonation UI Synchronization** — Synchronize sidebar and content layout reflow with impersonation banner exit transitions
 - **Instantaneous Layout Transitions** — Eliminate UI jitter during session exits via `useLayoutEffect` variable management
 - **Automated Session Lifecycle** — Synchronize manual stop actions and auto-expiry countdowns for identical UI transitions
-- **Centralized Account Deletion** — Consolidate user deletion logic into a shared service to ensure atomic cleanup of subscriptions, storage, retained deletion audit events, and waitlist records across both admin and user-initiated paths
+- **Centralized Account Deletion** — Consolidate user deletion logic into a shared service to ensure atomic cleanup of subscriptions, storage, retained deletion audit events, and waitlist records across both super-admin and user-initiated paths
 
 ### 🔒 Security
 
 - **CSRF** — Enforce HMAC-bound double-submit cookie validation with user binding, future-timestamp guard, 1-hour expiry, `httpOnly` cookie, and auto-injection
 - **XSS** — Use `lib/security/xss.ts` input sanitization and per-request CSP nonces with `'strict-dynamic'`
 - **HSTS** — Enforce 2-year `max-age`, `includeSubDomains`, and `preload`
-- **Rate Limiting** — Implement exhaustive route-level rate limiting (`checkRateLimit`) across 56+ API route files, including all Admin and User-management endpoints. Deploy Upstash Redis with tier-based limits, circuit breaker auto-bans, health visibility, and production fail-closed enforcement when credentials are absent.
+- **Rate Limiting** — Implement exhaustive route-level rate limiting (`checkRateLimit`) across 56+ API route files, including all Super-Admin and User-management endpoints. Deploy Upstash Redis with tier-based limits, circuit breaker auto-bans, health visibility, and production fail-closed enforcement when credentials are absent.
 - **API Rate Limiting Extension** — Enforce rate limiting on public `docs-search` and `voice` GET endpoints to prevent resource exhaustion.
 - **Same-Origin Checkouts** — Implement `buildSameOriginUrl` in product checkout to prevent open-redirect vulnerabilities.
 - **QStash Security Documentation** — Document the `QSTASH_ALLOW_DEV_BYPASS` security constraint with triple-guard mechanisms in environment configurations.
 - **Trusted Client IP Attribution** — Centralize client IP parsing in `getClientIp()` and trust forwarding headers only on Vercel or when `TRUST_PROXY_HEADERS=true`
-- **Minimal Public Health** — Restrict `/api/health` to public liveness metadata and keep dependency diagnostics behind authenticated admin health surfaces
-- **Minimal Public RPC Health** — Restrict public oRPC health to the same aggregate liveness shape and expose dependency readiness only through admin procedures
+- **Minimal Public Health** — Restrict `/api/health` to public liveness metadata and keep dependency diagnostics behind authenticated super-admin health surfaces
+- **Minimal Public RPC Health** — Restrict public oRPC health to the same aggregate liveness shape and expose dependency readiness only through super-admin procedures
 - **Upload Quota Fail-Closed** — Reject signed upload URL creation when profile quota lookup or storage usage enumeration cannot be trusted
 - **Upload Extension Derivation** — Derive storage object extensions from validated MIME type instead of client-provided filenames
-- **Signed Impersonation Context** — Sign `impersonation-context` cookies with HMAC and revalidate admin/target roles at read time
+- **Signed Impersonation Context** — Sign `impersonation-context` cookies with HMAC and revalidate super-admin/target roles at read time
 - **Root CSRF Context** — Provide the middleware-seeded CSRF token from the root layout so authenticated public-page mutations can use `csrfFetch()` without route-local providers
 - **Browser oRPC CSRF** — Send `X-CSRF-Token` from the same-origin browser oRPC client when the CSRF cookie is present
 - **Authenticated Support CSRF** — Require CSRF for authenticated support chat mutations while preserving guest chat access
@@ -248,14 +248,14 @@
 - **Independent Domain** — Decouple `newsletter_subscribers` table from waitlist and auth
 - **Public API** — Support `subscribeToNewsletter` server action with IP-based rate limiting
 - **Idempotent Signup** — Duplicate emails return success without creating duplicate records
-- **Admin Management** — Provide subscriber oversight via `NewsletterTable` in `/super-admin/newsletter`
+- **Super-Admin Management** — Provide subscriber oversight via `NewsletterTable` in `/super-admin/newsletter`
 
 ### 🔧 Server Action Architecture
 
 - **`ActionResult` Type** — Use single canonical response type across all 28 server action files
-- **Centralized Auth** — Enforce `requireUser()` / `getUser()` and `verifyAdmin()` across all actions. Standardize all Admin client instantiations to `createServiceRoleClient()`.
+- **Centralized Auth** — Enforce `requireUser()` / `getUser()` and `verifyAdmin()` across all actions. Standardize all Super-Admin client instantiations to `createServiceRoleClient()`.
 - **Mutation Lifecycle** — Normalize audited actions to auth → Zod validation → Drizzle mutation → `revalidatePath()` / `revalidateTag(..., "max")`
-- **Explicit Selection Hygiene** — Return only required fields from audited user, project, API-key, passkey, and admin blog queries. Refactor queries to avoid `.select()` without field specifications.
+- **Explicit Selection Hygiene** — Return only required fields from audited user, project, API-key, passkey, and super-admin blog queries. Refactor queries to avoid `.select()` without field specifications.
 - **Error Handler** — Use `handleActionError()` for consistent `{ success, error }` responses
 - **Activity Logging** — Support `logActivity()` with 36 typed `ActivityAction` strings
 - **Cursor Pagination** — Provide `{ data, nextCursor, hasMore }` for paginated modules
@@ -271,7 +271,7 @@
 
 - **3 Languages** — Support EN, ES, and FR via `next-intl` with cookie-based locale (`NEXT_LOCALE`)
 - **14 Sub-Modules** — Split `locales/frontend/` into domain-specific files with 40+ namespaces
-- **Full Coverage** — Translate marketing, auth, dashboard, admin, sidebar, email, and onboarding
+- **Full Coverage** — Translate marketing, auth, dashboard, super-admin, sidebar, email, and onboarding
 - **Global Translation Values** — Inject `company` and `app_name` via `i18n.ts` `getRequestConfig()`
 - **API Error Localization** — Standardize server error responses across upload, product checkout, and download routes by utilizing centralized `Common.serverErrors` i18n keys instead of hardcoded strings.
 - **100% Key Parity** — Maintain structural sync across EN, ES, and FR via verification scripts
@@ -291,7 +291,7 @@
 ### 📡 Real-Time
 
 - **Broadcast Utility** — Provide `lib/realtime/broadcast.ts` for Supabase Realtime
-- **Admin Channels** — Use `admin-support` and `admin-conversations` for live chat sync
+- **Super-Admin Channels** — Use `admin-support` and `admin-conversations` for live chat sync
 
 ### 🤝 Affiliate & Referral
 
@@ -429,7 +429,7 @@
 | Role          | Scope        | DB Value        | Description                            |
 | :------------ | :----------- | :-------------- | :------------------------------------- |
 | `super-admin` | Platform     | `'super-admin'` | Global owner — distinct from org roles |
-| `admin`       | Organization | Org membership  | Org-level admin                        |
+| `super-admin`       | Organization | Org membership  | Org-level super-admin                        |
 | `member`      | Organization | Org membership  | Standard org member                    |
 | `owner`       | Organization | Org membership  | Org creator, full ownership            |
 | `user`        | Platform     | Default         | Standard authenticated user            |

@@ -39,7 +39,7 @@ import {
   invoices,
 } from "@/lib/db/schema";
 import { eq, desc } from "drizzle-orm";
-import { getEffectiveUserId } from "@/lib/admin/impersonation";
+import { getEffectiveUserId } from "@/lib/super-admin/impersonation";
 import { getPaymentProvider, getPaymentProviderType } from "@/lib/payments";
 import { syncSubscriptionToDb } from "@/lib/payments/db-sync";
 import {

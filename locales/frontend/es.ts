@@ -1,4 +1,4 @@
-﻿/**
+/**
  * =============================================================================
  * FRONTEND LOCALE (es)
  * =============================================================================
@@ -11,7 +11,7 @@
  * =============================================================================
  */
 
-import admin from "./admin/es";
+import superAdmin from "./super-admin/es";
 import auth from "./auth/es";
 import billing from "./billing/es";
 import common from "./common/es";
@@ -35,7 +35,7 @@ const messages = {
   ...projects,
   ...marketing,
   ...dashboard,
-  ...admin,
+  ...superAdmin,
   ...legal,
   ...form,
   ...authHead,

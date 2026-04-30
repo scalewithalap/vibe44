@@ -54,7 +54,7 @@ cp locales/frontend/en.ts locales/frontend/NEW_LOCALE.ts
 
 Copy `en.ts` â†’ `NEW_LOCALE.ts` in each sub-module:
 
-`admin/`, `auth/`, `auth/header/`, `billing/`, `common/`, `dashboard/`, `form/`, `legal/`, `marketing/`, `navigation/`, `onboarding/`, `pages/`, `projects/`, `support/`
+`super-admin/`, `auth/`, `auth/header/`, `billing/`, `common/`, `dashboard/`, `form/`, `legal/`, `marketing/`, `navigation/`, `onboarding/`, `pages/`, `projects/`, `support/`
 
 Update all header comments. Translate every value. Keep all keys and `export default` structure identical.
 

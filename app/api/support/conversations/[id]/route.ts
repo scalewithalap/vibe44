@@ -14,7 +14,7 @@ import { z } from "zod";
 import { createClient } from "@/lib/auth/server";
 import { db } from "@/lib/db";
 import { aiConversations, aiMessages } from "@/lib/db/schema";
-import { getEffectiveUserId } from "@/lib/admin/impersonation";
+import { getEffectiveUserId } from "@/lib/super-admin/impersonation";
 import { and, asc, eq } from "drizzle-orm";
 import { getTranslations } from "next-intl/server";
 import { log } from "@/lib/system/logger";

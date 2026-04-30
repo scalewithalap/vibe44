@@ -126,7 +126,7 @@ vi.mock("@/lib/config/cache", () => ({
 }));
 
 // Mock impersonation
-vi.mock("@/lib/admin/impersonation", () => ({
+vi.mock("@/lib/super-admin/impersonation", () => ({
   getEffectiveUserId: vi.fn().mockImplementation((id: string) => id),
 }));
 

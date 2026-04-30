@@ -35,7 +35,7 @@ import { getContactSchemas } from "@/lib/validations";
 import { captureError } from "@/lib/system/sentry";
 import { log } from "@/lib/system/logger";
 import { getTranslations } from "next-intl/server";
-import { verifyAdmin } from "@/lib/admin";
+import { verifyAdmin } from "@/lib/super-admin";
 import type { ActionResult } from "@/lib/types/action-result";
 import { z } from "zod";
 

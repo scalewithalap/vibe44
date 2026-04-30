@@ -170,7 +170,7 @@ Required invariants:
 The `<ThemeToggle />` and `<LocaleSwitcher />` components are globally distributed in the application:
 
 - **Marketing Header:** Theme toggle in the main navigation bar.
-- **Dashboard Sidebars:** Both controls live inside `SidebarHeader` in the shared `AppSidebar` component, which automatically propagates to Admin and Super-Admin panels.
+- **Dashboard Sidebars:** Both controls live inside `SidebarHeader` in the shared `AppSidebar` component, which automatically propagates to Super-Admin and Super-Admin panels.
 - **Collapsible Behavior:** The `<LocaleSwitcher />` uses `group-data-[collapsible=icon]:hidden` on its text label so only the globe icon remains when the sidebar is minimized.
 - **Auth Pages:** Both controls are absolutely positioned at the top-right (`absolute top-2 right-2`) of each auth form container, visible on desktop, tablet, and mobile. Render order: `<LocaleSwitcher />` then `<ThemeToggle />`. The locale switcher is gated behind `isI18nEnabled()`.
 
@@ -200,7 +200,7 @@ The `<ThemeToggle />` features premium micro-interactions:
 | Overlay    | `dialog`, `popover`, `hover-card`, `context-menu`                                                                                                 |
 | Custom     | `glow-card`, `floating-label-input`, `spinner`                                                                                                    |
 | **Dashboard**| `ApiKeysCard`, `MfaSettings`, `PasswordSettings`                                                                                                  |
-| **Admin**  | `ContactDetailSheet` (Glass 2.0), `ContactsTable`, `TransactionsTable` (Glass 2.0 + CSV Export + Filters)                                         |
+| **Super-Admin**  | `ContactDetailSheet` (Glass 2.0), `ContactsTable`, `TransactionsTable` (Glass 2.0 + CSV Export + Filters)                                         |
 
 ### XSS Prevention (DOMPurify)
 
@@ -317,7 +317,7 @@ The administrative dashboard uses a "Premium Detail" pattern for complex entitie
 
 - **Visual Surface**: Uses the **Crystal Detail** pattern — `backdrop-blur-3xl bg-white/40 dark:bg-white/5` with iridescent overlays.
 - **Identity Awareness**: Integrates the **Identity Resolution** module to display real-time Supabase profile data (avatars, names) for matching email addresses.
-- **Admin Controls**: Floating administrative panels with theme-aware surfaces (e.g., `bg-white/80 dark:bg-slate-900/80`) to ensure legibility of staff-only fields.
+- **Super-Admin Controls**: Floating administrative panels with theme-aware surfaces (e.g., `bg-white/80 dark:bg-slate-900/80`) to ensure legibility of staff-only fields.
 - **Interactive Actions**: Integrated clipboard actions and mailto triggers with iridescent hover states.
 
 ---
@@ -685,7 +685,7 @@ app/
         ├── organizations/
         ├── projects/
         ├── settings/
-        └── super-admin/  # 17 modular admin components (Glassmorphism 2.0)
+        └── super-admin/  # 17 modular super-admin components (Glassmorphism 2.0)
 ```
 
 ---

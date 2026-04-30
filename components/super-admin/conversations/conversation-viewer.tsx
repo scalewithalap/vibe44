@@ -202,7 +202,7 @@ export function ConversationViewer({
       } else {
         // POST to admin reply endpoint
         const res = await csrfFetch(
-          `/api/admin/conversations/${conversationId}/reply`,
+          `/api/super-admin/conversations/${conversationId}/reply`,
           {
             method: "POST",
             headers: { "Content-Type": "application/json" },

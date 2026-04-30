@@ -82,7 +82,7 @@ export default function LegalGeneratorPage() {
 
   // Fetch all documents on mount
   useEffect(() => {
-    fetch("/api/admin/legal")
+    fetch("/api/super-admin/legal")
       .then((res) => res.json())
       .then((data) => {
         if (data.documents) {
@@ -101,7 +101,7 @@ export default function LegalGeneratorPage() {
     if (!doc) return;
 
     try {
-      const response = await csrfFetch(`/api/admin/legal/${doc.id}`, {
+      const response = await csrfFetch(`/api/super-admin/legal/${doc.id}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ content }),
@@ -120,7 +120,7 @@ export default function LegalGeneratorPage() {
   async function handleGenerate() {
     setGenerating(true);
     try {
-      const response = await csrfFetch("/api/admin/legal", {
+      const response = await csrfFetch("/api/super-admin/legal", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ type: activeTab }),
@@ -148,7 +148,7 @@ export default function LegalGeneratorPage() {
     if (!doc) return;
 
     try {
-      const response = await csrfFetch(`/api/admin/legal/${doc.id}/publish`, {
+      const response = await csrfFetch(`/api/super-admin/legal/${doc.id}/publish`, {
         method: "POST",
       });
 

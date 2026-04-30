@@ -32,9 +32,9 @@ References: `docs/security/SECURITY_AUDIT.md`, `docs/security/THREAT_MODEL.md`, 
 
 - Verify ownership before every read/mutation.
 - Resolve support `conversationId` for the effective user before using it.
-- Admin routes require `role === "super-admin"`.
+- Super-Admin routes require `role === "super-admin"`.
 - Billing REST routes use `getEffectiveUserId(user.id)` under impersonation.
-- `impersonation-context` cookies are HMAC-signed and revalidated against current admin/target profile state at read time.
+- `impersonation-context` cookies are HMAC-signed and revalidated against current super-admin/target profile state at read time.
 
 ### Input And Query Validation
 
@@ -119,7 +119,7 @@ References: `docs/security/SECURITY_AUDIT.md`, `docs/security/THREAT_MODEL.md`, 
 
 ### Authentication And Authorization
 
-- [ ] Server actions and API routes verify auth/admin as required.
+- [ ] Server actions and API routes verify auth/super-admin as required.
 - [ ] Mutations verify ownership.
 - [ ] MFA cannot be bypassed through OAuth, magic links, passkeys, or password auth.
 - [ ] Feature toggles block disabled routes server-side.
@@ -133,7 +133,7 @@ References: `docs/security/SECURITY_AUDIT.md`, `docs/security/THREAT_MODEL.md`, 
 - [ ] No `as any` type casts.
 - [ ] AI prompts exclude PII.
 - [ ] Client-facing errors are generic/translated.
-- [ ] Public, authenticated, developer, and admin validation failures do not expose Zod internals.
+- [ ] Public, authenticated, developer, and super-admin validation failures do not expose Zod internals.
 
 ### Payments, Webhooks, And Deletion
 
@@ -153,7 +153,7 @@ References: `docs/security/SECURITY_AUDIT.md`, `docs/security/THREAT_MODEL.md`, 
 - [ ] Public health endpoints disclose only aggregate liveness.
 - [ ] Nonce-based CSP is present.
 - [ ] Multi-step DB mutations use transactions where consistency requires it.
-- [ ] Admin list queries are paginated.
+- [ ] Super-Admin list queries are paginated.
 - [ ] Tier limits are enforced server-side.
 - [ ] Irreversible UI actions use confirmation dialogs.
 

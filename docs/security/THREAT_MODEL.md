@@ -95,7 +95,7 @@ graph TB
 | Threat           | Category        | Mitigation                                                          | Status |
 | :--------------- | :-------------- | :------------------------------------------------------------------ | :----- |
 | Prompt injection | Tampering       | System prompt via `systemInstruction` (separated from user content) | ⚠️     |
-| KB poisoning     | Tampering       | Admin-only management (RLS)                                         | ✅     |
+| KB poisoning     | Tampering       | Super-Admin-only management (RLS)                                         | ✅     |
 | Credit farming   | DoS             | Per-tier rate limiting via centralized client IP attribution,`credits_used` tracking | ✅     |
 | Conversation IDOR | Info Disclosure | `getConversationForUser()` verifies authenticated conversation ownership | ✅     |
 | PII in responses | Info Disclosure | System prompt instructs no PII disclosure                           | ⚠️     |
@@ -109,21 +109,21 @@ graph TB
 
 ---
 
-## 4. 🛡️ Admin Panel Flow
+## 4. 🛡️ super-admin Panel Flow
 
-**Scope:** Super-admin dashboard, user management, impersonation, analytics.
+**Scope:** super-admin dashboard, user management, impersonation, analytics.
 
 | Threat                    | Category            | Mitigation                                            | Status |
 | :------------------------ | :------------------ | :---------------------------------------------------- | :----- |
-| Unauthorized admin access | Spoofing            | Middleware-level `profiles.role` check                | ✅     |
-| Impersonation abuse       | Repudiation         | HMAC-signed context cookie; logged with admin ID, target ID, timestamp; 1h expiry; read-time admin/target revalidation | ✅     |
+| Unauthorized super-admin access | Spoofing            | Middleware-level `profiles.role` check                | ✅     |
+| Impersonation abuse       | Repudiation         | HMAC-signed context cookie; logged with super-admin ID, target ID, timestamp; 1h expiry; read-time super-admin/target revalidation | ✅     |
 | Mass data modification    | Tampering           | Append-only `activity_logs` + `auth_events`           | ✅     |
-| Admin session theft       | Spoofing            | Same session security + admin-only cookie scope       | ✅     |
+| Super-Admin session theft       | Spoofing            | Same session security + super-admin-only cookie scope       | ✅     |
 | Privilege escalation      | Privilege Elevation | RLS `IS NOT DISTINCT FROM` prevents self-role change  | ✅     |
 
 **Residual Risks:**
 
-- Compromised admin = broad access (mitigate: MFA required, single super-admin default)
+- Compromised super-admin = broad access (mitigate: MFA required, single super-admin default)
 
 ---
 
@@ -135,7 +135,7 @@ graph TB
 | :-------------------- | :------------------ | :-------------------------------------------------- | :----- |
 | Cross-org data access | Info Disclosure     | `active_org_id` scoping + RLS                       | ✅     |
 | Invitation forgery    | Spoofing            | Server-side token validation, single-use            | ✅     |
-| Org role escalation   | Privilege Elevation | Owner/admin permission required (server-side)       | ✅     |
+| Org role escalation   | Privilege Elevation | Owner/super-admin permission required (server-side)       | ✅     |
 | Seat limit bypass     | DoS                 | Serializable invitation acceptance transaction around capacity check and member add | ✅     |
 | Org billing leak      | Info Disclosure     | Billing filtered by org membership + RLS            | ✅     |
 

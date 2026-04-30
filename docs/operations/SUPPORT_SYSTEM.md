@@ -47,10 +47,10 @@ This owner check applies before history reads, message inserts, conversation
 status updates, realtime broadcasts, offline ticket creation, and escalation
 ticket creation.
 
-### 🔌 API Routes (`app/api/admin/support-tickets/`)
+### 🔌 API Routes (`app/api/super-admin/support-tickets/`)
 
-- `GET /api/admin/support-tickets`: List all tickets with advanced filtering for staff.
-- `PATCH /api/admin/support-tickets/[id]`: Admin-only updates (assignment, status).
+- `GET /api/super-admin/support-tickets`: List all tickets with advanced filtering for staff.
+- `PATCH /api/super-admin/support-tickets/[id]`: Super-Admin-only updates (assignment, status).
 
 ---
 
@@ -72,7 +72,7 @@ The ticket view features a real-time-like chat interface with:
 
 ## 🛠️ Administrative Management
 
-Super-admins manage tickets through the **17-module admin panel** under the "Support Tickets" module.
+Super-admins manage tickets through the **17-module super-admin panel** under the "Support Tickets" module.
 
 ### Features
 

@@ -71,7 +71,7 @@ export function ConversationsPanel() {
   // Fetch conversations list
   const fetchConversations = useCallback(async () => {
     try {
-      const res = await fetch("/api/admin/conversations");
+      const res = await fetch("/api/super-admin/conversations");
       if (res.ok) {
         const data = await res.json();
         // Transform AI conversations to expected format
@@ -130,7 +130,7 @@ export function ConversationsPanel() {
         return;
       }
       try {
-        const res = await fetch(`/api/admin/conversations/${id}`);
+        const res = await fetch(`/api/super-admin/conversations/${id}`);
         if (res.ok) {
           const data = await res.json();
           setSelectedConversation({

@@ -114,7 +114,7 @@ export async function featureAction(
 }
 ```
 
-> âš ï¸ **MANDATORY:** NEVER define `ActionResult` locally â€” import from `@/lib/types/action-result`. NEVER use inline `createClient()` auth â€” use `requireUser()` or `getUser()` from `@/lib/auth/server`. For admin actions, use `verifyAdmin()` from `@/lib/admin`.
+> âš ï¸ **MANDATORY:** NEVER define `ActionResult` locally â€” import from `@/lib/types/action-result`. NEVER use inline `createClient()` auth â€” use `requireUser()` or `getUser()` from `@/lib/auth/server`. For super-admin actions, use `verifyAdmin()` from `@/lib/super-admin`.
 
 ## 4. Create UI Components
 

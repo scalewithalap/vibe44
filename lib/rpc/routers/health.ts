@@ -9,7 +9,7 @@
  */
 
 import { z } from "zod";
-import { adminProcedure, publicProcedure } from "../server";
+import { superAdminProcedure, publicProcedure } from "../server";
 import { getSystemHealth } from "@/lib/system/health";
 
 // -----------------------------------------------------------------------------
@@ -51,7 +51,7 @@ export const get = publicProcedure
     return publicHealth;
   });
 
-export const details = adminProcedure
+export const details = superAdminProcedure
   .output(DetailedHealthResponseSchema)
   .handler(async () => getSystemHealth());
 

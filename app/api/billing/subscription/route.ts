@@ -20,7 +20,7 @@ import { getDefaultTierId } from "@/lib/config/pricing";
 
 import { checkRateLimit } from "@/lib/ratelimit/with-rate-limit";
 import { createRateLimitResponse } from "@/lib/ratelimit";
-import { getEffectiveUserId } from "@/lib/admin/impersonation";
+import { getEffectiveUserId } from "@/lib/super-admin/impersonation";
 
 export const dynamic = "force-dynamic";
 

@@ -134,7 +134,7 @@ Server Actions:
 
 API Routes:
 
-1. Auth/admin gate first unless public.
+1. Auth/super-admin gate first unless public.
 2. Validate params, query, and body before Drizzle.
 3. Use explicit projections.
 4. Return generic/translated errors only.
@@ -164,7 +164,7 @@ Security-specific routes:
 
 - Authenticated public-page mutations, including support chat and organization invite acceptance, require CSRF via root `CSRFProvider` plus `csrfFetch()` / `useOptionalCSRF()`. Guest chat may be public only with no session.
 - Signed upload URLs must validate bucket/MIME/size and derive extensions from validated MIME, not filenames.
-- `impersonation-context` cookies must be HMAC-signed, expire after 1 hour, and be revalidated against current admin/target profiles before setting `x-impersonating-*`.
+- `impersonation-context` cookies must be HMAC-signed, expire after 1 hour, and be revalidated against current super-admin/target profiles before setting `x-impersonating-*`.
 - Provider media URLs, including Murf `audioFile`, must pass `sanitizeUrl()` before server fetches.
 
 Adapters:
@@ -242,7 +242,7 @@ Read `.agents/workflows/add-feature.md` for the 4-step pattern.
 Create `app/actions/[feature-name].ts`:
 1. "use server" directive
 2. Zod validation schema (strict input types)
-3. Auth check → `const user = await requireUser()` or `const admin = await verifyAdmin()`
+3. Auth check → `const user = await requireUser()` or `const super-admin = await verifyAdmin()`
 4. Drizzle CRUD with ownership filter → `eq(table.userId, user.id)`
 5. Return `{ success: boolean, data?: T, error?: string }`
 6. `revalidatePath()` and `revalidateTag(..., "max")` on mutations
@@ -281,7 +281,7 @@ Add to `supabase/schema.sql`:
 - SELECT: `USING ((select auth.uid()) = user_id)`
 - INSERT: `WITH CHECK ((select auth.uid()) = user_id)`
 - UPDATE/DELETE: ownership verification
-- Admin override: `EXISTS (SELECT 1 FROM profiles WHERE id = (select auth.uid()) AND role = 'super-admin')`
+- Super-Admin override: `EXISTS (SELECT 1 FROM profiles WHERE id = (select auth.uid()) AND role = 'super-admin')`
 
 ### Step 6: i18n
 
@@ -695,7 +695,7 @@ Correct:
 
 1. What data? (Reference lib/db/schema/)
 2. Who accesses?
-   [ ] Public  [ ] Authenticated  [ ] Admin  [ ] API key
+   [ ] Public  [ ] Authenticated  [ ] Super-Admin  [ ] API key
 3. HTTP methods? [ ] GET  [ ] POST  [ ] PATCH  [ ] DELETE
 4. Existing oRPC procedure?
 
@@ -785,7 +785,7 @@ Structure:
 | Dashboard | dashboard | dashboard.overview |
 | Marketing | marketing | marketing.heroTitle |
 | Static | pages | pages.about.title |
-| Admin | admin | admin.userManagement |
+| Super-Admin | super-admin | super-admin.userManagement |
 | Legal | legal | legal.privacyPolicy |
 | Forms | form | form.validation.required |
 | SEO | seo | seo.homeTitle |
@@ -868,7 +868,7 @@ grep -r "from.*[target-file]" --include="*.ts" --include="*.tsx"
 | P0 | MFA (TOTP enrollment, OTP input) | E2E | chromium-authenticated |
 | P0 | Passkeys (WebAuthn registration) | E2E | chromium-authenticated |
 | P0 | Checkout & payments | E2E | chromium / chromium-authenticated |
-| P1 | Admin operations | E2E | chromium-authenticated |
+| P1 | Super-Admin operations | E2E | chromium-authenticated |
 | P1 | Org management | E2E | chromium-authenticated |
 | P2 | Dashboard data | E2E | chromium-authenticated |
 | P2 | Validation, utilities | Unit | — |
@@ -881,7 +881,7 @@ Two projects in playwright.config.ts:
 | Project | Auth | Scope |
 |---|---|---|
 | chromium | None | Public pages: login, signup, checkout |
-| chromium-authenticated | Pre-saved storageState | Authenticated: admin, billing, MFA, passkeys, orgs, account deletion |
+| chromium-authenticated | Pre-saved storageState | Authenticated: super-admin, billing, MFA, passkeys, orgs, account deletion |
 
 Rules:
 - auth.setup.ts runs as dependency for chromium-authenticated
@@ -1117,7 +1117,7 @@ Force analysis before code. Reduces hallucination 60-80%:
 | Auth Components    | `components/auth/`                            |
 | Dashboard          | `components/dashboard/`                       |
 | Marketing          | `components/marketing/`                       |
-| Admin              | `components/super-admin/`                     |
+| Super-Admin              | `components/super-admin/`                     |
 | UI (57)            | `components/ui/`                              |
 | Locales (Frontend) | `locales/frontend/`                           |
 | Locales (Email)    | `locales/emails/`                             |

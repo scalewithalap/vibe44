@@ -34,7 +34,7 @@ import { headers } from "next/headers";
 import { getClientIp } from "@/lib/utils";
 import { rateLimit, isRateLimitingEnabled } from "@/lib/ratelimit";
 import { getDefaultTierId } from "@/lib/config/pricing";
-import { verifyAdmin } from "@/lib/admin";
+import { verifyAdmin } from "@/lib/super-admin";
 import { revalidatePath } from "next/cache";
 import { getTranslations } from "next-intl/server";
 import { captureError } from "@/lib/system/sentry";

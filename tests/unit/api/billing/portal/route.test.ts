@@ -31,7 +31,7 @@ vi.mock("@/lib/payments", () => ({
   getPaymentProvider: vi.fn(),
 }));
 
-vi.mock("@/lib/admin/impersonation", () => ({
+vi.mock("@/lib/super-admin/impersonation", () => ({
   getEffectiveUserId: vi.fn(async (userId: string) => userId),
 }));
 

@@ -107,7 +107,7 @@ Creates the current Supabase SQL schema: 32 tables, indexes, RLS policies, SQL f
 
 Run `supabase/schema.sql` in Supabase Dashboard → SQL Editor. Enables Row-Level Security.
 
-## 4. Admin Account
+## 4. Super-Admin Account
 
 1. `npm run dev`
 2. Navigate to `http://localhost:3000/signup`, create account

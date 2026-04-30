@@ -37,7 +37,7 @@ Every request passes through this pipeline:
 Browser Request
     ↓
 proxy.ts (Edge Middleware)
-    ├── Route classification (public / auth / protected / admin / API)
+    ├── Route classification (public / auth / protected / super-admin / API)
     ├── Rate limiting (Upstash Redis, per-tier from lib/config/pricing.ts)
     ├── Circuit breaker (auto IP ban after 5 violations)
     ├── CSP nonce generation (per-request, strict-dynamic)
@@ -47,7 +47,7 @@ proxy.ts (Edge Middleware)
     ├── Feature flag redirects (disabled modules → /dashboard)
     ├── Header injection (x-pathname, x-org-id, x-nonce, x-impersonating-*)
     ├── Signed impersonation context propagation (1hr auto-expiry + read-time profile revalidation)
-    ├── Waitlist Gating: unapproved users deleted via admin client
+    ├── Waitlist Gating: unapproved users deleted via super-admin client
     ├── Waitlist Metadata Sync: fullName → profile (first login)
     └── CSRF cookie seeding/refresh for authenticated page requests
     ↓
@@ -65,7 +65,7 @@ Server Actions (app/actions/)
 PostgreSQL (Supabase)
     ├── RLS policies enforce data isolation at query level
     ├── Drizzle ORM parameterizes all queries (SQL injection prevention)
-    └── Indexes optimized for RLS admin checks + common patterns
+    └── Indexes optimized for RLS super-admin checks + common patterns
 ```
 
 ---
@@ -77,7 +77,7 @@ The current performance hardening uses stable production primitives, not experim
 - Next.js config strips unstable keys after plugin composition; production builds must not depend on `experimental`.
 - Pricing auth/billing reads execute in parallel and commit one derived billing-context state update.
 - Drizzle reads use explicit projections to reduce payload size and avoid accidental over-fetching.
-- Admin webhook log reads clamp requested limits to 100 rows and project only fields needed by retry/list/detail views.
+- Super-Admin webhook log reads clamp requested limits to 100 rows and project only fields needed by retry/list/detail views.
 - Fixed-aspect `next/image` assets include `style={{ width: "auto", height: "auto" }}` to prevent ratio warnings and layout shifts.
 - Heavy client libraries remain behind dynamic import or provider-level lazy loading: Recharts via chart wrappers, support chat widget via `next/dynamic`, and motion via `LazyMotion` + `domAnimation`.
 
@@ -96,7 +96,7 @@ app/
 │   │   ├── organizations/# Multi-tenant teams
 │   │   ├── projects/     # Project CRUD
 │   │   └── settings/     # Profile, security (MFA/passkeys), notifications, activity
-│   └── super-admin/      # 17 admin module routes
+│   └── super-admin/      # 17 super-admin module routes
 └── api/
     ├── auth/callback/    # OAuth, magic link, password-reset code exchange
     ├── health/           # Minimal public liveness endpoint
@@ -108,14 +108,14 @@ components/
 ├── dashboard/            # Sidebar, nav, charts, settings, org switcher
 ├── global/               # Header, footer, chat widget, theme toggle
 ├── marketing/            # Hero, features, pricing, testimonials
-├── super-admin/          # 17 admin modules (Glassmorphism 2.0 logic)
+├── super-admin/          # 17 super-admin modules (Glassmorphism 2.0 logic)
 ├── support/              # Tickets, chat widget
 └── ui/                   # 57 shadcn/ui primitives (you own the code)
 
 lib/
 ├── ai/                   # Universal AI Adapter, providers/, RAG, intent, embeddings
 ├── rpc/                  # oRPC routers, procedures, middleware
-├── auth/                 # Supabase client factory (server, client, admin), RBAC
+├── auth/                 # Supabase client factory (server, client, super-admin), RBAC
 ├── config/               # App config, pricing, feature flags (single source of truth)
 ├── db/                   # Drizzle client + schema/ (14 domain files)
 ├── email/                # Universal Email Adapter, templates, i18n content
@@ -160,7 +160,7 @@ lib/payments/
     └── creem.ts
 ```
 
-**Pattern:** Strategy. All providers implement `PaymentProvider`. App code calls `getPaymentProvider()` — never a specific provider. Switching = one env var change, zero code mods. `getPaymentProviderReadiness()` validates the selected provider's API key/access token, webhook secret, and active paid-tier price/product IDs for admin health without exposing secret values.
+**Pattern:** Strategy. All providers implement `PaymentProvider`. App code calls `getPaymentProvider()` — never a specific provider. Switching = one env var change, zero code mods. `getPaymentProviderReadiness()` validates the selected provider's API key/access token, webhook secret, and active paid-tier price/product IDs for super-admin health without exposing secret values.
 
 **Paid product-name fallback:** Providers that cannot resolve a tier from metadata or price/product IDs call `mapProductNameToTier()` in `lib/payments/utils.ts`. The helper matches configured paid tier IDs and display names first, maps config-driven `highIntentAliases` (e.g., `business`, `agency`, `enterprise`) to the correct paid tier, and falls back to the lowest paid tier for unknown paid provider names so completed one-time purchases are never downgraded to the default free tier. Each call emits a `[mapProductNameToTier]` warning so teams can replace string-based matching with metadata or configured IDs.
 
@@ -185,7 +185,7 @@ syncSubscriptionToDb() / savePurchase() — provider-resource upsert/dedup + pro
 - **Token-Based Fulfillment:** Secure, signed, short-lived download links for digital products.
 - **Same-Origin Redirects:** Checkout success/cancel and portal return URLs are built with `lib/security/redirects.ts` from `config.app.url` plus allowlisted paths. External redirect targets are rejected before provider session creation.
 - **Provider Resource Idempotency:** `subscriptions(provider, provider_subscription_id)` and `purchases(provider, provider_payment_id)` are unique when provider IDs are present, preventing duplicate entitlements after webhook retries or concurrent deliveries.
-- **Billing Identity Parity:** REST checkout, portal, cancel, and subscription routes use `getEffectiveUserId()` so impersonated admin flows target the same account as Server Actions.
+- **Billing Identity Parity:** REST checkout, portal, cancel, and subscription routes use `getEffectiveUserId()` so impersonated super-admin flows target the same account as Server Actions.
 - **Fail-Closed Paid Deletion:** Account deletion stops before local profile/auth/storage removal if immediate provider subscription cancellation, configured-bucket storage cleanup, or Auth deletion fails.
 - **Dynamic Usage Limits:** Renders tier constraints (projects, team members, API requests, storage) directly from central pricing configs without hardcoded fallbacks.
 - **Upgrade Guard Hardening:** Intelligently hides "Upgrade Plan" buttons exclusively for users already on the most expensive plan.

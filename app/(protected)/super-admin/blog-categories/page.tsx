@@ -54,7 +54,7 @@ interface BlogCategory {
  * Full CRUD management for blog categories via dialog-based UI.
  *
  * ARCHITECTURE:
- * - **Data Fetching**: Client-side via `/api/admin/blog-categories`.
+ * - **Data Fetching**: Client-side via `/api/super-admin/blog-categories`.
  * - **CRUD**: Create/Edit via Dialog, Delete with confirmation.
  * - **Glassmorphism 2.0**: Table container uses `bg-white/40` and `backdrop-blur-xl`.
  */
@@ -78,7 +78,7 @@ export default function AdminBlogCategoriesPage() {
 
   const fetchCategories = useCallback(async () => {
     try {
-      const res = await fetch("/api/admin/blog-categories");
+      const res = await fetch("/api/super-admin/blog-categories");
       if (res.ok) {
         const data = await res.json();
         setCategories(data);
@@ -136,8 +136,8 @@ export default function AdminBlogCategoriesPage() {
     try {
       const isEdit = !!editingCategory;
       const url = isEdit
-        ? `/api/admin/blog-categories/${editingCategory.id}`
-        : "/api/admin/blog-categories";
+        ? `/api/super-admin/blog-categories/${editingCategory.id}`
+        : "/api/super-admin/blog-categories";
       const method = isEdit ? "PATCH" : "POST";
 
       const res = await csrfFetch(url, {
@@ -172,7 +172,7 @@ export default function AdminBlogCategoriesPage() {
     if (!confirm(t("table.deleteConfirm", { name }))) return;
 
     try {
-      const res = await csrfFetch(`/api/admin/blog-categories/${id}`, {
+      const res = await csrfFetch(`/api/super-admin/blog-categories/${id}`, {
         method: "DELETE",
       });
 

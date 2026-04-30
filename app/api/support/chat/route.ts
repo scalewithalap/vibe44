@@ -38,7 +38,7 @@ import { broadcastToChannel } from "@/lib/realtime/broadcast";
 import { config } from "@/lib/config";
 import { getDefaultTierId } from "@/lib/config/pricing";
 import { isAiChatEnabled } from "@/lib/config/app";
-import { getEffectiveUserId } from "@/lib/admin/impersonation";
+import { getEffectiveUserId } from "@/lib/super-admin/impersonation";
 import { getTranslations } from "next-intl/server";
 import { log } from "@/lib/system/logger";
 
