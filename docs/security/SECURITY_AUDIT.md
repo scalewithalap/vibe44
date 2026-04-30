@@ -16,7 +16,7 @@
 | Server Actions      | 28                                               |
 | API Routes          | 21 (groups)                                      |
 | Webhook Endpoints   | 5 (one per payment provider)                     |
-| Unit Tests          | 885+ test definitions across 80+ unit test files |
+| Unit Tests          | 890 test definitions across 84 unit test files |
 | E2E Tests           | 9 suites (Playwright)                            |
 | Result              | **PASS — Zero Critical Vulnerabilities**         |
 
@@ -408,7 +408,7 @@ Backend reads use explicit Drizzle projections instead of bare `.select()`. Dash
 
 | Suite            | Tool       | Files | Tests | Coverage                                                       |
 | :--------------- | :--------- | ----: | ----: | :------------------------------------------------------------- |
-| Unit             | Vitest     |   80+ |  885+ | Actions, utilities, config, payments, auth, security, services |
+| Unit             | Vitest     |   84 |  890 | Actions, utilities, config, payments, auth, security, services |
 | E2E: Auth        | Playwright |     1 |     — | Signup, login, reset, sessions                                 |
 | E2E: Super-Admin | Playwright |     1 |     — | Users, impersonation, RBAC                                     |
 | E2E: Billing     | Playwright |     1 |     — | Checkout, subscriptions, portal                                |

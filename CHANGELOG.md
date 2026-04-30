@@ -394,7 +394,7 @@
 
 ### 🧪 Testing
 
-- **Unit Tests (Vitest)** — Cover 885+ test definitions across 80+ unit test files; mock boundaries and test real code
+- **Unit Tests (Vitest)** — Cover 890 test definitions across 84 unit test files; mock boundaries and test real code
 - **Timeout Headroom** — Set 15,000ms global Vitest timeout to eliminate intermittent OS-level module resolution flakiness on dynamic imports
 - **Payment Regression Coverage** — Cover one-time checkout mode, referral propagation, quantity propagation, generic checkout failure handling, and paid product-name tier mapping
 - **Coverage** — Test utilities, services, API, validation, and core server actions

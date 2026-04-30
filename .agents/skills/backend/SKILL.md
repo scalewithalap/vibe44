@@ -628,7 +628,7 @@ const keys = await client.developer.listKeys();
 
 ## Unit Testing
 
-**Runner:** Vitest with `@` path aliases. Tests in `tests/unit/`. **885+ test definitions across 80+ unit test files.**
+**Runner:** Vitest with `@` path aliases. Tests in `tests/unit/`. **890 test definitions across 84 unit test files.**
 
 **Principle:** _"Mock boundaries, test real code."_ Import actual functions. Mock only external dependencies at module level via `vi.mock`.
 

@@ -23,7 +23,7 @@
 | Styling         | Tailwind CSS v4 + shadcn/ui (57)        | OKLCH, Glassmorphism 2.0                                        |
 | Motion          | `motion/react` (LazyMotion)             | Spring physics, ~15KB vs ~100KB                                 |
 | i18n            | next-intl                               | 3 languages, 14 sub-modules                                     |
-| Testing         | Vitest + Playwright                     | 885+ test definitions across 80+ unit test files + E2E coverage |
+| Testing         | Vitest + Playwright                     | 890 test definitions across 84 unit test files + E2E coverage |
 | API             | oRPC + OpenAPI 3.0.3 + Scalar           | Type-safe RPC, interactive docs                                 |
 | Error Tracking  | Sentry                                  | PII and replay opt-in, GDPR-safe default                        |
 

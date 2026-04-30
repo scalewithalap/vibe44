@@ -9,7 +9,7 @@ argument-hint: "[test-type]"
 ## Repository Baseline
 
 - Current schema baseline: 32 RLS-protected tables.
-- Current unit test baseline: 885+ test definitions across 80+ unit test files.
+- Current unit test baseline: 890 test definitions across 84 unit test files.
 - Current workflow baseline: 18 workflow playbooks.
 
 ## Agent Execution Contract
@@ -96,7 +96,7 @@ Expected evidence: tests pass, TypeScript exits 0, `dist/index.js` rebuilds, dry
 
 ### Unit Tests (`tests/unit/`)
 
-885+ test definitions across 80+ unit test files.
+890 test definitions across 84 unit test files.
 
 | Category    | Coverage                                                                                             |
 | :---------- | :--------------------------------------------------------------------------------------------------- |
@@ -143,7 +143,7 @@ Playwright projects:
 
 - [ ] TypeScript passes.
 - [ ] Lint passes.
-- [ ] Unit tests pass: 885+ test definitions across 80+ unit test files.
+- [ ] Unit tests pass: 890 test definitions across 84 unit test files.
 - [ ] E2E tests pass when UI/auth/browser behavior changed.
 - [ ] Setup wizard bundle and dry-run smoke pass when wizard behavior changes.
 - [ ] No browser console errors for UI work.
