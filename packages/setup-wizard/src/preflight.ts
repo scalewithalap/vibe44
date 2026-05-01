@@ -23,15 +23,23 @@ export interface PreflightReport {
   checks: PreflightCheck[];
 }
 
+export interface PreflightOptions {
+  includeDatabaseChecks?: boolean;
+}
+
 /** Run readiness checks before prompting, writing env files, or spawning tools. */
-export function runPreflight(projectDir: string): PreflightReport {
+export function runPreflight(
+  projectDir: string,
+  options: PreflightOptions = {},
+): PreflightReport {
   const checks: PreflightCheck[] = [];
   const packageManager = detectPackageManager(projectDir);
+  const includeDatabaseChecks = options.includeDatabaseChecks ?? true;
 
   checks.push(checkProjectDir(projectDir));
   checks.push(checkNodeVersion());
   checks.push(checkEnvConflict(projectDir));
-  checks.push(checkSupabaseConfig(projectDir));
+  if (includeDatabaseChecks) checks.push(checkSupabaseConfig(projectDir));
 
   return {
     ready: checks.every((check) => check.status !== "fail"),

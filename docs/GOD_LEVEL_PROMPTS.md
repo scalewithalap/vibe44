@@ -122,6 +122,7 @@ Follow `.agents/skills/frontend/SKILL.md`. Essentials:
 - Images: `style={{ width: "auto", height: "auto" }}` for `next/image` logos.
 - Charts: `ChartContainer` to ensure hydration stability and proper responsive scaling without manual mounted guards.
 - Buttons: minimum 44px hit target.
+- Super-Admin Modules: Use standardized Glassmorphism 2.0 `CardHeader` layouts and the `exportToCsv` (`lib/utils`) utility for data extraction.
 
 ## Backend Patterns
 
@@ -134,16 +135,18 @@ Server Actions:
 
 API Routes:
 
-1. Auth/super-admin gate first unless public.
+1. Auth/admin gate first unless public.
 2. Validate params, query, and body before Drizzle.
 3. Use explicit projections.
-4. Return generic/translated errors only.
+4. Return generic/translated errors only. Never return Zod `flatten()` payloads or raw provider exception text.
 
 Account deletion:
 
 - Use `performAccountDeletion` from `@/lib/services/account-deletion`.
 - Cancel every active-like stored provider subscription (`active`, `trialing`, `past_due`, `unpaid`, `paused`) before storage, waitlist, profile, and Supabase Auth deletion.
 - Missing provider IDs, unsupported providers, cancellation failure, storage failure, or Auth deletion failure must fail closed.
+- Log root causes server-side and return stable account-deletion failure copy to callers.
+- Super-Admin aggregate logic (e.g. merging subscriptions and one-time purchases) must reside in dedicated actions (e.g., `app/actions/super-admin/transactions.ts`) guarded by `requireAdmin()`.
 
 Waitlist:
 
@@ -164,14 +167,26 @@ Security-specific routes:
 
 - Authenticated public-page mutations, including support chat and organization invite acceptance, require CSRF via root `CSRFProvider` plus `csrfFetch()` / `useOptionalCSRF()`. Guest chat may be public only with no session.
 - Signed upload URLs must validate bucket/MIME/size and derive extensions from validated MIME, not filenames.
-- `impersonation-context` cookies must be HMAC-signed, expire after 1 hour, and be revalidated against current super-admin/target profiles before setting `x-impersonating-*`.
+- `impersonation-context` cookies must be HMAC-signed, expire after 1 hour, and be revalidated against current admin/target profiles before setting `x-impersonating-*`.
 - Provider media URLs, including Murf `audioFile`, must pass `sanitizeUrl()` before server fetches.
+- QStash ingress must verify Upstash signatures before task dispatch and validate the verified payload with a loose Zod object that requires `type`; extra fields belong to the individual handler.
+- Legal document storage uses `privacy_policy`, `terms_of_service`, `cookie_policy`, and `refund_policy`, with uniqueness on `type + locale + version`.
 
 Adapters:
 
 - Use `getAIProvider()` and `getEmbeddingProvider()`; never import AI SDKs directly.
-- Use `getEmailProvider()`; never import email SDKs directly.
+- Use `getEmailProvider()`; never import email SDKs directly. Email provider dynamic imports use canonical `@/lib/email/providers/*` module IDs and fallback only before send execution.
+- Use `getAnalyticsAdapter()` and `lib/analytics/consent.ts`; never import analytics SDKs or mount analytics scripts outside `components/providers/analytics-provider.tsx`. Scripts must use `next/script`, respect `isAnalyticsEnabled()`, and wait for `hasAnalyticsConsent()`. DataFast requires both `NEXT_PUBLIC_DATAFAST_WEBSITE_ID` and `NEXT_PUBLIC_DATAFAST_DOMAIN`.
 - Use `getVoiceProvider()`; never import voice SDKs directly.
+- Murf uses `MURFAI_API_KEY`; do not introduce a second Murf key name unless the adapter and setup wizard are changed together.
+
+## Performance Constraints
+
+- Use stable Next.js/React APIs only; strip or reject `experimental` config keys unless the user explicitly asks for research-only work.
+- Convert independent async reads to `Promise.all()` and commit derived React state once when the values describe one UI context.
+- Keep database reads explicitly projected. Bounded list queries use cursor max 100 or offset max 200.
+- Heavy client libraries stay behind `next/dynamic`, provider-level lazy loading, or `LazyMotion` with `domAnimation`.
+- Fixed-aspect `next/image` assets include `style={{ width: "auto", height: "auto" }}`.
 
 ## Verification
 

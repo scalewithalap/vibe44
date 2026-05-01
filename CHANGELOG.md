@@ -344,6 +344,8 @@
 - **Wizard Branded CLI** — Display Vibe44 ASCII art logo, color-coded provider status badges, and elapsed-time tracking in the summary output
 - **Wizard Async Spawn Wrapper** — Stream bounded child process output with configurable timeout, Windows command normalization, typed error classification, and output truncation metadata
 - **Wizard Preflight Checks** — Validate local project writability, Node.js version, package manager, `.env.local` conflict status, and Supabase config presence before prompts or writes
+- **Wizard Dry-Run Preflight** — Suppress Supabase database preflight warnings when `--dry-run` or `--skip-db` prevents database mutation
+- **Wizard Root Launcher Flag Bridge** — Forward npm-consumed flags such as `npm run setup-wizard --dry-run` to the compiled CLI instead of requiring npm's `--` separator
 - **Wizard Generated Secrets** — Generate high-entropy `CSRF_SECRET` and `NEXT_AUTH_SECRET` values when missing and redact sensitive env values in dry-run output by default
 - **Wizard Package Manager Awareness** — Detect npm, pnpm, yarn, and bun from package metadata or lockfiles and map install, add-dev, and exec commands without shell interpolation
 - **Wizard Supabase Safety Gate** — Run `supabase db push --dry-run` before `supabase db push` and preserve a checkpoint with remediation when post-setup fails

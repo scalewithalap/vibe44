@@ -475,6 +475,8 @@ npm run setup-wizard -- --from-env .env.production
 npm run setup-wizard -- --dry-run
 ```
 
+The root launcher also accepts npm-consumed flags, so `npm run setup-wizard --dry-run` is equivalent for preview mode in PowerShell.
+
 For CI/automated environments (not recommended for beginners):
 
 ```bash

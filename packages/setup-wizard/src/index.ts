@@ -98,7 +98,9 @@ program
         validatePresetOption(options.preset);
         const importedKeys = loadImportedKeys(options.fromEnv);
 
-        const preflight = runPreflight(projectDir);
+        const preflight = runPreflight(projectDir, {
+          includeDatabaseChecks: !options.dryRun && !options.skipDb,
+        });
         renderPreflight(preflight.checks);
         if (!preflight.ready) {
           throw new SetupWizardError(

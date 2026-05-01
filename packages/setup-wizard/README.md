@@ -18,6 +18,9 @@ The root command executes `packages/setup-wizard/launcher.mjs`, which runs
 dependency installation, package build, and the compiled CLI as separate child
 processes. It does not use shell command chaining, so the same command works in
 Windows PowerShell, cmd.exe, and POSIX shells.
+The launcher also bridges npm-consumed flags such as `npm run setup-wizard
+--dry-run` into compiled CLI flags, so users are not required to remember npm's
+`--` separator for common wizard options.
 
 Use a preset and import existing keys:
 
@@ -45,7 +48,7 @@ The CLI entrypoint is `src/index.ts`. It executes the setup run in this order:
    - Node.js major version is `>=20`;
    - package manager is detected from `package.json#packageManager`, then lockfiles, then npm;
    - `.env.local` conflict is reported as a warning;
-   - `supabase/config.toml` absence is reported as a warning.
+   - `supabase/config.toml` absence is reported as a warning only when database checks are relevant. `--dry-run` and `--skip-db` suppress this check because no database mutation can run.
 7. Resolve resume state for the current project hash:
    - `--resume` loads the project checkpoint automatically;
    - interactive mode asks before resuming;

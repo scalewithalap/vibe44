@@ -65,6 +65,8 @@ Preview the generated files without writing or running installs:
 npm run setup-wizard -- --dry-run
 ```
 
+The root launcher also bridges npm-consumed flags, so `npm run setup-wizard --dry-run` works as the same preview command.
+
 Dry-run output redacts sensitive values by default. Add `--show-secrets` only when the terminal output is safe to expose.
 
 > 💡 If interrupted, resume with `npm run setup-wizard -- --resume`. Progress is checkpointed per project at `~/.vibe44/setup-wizard/{projectHash}.json` (API keys are never persisted).
