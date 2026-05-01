@@ -4,7 +4,7 @@
 
 ## 🎯 What Is Graphify?
 
-[Graphify](https://github.com/safishamsi/graphify) is an open-source AI coding assistant skill (31k+ GitHub stars, MIT license) that reads your files, builds a knowledge graph, and gives you back structure you didn't know was there. Instead of your AI assistant grepping through hundreds of files to answer architecture questions, it navigates a pre-built map of your codebase's concepts, relationships, and design decisions.
+[Graphify](https://github.com/safishamsi/graphify) is a popular open-source AI coding assistant skill (MIT license) that reads your files, builds a knowledge graph, and gives you back structure you didn't know was there. Instead of your AI assistant grepping through hundreds of files to answer architecture questions, it navigates a pre-built map of your codebase's concepts, relationships, and design decisions.
 
 **The core insight:** AI assistants fail because they lack architectural context. They read files, guess conventions, and generate code that _looks_ right but violates established patterns. Graphify eliminates this by giving your AI a structured map of your entire codebase — reducing token usage by up to **71.5×** per query compared to reading raw files.
 
@@ -46,10 +46,10 @@ graphify-out/
 
 When Graphify is run on this project, it produces:
 
-- **1,721 nodes** — functions, classes, modules, concepts
-- **2,803 edges** — calls, imports, semantic connections
-- **382 communities** — auto-detected architectural clusters
-- **Top God Nodes:** `t()` (165 edges), `captureError()` (150), `GET()` (103), `POST()` (99), `createClient()` (79)
+- **2,092 nodes** — functions, classes, modules, concepts
+- **3,808 edges** — calls, imports, semantic connections
+- **398 communities** — auto-detected architectural clusters in the current `GRAPH_REPORT.md`
+- **Top God Nodes:** `captureError()`, `t()`, `createClient()`, `getUser()`, `json()`
 
 ---
 
@@ -326,7 +326,7 @@ dist/
 ### Understanding the Output
 
 **Q: What are "God Nodes"?**
-A: God nodes are the highest-degree concepts in your graph — the functions, classes, or modules that everything else connects through. They represent your core architectural abstractions. In this codebase, `t()` (i18n translation), `captureError()` (error handling), and `GET()`/`POST()` (API routes) are the top god nodes.
+A: God nodes are the highest-degree concepts in your graph — the functions, classes, or modules that everything else connects through. They represent your core architectural abstractions. In this codebase, `captureError()` (error handling), `t()` (i18n translation), `createClient()`, `getUser()`, and `json()` are the top god nodes.
 
 **Q: What do EXTRACTED vs INFERRED relationships mean?**
 A: `EXTRACTED` means the relationship was found directly in source code (e.g., a function call, import statement). `INFERRED` means the model reasoned that a connection likely exists (e.g., two functions solving the same problem without calling each other). Every inferred edge has a confidence score (0.0–1.0).
@@ -410,8 +410,8 @@ Token reduction scales with corpus size. At 52+ files (code + papers + images), 
 - **GitHub Repository:** [github.com/safishamsi/graphify](https://github.com/safishamsi/graphify)
 - **PyPI Package:** [pypi.org/project/graphifyy](https://pypi.org/project/graphifyy/)
 - **License:** MIT
-- **Version:** v0.4.23 (latest as of April 2026)
-- **Stars:** 31,000+
+- **Version:** v0.6.0 (latest as of 1st May 2026)
+- **Stars:** High-growth public repository; verify the live GitHub count before quoting an exact number in sales copy.
 - **Supported Platforms:** 15+ AI coding assistants
 
 ---

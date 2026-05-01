@@ -15,7 +15,7 @@ argument-hint: "[feature-name]"
 - Current workflow baseline: 18 workflow playbooks.
 - Keep touched skills, references, root docs, and relevant `docs/` pages synchronized with code changes.
 
-> ðŸ“– **Reference:** [docs/architecture/BACKEND.md](../../docs/architecture/BACKEND.md) Â· [docs/architecture/FRONTEND.md](../../docs/architecture/FRONTEND.md) Â· `.agents/skills/backend/SKILL.md` Â· `.agents/skills/frontend/SKILL.md` Â· `.agents/skills/i18n/SKILL.md`
+> 📖 **Reference:** [docs/architecture/BACKEND.md](../../docs/architecture/BACKEND.md) · [docs/architecture/FRONTEND.md](../../docs/architecture/FRONTEND.md) · `.agents/skills/backend/SKILL.md` · `.agents/skills/frontend/SKILL.md` · `.agents/skills/i18n/SKILL.md`
 
 ## 1. Plan the Feature
 
@@ -45,7 +45,7 @@ npm run db:push
 3. Add RLS policies in `supabase/schema.sql`
 4. **CRITICAL:** RLS MUST be enabled on every user-facing table
 
-> ðŸ“– **Indexing rules:** [docs/architecture/DATABASE.md](../../docs/architecture/DATABASE.md)
+> 📖 **Indexing rules:** [docs/architecture/DATABASE.md](../../docs/architecture/DATABASE.md)
 
 ## 3. Create Server Actions
 
@@ -53,7 +53,7 @@ Location: `app/actions/[feature-name].ts`
 
 **4-step pattern:** auth -> validate -> execute -> revalidate
 
-> âš ï¸ **Feature Gating:** If toggleable, add or reuse an `is[Feature]Enabled()` helper from `lib/config/app.ts`. Only that helper may read the underlying config flag; server actions, API routes, and UI code call the helper:
+> ⚠️ **Feature Gating:** If toggleable, add or reuse an `is[Feature]Enabled()` helper from `lib/config/app.ts`. Only that helper may read the underlying config flag; server actions, API routes, and UI code call the helper:
 >
 > ```typescript
 > if (!isFeatureEnabled())
@@ -114,7 +114,7 @@ export async function featureAction(
 }
 ```
 
-> âš ï¸ **MANDATORY:** NEVER define `ActionResult` locally â€” import from `@/lib/types/action-result`. NEVER use inline `createClient()` auth â€” use `requireUser()` or `getUser()` from `@/lib/auth/server`. For super-admin actions, use `verifyAdmin()` from `@/lib/super-admin`.
+> ⚠️ **MANDATORY:** NEVER define `ActionResult` locally — import from `@/lib/types/action-result`. NEVER use inline `createClient()` auth — use `requireUser()` or `getUser()` from `@/lib/auth/server`. For super-admin actions, use `verifyAdmin()` from `@/lib/super-admin`.
 
 ## 4. Create UI Components
 
@@ -124,7 +124,7 @@ Location: `components/[domain]/[feature-name]/`
 - Use `m` from `motion/react` (NOT `framer-motion`)
 - ALL user-facing strings MUST use translation keys
 
-> ðŸ“– **Design rules:** `.agents/skills/frontend/SKILL.md`
+> 📖 **Design rules:** `.agents/skills/frontend/SKILL.md`
 
 ### 4b. Add Translation Keys (i18n)
 
@@ -150,7 +150,7 @@ trackFeature({ feature_name: "your-feature", action: "created" });
 trackEvent("custom_action", { context: "your-feature" });
 ```
 
-> ðŸ’¡ **Pre-built events:** `trackSignup`, `trackCheckout`, `trackPurchase`, `trackCTA`, `trackFeature`, `trackError` â€” see `lib/analytics/index.ts`
+> 💡 **Pre-built events:** `trackSignup`, `trackCheckout`, `trackPurchase`, `trackCTA`, `trackFeature`, `trackError` — see `lib/analytics/index.ts`
 
 ## 7. Update Navigation
 
@@ -192,7 +192,7 @@ npm run lint
 - [ ] Public API responses do not expose raw Zod `flatten()` details or provider exceptions
 - [ ] Impersonation-aware: `getEffectiveUserId()` for read paths, raw `user.id` for writes, and `--topbar-height` CSS variable for layout reflow
 - [ ] UI components follow Glassmorphism 2.0 design system
-- [ ] Loading states use spinning `â³` emoji (not spinner icons)
+- [ ] Loading states use spinning `⏳` emoji (not spinner icons)
 - [ ] Enter key support on dialogs/modals with `CornerDownLeft` indicator
 - [ ] ALL user-facing strings use translation keys (i18n) in all 3 locales
 - [ ] i18n validation scripts pass (`find-missing-locale-keys.ts`, `find-missing-translations.ts`)

@@ -15,7 +15,7 @@ disable-model-invocation: true
 - Current workflow baseline: 18 workflow playbooks.
 - Keep touched skills, references, root docs, and relevant `docs/` pages synchronized with code changes.
 
-> ðŸ“– **Reference:** [docs/architecture/BACKEND.md](../../docs/architecture/BACKEND.md) Â· [docs/architecture/DATABASE.md](../../docs/architecture/DATABASE.md)
+> 📖 **Reference:** [docs/architecture/BACKEND.md](../../docs/architecture/BACKEND.md) · [docs/architecture/DATABASE.md](../../docs/architecture/DATABASE.md)
 
 Follow every step in order. Verify build after each major deletion.
 

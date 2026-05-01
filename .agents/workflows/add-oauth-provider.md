@@ -15,23 +15,23 @@ argument-hint: "[provider-name]"
 - Current workflow baseline: 18 workflow playbooks.
 - Keep touched skills, references, root docs, and relevant `docs/` pages synchronized with code changes.
 
-> ðŸ“– **Reference:** [docs/architecture/AUTHENTICATION.md](../../docs/architecture/AUTHENTICATION.md) Â· [docs/getting-started/GETTING_STARTED.md](../../docs/getting-started/GETTING_STARTED.md)
+> 📖 **Reference:** [docs/architecture/AUTHENTICATION.md](../../docs/architecture/AUTHENTICATION.md) · [docs/getting-started/GETTING_STARTED.md](../../docs/getting-started/GETTING_STARTED.md)
 
-Config-driven social login â€” enable in Supabase Dashboard, uncomment in code.
+Config-driven social login — enable in Supabase Dashboard, uncomment in code.
 
 ## Prerequisites
 
-- Access to Supabase Dashboard â†’ Authentication â†’ Providers
+- Access to Supabase Dashboard → Authentication → Providers
 - Provider's OAuth App credentials (Client ID, Client Secret)
 
 ## Steps
 
 ### 1. Enable in Supabase Dashboard
 
-1. Go to **Supabase Dashboard** â†’ **Authentication** â†’ **Providers**
+1. Go to **Supabase Dashboard** → **Authentication** → **Providers**
 2. Toggle **Enable** for your provider
 3. Enter **Client ID** and **Client Secret**
-4. Copy the **Callback URL** â€” paste into provider's OAuth app settings
+4. Copy the **Callback URL** — paste into provider's OAuth app settings
 
 ### 2. Add Provider to Frontend
 
@@ -49,7 +49,7 @@ Edit `components/auth/common/oauth-buttons.tsx`. Uncomment or add to `OAUTH_PROV
 },
 ```
 
-> ðŸ’¡ **Pre-configured providers** (Discord, Twitter, Apple, Facebook, LinkedIn) already have SVG icons. Just uncomment.
+> 💡 **Pre-configured providers** (Discord, Twitter, Apple, Facebook, LinkedIn) already have SVG icons. Just uncomment.
 
 OAuth buttons use the shared `Button` sizing contract: at least a 44px hit target (`min-h-11`) and localized labels from the Auth namespace.
 
@@ -58,12 +58,12 @@ OAuth buttons use the shared `Button` sizing contract: at least a 44px hit targe
 Use brand-accurate inline SVGs from [Simple Icons](https://simpleicons.org/):
 
 ```tsx
-// âœ… Brand-accurate SVG
+// ✅ Brand-accurate SVG
 icon: <svg viewBox="0 0 24 24" className="h-5 w-5" fill="currentColor">
   <path d="..." />
 </svg>;
 
-// âŒ Generic Lucide icons for brands
+// ❌ Generic Lucide icons for brands
 icon: <MessageCircle className="h-5 w-5" />;
 ```
 
@@ -71,8 +71,8 @@ icon: <MessageCircle className="h-5 w-5" />;
 
 | Provider  | ID         | Status                          |
 | :-------- | :--------- | :------------------------------ |
-| Google    | `google`   | âœ… Enabled                      |
-| GitHub    | `github`   | âœ… Enabled                      |
+| Google    | `google`   | ✅ Enabled                      |
+| GitHub    | `github`   | ✅ Enabled                      |
 | Discord   | `discord`  | Commented (uncomment to enable) |
 | Twitter/X | `twitter`  | Commented (uncomment to enable) |
 | Apple     | `apple`    | Commented (uncomment to enable) |
@@ -110,7 +110,7 @@ trackSignup({ method: "google" }); // or "github", "discord", etc.
 1. Run `npm run dev`
 2. Navigate to `/login` or `/signup`
 3. Verify new provider button appears in grid
-4. Complete OAuth flow â†’ confirm redirect to `/dashboard`
+4. Complete OAuth flow → confirm redirect to `/dashboard`
 
 ## Checklist
 

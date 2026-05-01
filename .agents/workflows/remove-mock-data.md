@@ -58,22 +58,22 @@ Delete imports: `MOCK_METRICS`, `MOCK_SALES`, `MOCK_ACTIVITY`, `MOCK_REVENUE`, `
 
 Replace `USE_MOCK_DATA` conditionals:
 
-- `if (USE_MOCK_DATA) { return MOCK_METRICS; }` â†’ `return [];`
-- `USE_MOCK_DATA ? MOCK_SALES : []` â†’ `[]`
-- `USE_MOCK_DATA ? MOCK_ACTIVITY : result` â†’ `result`
-- `USE_MOCK_DATA ? MOCK_REVENUE : ...` â†’ remove mock branch
+- `if (USE_MOCK_DATA) { return MOCK_METRICS; }` → `return [];`
+- `USE_MOCK_DATA ? MOCK_SALES : []` → `[]`
+- `USE_MOCK_DATA ? MOCK_ACTIVITY : result` → `result`
+- `USE_MOCK_DATA ? MOCK_REVENUE : ...` → remove mock branch
 
 #### 2b. `components/dashboard/tables/recent-sales.tsx`
 
 Delete imports: `MOCK_SALES`, `USE_MOCK_DATA`
 
-Replace: `salesProp ?? (USE_MOCK_DATA ? MOCK_SALES : [])` â†’ `salesProp ?? []`
+Replace: `salesProp ?? (USE_MOCK_DATA ? MOCK_SALES : [])` → `salesProp ?? []`
 
 #### 2c. `components/dashboard/charts/analytics-cards.tsx`
 
 Delete import: `USE_MOCK_DATA`
 
-Replace: `!USE_MOCK_DATA && !hasData` â†’ `!hasData`
+Replace: `!USE_MOCK_DATA && !hasData` → `!hasData`
 
 #### 2d. `app/(protected)/dashboard/analytics/page.tsx`
 
@@ -81,8 +81,8 @@ Delete imports: `MOCK_TRAFFIC_SOURCES`, `MOCK_USER_GROWTH`, `USE_MOCK_DATA`
 
 Replace:
 
-- `USE_MOCK_DATA ? MOCK_TRAFFIC_SOURCES : []` â†’ `[]`
-- `USE_MOCK_DATA ? MOCK_USER_GROWTH : []` â†’ `[]`
+- `USE_MOCK_DATA ? MOCK_TRAFFIC_SOURCES : []` → `[]`
+- `USE_MOCK_DATA ? MOCK_USER_GROWTH : []` → `[]`
 
 #### 2e. `components/dashboard/billing/billing-page.tsx`
 
@@ -121,7 +121,7 @@ Zero TypeScript errors = success.
 
 ## What Stays
 
-- `lib/config/` â€” pricing tiers, feature flags (real config)
-- `locales/` â€” translation files (real i18n)
-- `content/` â€” documentation content (real docs)
-- Avatar images in `public/clients/avatars/` â€” replace with your own or remove
+- `lib/config/` — pricing tiers, feature flags (real config)
+- `locales/` — translation files (real i18n)
+- `content/` — documentation content (real docs)
+- Avatar images in `public/clients/avatars/` — replace with your own or remove

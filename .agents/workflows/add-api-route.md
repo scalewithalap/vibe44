@@ -15,7 +15,7 @@ argument-hint: "[route-path]"
 - Current workflow baseline: 18 workflow playbooks.
 - Keep touched skills, references, root docs, and relevant `docs/` pages synchronized with code changes.
 
-> ðŸ“– **Reference:** [docs/architecture/BACKEND.md](../../docs/architecture/BACKEND.md) Â· `.agents/skills/backend/SKILL.md`
+> 📖 **Reference:** [docs/architecture/BACKEND.md](../../docs/architecture/BACKEND.md) · `.agents/skills/backend/SKILL.md`
 
 ## Decision: Server Action vs API Route
 
@@ -186,7 +186,7 @@ export async function POST(request: NextRequest) {
 ```typescript
 import { logApiUsage } from "@/lib/analytics/api-usage";
 
-// Fire-and-forget â€” never throws, never blocks response
+// Fire-and-forget — never throws, never blocks response
 logApiUsage({
   userId: user?.id,
   endpoint: "/api/your-route",

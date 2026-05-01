@@ -106,7 +106,7 @@ residual_risk: unverified provider/dashboard/network behavior
 
 ```
 app/
-├── actions/              # Server Actions (28 files across root + subdirs)
+├── actions/              # Actions and shared utilities (29 TypeScript files across root + subdirs)
 │   ├── admin.ts          # Admin operations (barrel re-export)
 │   ├── admin/            # Admin-only server actions (18 UI modules backed by core action files)
 │   │   ├── _shared.ts    # Shared admin utilities (requireAdmin)
@@ -221,7 +221,7 @@ proxy.ts                  # Root middleware (auth, rate limit, CSRF, i18n)
 ## API Route Security Rules
 
 > [!IMPORTANT]
-> **Top 10 Rules (enforced across 64 API route files + 28 server action files):**
+> **Top 10 Rules (enforced across 64 API route files + 29 action/helper files):**
 >
 > 1. **NEVER return raw `error.message`** — use generic/translated errors only. Sanitize Zod error details in API and Server Action responses to prevent internal schema disclosure.
 > 2. **Validate ALL query params with Zod** before Drizzle `eq()`
@@ -628,7 +628,7 @@ const keys = await client.developer.listKeys();
 
 ## Unit Testing
 
-**Runner:** Vitest with `@` path aliases. Tests in `tests/unit/`. **890 test definitions across 84 unit test files.**
+**Runner:** Vitest with `@` path aliases. Tests in `tests/unit/`. **890 tests across 84 unit test files.**
 
 **Principle:** _"Mock boundaries, test real code."_ Import actual functions. Mock only external dependencies at module level via `vi.mock`.
 

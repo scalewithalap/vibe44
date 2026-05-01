@@ -10,7 +10,7 @@ Join the affiliate program to earn commissions when referred users create an acc
 ## How It Works
 
 1. **Apply from the dashboard** - Go to **Dashboard -> Affiliate** and submit the affiliate application with a Wise, PayPal, or Payoneer payout email.
-2. **Use the tracked referral link** - Approved affiliates receive a link that routes through `/api/affiliate/track?ref=<code>&redirect=/`.
+2. **Use the tracked referral link** - Approved affiliates receive a unique referral link from the dashboard.
 3. **Share the link** - Send it through your own channels, content, or direct recommendations.
 4. **Earn commissions** - A commission is credited only after the tracked referral signs up and completes a paid checkout.
 
@@ -19,7 +19,7 @@ The system tracks the full **click -> signup -> purchase** attribution chain. Re
 ## Getting Started
 
 1. Go to **Dashboard -> Affiliate**.
-2. Submit the affiliate application with a payout provider and payout email.
+2. Submit the affiliate application with a payout method and payout email.
 3. Wait for super-admin approval.
 4. Copy the generated tracking link after approval.
 
@@ -40,16 +40,16 @@ Your affiliate dashboard shows:
 - Self-referrals are not commissionable.
 - Expired referrals are marked expired before commission crediting.
 - Non-positive payment amounts are rejected before commission calculation.
-- Affiliate conversion receives the buyer user ID from payment webhook handlers.
-- Raw IP addresses and browser user agents are hashed before storage.
+- Conversions are credited only after the referred customer completes a valid paid checkout.
+- Raw IP addresses and browser details are protected before they are stored.
 - Affiliate-facing stats do not expose raw tracking identifiers.
 
 ## Payouts
 
-- Minimum payout threshold: configured by `config.affiliate.minimumPayoutThresholdInCents` in `lib/config/app.ts` (currently 10,000 cents / $100.00).
-- Payout profile: affiliates provide a Wise, PayPal, or Payoneer email during registration; the selected method and email are stored on the `affiliates` row and copied into each payout request.
-- Payout requests atomically deduct pending earnings and create a payout record in a serializable transaction.
-- Super-admin payout processing can complete only payouts that are still `pending`.
+- Minimum payout threshold: $100.00 in pending commissions.
+- Payout profile: affiliates provide a Wise, PayPal, or Payoneer email during registration, and that payout method is used for future payout requests.
+- Payout requests move eligible pending earnings into a payout request so the same earnings cannot be requested twice.
+- Admin payout processing can complete only payouts that are still pending.
 - Payout status is visible in the affiliate dashboard.
 
 ## Guidelines
@@ -62,4 +62,4 @@ Violation of these guidelines can result in suspension or removal from the affil
 
 ## Availability
 
-The affiliate program is available to authenticated users when `isAffiliatesEnabled()` returns true. A paid plan is not required to apply.
+The affiliate program is available to signed-in users when the Affiliate section appears in the dashboard. A paid plan is not required to apply.

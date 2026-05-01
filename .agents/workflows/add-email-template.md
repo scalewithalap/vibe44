@@ -15,7 +15,7 @@ argument-hint: "[template-name]"
 - Current workflow baseline: 18 workflow playbooks.
 - Keep touched skills, references, root docs, and relevant `docs/` pages synchronized with code changes.
 
-> ðŸ“– **Reference:** [docs/architecture/EMAIL.md](../../docs/architecture/EMAIL.md) Â· `.agents/skills/i18n/SKILL.md`
+> 📖 **Reference:** [docs/architecture/EMAIL.md](../../docs/architecture/EMAIL.md) · `.agents/skills/i18n/SKILL.md`
 
 ## 1. Create Template Component
 

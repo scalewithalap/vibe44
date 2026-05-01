@@ -15,7 +15,7 @@ disable-model-invocation: true
 - Current workflow baseline: 18 workflow playbooks.
 - Keep touched skills, references, root docs, and relevant `docs/` pages synchronized with code changes.
 
-> ðŸ“– **Reference:** [docs/operations/DEPLOYMENT.md](../../docs/operations/DEPLOYMENT.md) Â· [docs/getting-started/GETTING_STARTED.md](../../docs/getting-started/GETTING_STARTED.md)
+> 📖 **Reference:** [docs/operations/DEPLOYMENT.md](../../docs/operations/DEPLOYMENT.md) · [docs/getting-started/GETTING_STARTED.md](../../docs/getting-started/GETTING_STARTED.md)
 
 ## Prerequisites
 
@@ -84,6 +84,6 @@ railway run npm run db:push
 - [ ] AI chat responds correctly
 - [ ] Voice features work (if ElevenLabs configured)
 - [ ] Murf voice fetches reject private/metadata `audioFile` URLs if Murf is configured
-- [ ] Security headers present (Network â†’ Response Headers)
+- [ ] Security headers present (Network → Response Headers)
 - [ ] CSP policy not blocking resources
 - [ ] Setup wizard dry-run succeeds without writing env files if the wizard package changed

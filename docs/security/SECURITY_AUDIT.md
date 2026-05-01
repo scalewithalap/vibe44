@@ -4,21 +4,21 @@
 
 ## Audit Summary
 
-| Property            | Value                                            |
-| :------------------ | :----------------------------------------------- |
-| Scope               | Full-stack: frontend, backend, database          |
-| Standard            | OWASP Top 10 (2025)                              |
-| Critical Issues     | 0                                                |
-| High Issues         | 0                                                |
-| Medium Issues       | 0                                                |
-| Low / Informational | 0 actionable                                     |
-| Tables Audited      | 32                                               |
-| Server Actions      | 28                                               |
-| API Routes          | 21 (groups)                                      |
-| Webhook Endpoints   | 5 (one per payment provider)                     |
-| Unit Tests          | 890 test definitions across 84 unit test files |
-| E2E Tests           | 9 suites (Playwright)                            |
-| Result              | **PASS — Zero Critical Vulnerabilities**         |
+| Property            | Value                                    |
+| :------------------ | :--------------------------------------- |
+| Scope               | Full-stack: frontend, backend, database  |
+| Standard            | OWASP Top 10 (2025)                      |
+| Critical Issues     | 0                                        |
+| High Issues         | 0                                        |
+| Medium Issues       | 0                                        |
+| Low / Informational | 0 actionable                             |
+| Tables Audited      | 32                                       |
+| Server Actions      | 28                                       |
+| API Routes          | 21 (groups)                              |
+| Webhook Endpoints   | 5 (one per payment provider)             |
+| Unit Tests          | 890 tests across 84 unit test files      |
+| E2E Tests           | 9 suites (Playwright)                    |
+| Result              | **PASS — Zero Critical Vulnerabilities** |
 
 ---
 
@@ -408,7 +408,7 @@ Backend reads use explicit Drizzle projections instead of bare `.select()`. Dash
 
 | Suite            | Tool       | Files | Tests | Coverage                                                       |
 | :--------------- | :--------- | ----: | ----: | :------------------------------------------------------------- |
-| Unit             | Vitest     |   84 |  890 | Actions, utilities, config, payments, auth, security, services |
+| Unit             | Vitest     |    84 |   890 | Actions, utilities, config, payments, auth, security, services |
 | E2E: Auth        | Playwright |     1 |     — | Signup, login, reset, sessions                                 |
 | E2E: Super-Admin | Playwright |     1 |     — | Users, impersonation, RBAC                                     |
 | E2E: Billing     | Playwright |     1 |     — | Checkout, subscriptions, portal                                |

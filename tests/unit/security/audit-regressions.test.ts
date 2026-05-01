@@ -351,7 +351,11 @@ describe("security audit regressions", () => {
     expect(launcher).toContain("process.env.npm_execpath");
     expect(launcher).toContain("process.execPath");
     expect(launcher).not.toContain('"npm.cmd"');
-    expect(launcher).toContain("...process.argv.slice(2)");
+    expect(launcher).toContain(
+      "collectForwardedArgs(argv = process.argv.slice(2)",
+    );
+    expect(launcher).toContain("...forwardedArgs");
+    expect(launcher).toContain("delete childEnv[key]");
   });
 
   it("keeps local script audits in sync with the locale tree", () => {

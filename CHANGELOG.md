@@ -261,7 +261,7 @@
 
 ### 🔧 Server Action Architecture
 
-- **`ActionResult` Type** — Use single canonical response type across all 28 server action files
+- **`ActionResult` Type** — Use single canonical response type across all 29 TypeScript files under `app/actions`
 - **Centralized Auth** — Enforce `requireUser()` / `getUser()` and `verifyAdmin()` across all actions. Standardize all Super-Admin client instantiations to `createServiceRoleClient()`.
 - **Mutation Lifecycle** — Normalize audited actions to auth → Zod validation → Drizzle mutation → `revalidatePath()` / `revalidateTag(..., "max")`
 - **Explicit Selection Hygiene** — Return only required fields from audited user, project, API-key, passkey, and super-admin blog queries. Refactor queries to avoid `.select()` without field specifications.
@@ -396,7 +396,7 @@
 
 ### 🧪 Testing
 
-- **Unit Tests (Vitest)** — Cover 890 test definitions across 84 unit test files; mock boundaries and test real code
+- **Unit Tests (Vitest)** — Cover 890 tests across 84 unit test files; mock boundaries and test real code
 - **Timeout Headroom** — Set 15,000ms global Vitest timeout to eliminate intermittent OS-level module resolution flakiness on dynamic imports
 - **Payment Regression Coverage** — Cover one-time checkout mode, referral propagation, quantity propagation, generic checkout failure handling, and paid product-name tier mapping
 - **Coverage** — Test utilities, services, API, validation, and core server actions
