@@ -644,26 +644,42 @@ Edit this file → entire app updates. Header logo to email footer. No search-an
 
 ## ⚖️ How Vibe44 Compares
 
-| Feature                     |                   Vibe44                    |    ShipFast    |  Supastarter   |   LaunchFast   |    DIY    |
-| :-------------------------- | :-----------------------------------------: | :------------: | :------------: | :------------: | :-------: |
-| **Multi-Payment Provider**  |               ✅ 5, swappable               | ❌ Stripe only | ✅ 5 providers | ❌ Stripe only | ⏳ Weeks  |
-| **Knowledge Graph (AI)**    |          ✅ Graphify (71.5x save)           |       ❌       |       ❌       |       ❌       | ⏳ Months |
-| **AI Chat + RAG**           |            ✅ Gemini + pgvector             |       ❌       |    ⚠️ Basic    |       ❌       | ⏳ Weeks  |
-| **Voice Chat (TTS/STT)**    |            ✅ ElevenLabs/Murf AI            |       ❌       |       ❌       |       ❌       | ⏳ Weeks  |
-| **Glassmorphism Design**    |                 ✅ Complete                 |    ❌ Basic    |    ❌ Basic    |    ❌ Basic    | ⏳ Months |
-| **AI Agent Architecture**   |          ✅ AGENTS.md + Workflows           |       ❌       |       ⚠️       |       ❌       |    ❌     |
-| **RLS**                     |              ✅ All 32 tables               |   ⚠️ Partial   |       ✅       |       ❌       |  ⏳ Days  |
-| **Multi-Tenancy / Orgs**    |                ✅ Full RBAC                 |       ❌       |       ✅       |       ❌       | ⏳ Weeks  |
-| **Affiliate System**        |                 ✅ Built-in                 |       ❌       |       ❌       |       ❌       | ⏳ Weeks  |
-| **Dashboard Analytics**     |                 ✅ Built-in                 |       ❌       |       ❌       |       ❌       | ⏳ Weeks  |
-| **oRPC Type-Safe API**      |                 ✅ Built-in                 |       ❌       |       ❌       |       ❌       | ⏳ Weeks  |
-| **AI Legal Generator**      |                     ✅                      |       ❌       |       ❌       |       ❌       |    ❌     |
-| **super-admin Dashboard**   |           ✅ Full + Impersonation           |    ⚠️ Basic    |       ✅       |       ❌       | ⏳ Weeks  |
-| **E2E + Unit Tests + CI**   | ✅ 890 tests across 84 unit test files + CI |       ❌       |    ⚠️ Basic    |       ❌       |  ⏳ Days  |
-| **Rate Limiting + Breaker** |               ✅ Edge + Redis               |       ❌       |       ❌       |       ❌       |  ⏳ Days  |
-| **Seat-Based Billing**      |            ✅ Stripe-native + DB            |       ❌       |       ❌       |       ❌       |  ⏳ Days  |
+| Feature                         | Vibe44                                                          | ShipFast          | Supastarter              | LaunchFast    |
+| :------------------------------ | :-------------------------------------------------------------- | :---------------- | :----------------------- | :------------ |
+| **Multi-Payment Provider**      | ✅ 5 providers, swappable                                       | ⚠️ Stripe / Lemon | ✅ 5 providers           | ❌ N/A 1 only |
+| **Knowledge Graph (AI)**        | ✅ Graphify (71.5x save)                                        | ❌ N/A            | ❌ N/A                   | ❌ N/A        |
+| **AI Chat + RAG**               | ✅ 4-provider + pgvector RAG                                    | ❌ N/A            | ⚠️ Vercel AI             | ❌ N/A        |
+| **Voice Chat (TTS/STT)**        | ✅ ElevenLabs + Murf AI                                         | ❌ N/A            | ❌ N/A                   | ❌ N/A        |
+| **Glassmorphism Design**        | ✅ Complete                                                     | ⚠️ Basic          | ⚠️ Basic                 | ⚠️ Basic      |
+| **AI Agent Architecture**       | ✅ AGENTS.md + CLAUDE.md + 4 SKILL.md + 18 Workflows + Graphify | ⚠️ Basic          | ✅ AGENTS.md             | ⚠️ CLI AI     |
+| **RLS (Row Level Security)**    | ✅ All 32 tables                                                | ⚠️ Partial        | ✅ Built-in              | ❌ N/A        |
+| **Multi-Tenancy / Orgs**        | ✅ Full RBAC                                                    | ❌ N/A            | ✅ Built-in              | ❌ N/A        |
+| **Affiliate System**            | ✅ Built-in                                                     | ❌ N/A            | ❌ N/A                   | ❌ N/A        |
+| **Analytics System**            | ✅ 9 analytics providers, swappable                             | ❌ N/A            | ⚠️ Basic                 | ❌ N/A        |
+| **oRPC Type-Safe API**          | ✅ Built-in                                                     | ❌ N/A            | ✅ Hono/oRPC             | ❌ N/A        |
+| **AI Legal Generator**          | ✅ Gemini-powered                                               | ❌ N/A            | ❌ N/A                   | ❌ N/A        |
+| **super-admin Dashboard**       | ✅ 17 Modules + Impersonation                                   | ⚠️ Basic          | ✅ Admin + Impersonation | ❌ N/A        |
+| **E2E + Unit Tests + CI**       | ✅ 890 tests across 84 files + CI                               | ❌ N/A            | ✅ Playwright            | ❌ N/A        |
+| **Rate Limiting + Breaker**     | ✅ Edge Redis + Circuit Breaker                                 | ❌ N/A            | ❌ N/A                   | ❌ N/A        |
+| **Seat-Based Billing**          | ✅ Stripe-native + DB                                           | ❌ N/A            | ✅ Built-in              | ❌ N/A        |
+| **Universal Email Adapter**     | ✅ 4 providers + 13 templates                                   | ⚠️ Mailgun/Resend | ✅ Built-in              | ⚠️ Basic      |
+| **i18n (Internationalization)** | ✅ 3 locales + 14 modules                                       | ❌ N/A            | ✅ Built-in              | ❌ N/A        |
+| **OWASP Top 10 Compliance**     | ✅ Full (2025 edition)                                          | ❌ N/A            | ❌ N/A                   | ❌ N/A        |
+| **Newsletter System**           | ✅ Built-in + source tracking                                   | ❌ N/A            | ❌ N/A                   | ❌ N/A        |
+| **Background Jobs**             | ✅ QStash + Trigger.dev                                         | ❌ N/A            | ✅ trigger.dev           | ❌ N/A        |
+| **In-App Notifications**        | ❌ Coming Soon                                                  | ❌ N/A            | ✅ Built-in              | ❌ N/A        |
 
-> 💡 We respect Supastarter — solid kit. The difference is depth: AI infrastructure (RAG, voice, legal gen), premium design system, affiliate engine, 9-provider analytics, and 15+ features they don't ship. Compare: [supastarter.dev](https://supastarter.dev)
+> [!NOTE]
+> **Fair Comparison Disclaimer**
+> This comparison is based on publicly available information from each product's
+> official website as of the 1st week of May 2026. We respect ShipFast,
+> Supastarter, and LaunchFast — they are all solid products serving different
+> needs. The key differentiator for Vibe44 is depth: AI infrastructure
+> (multi-provider RAG, voice, legal gen), a premium Glassmorphism design system,
+> built-in affiliate engine, 9-provider analytics, OWASP-audited enterprise
+> security, and the Graphify knowledge graph — features that go beyond what
+> typical boilerplates ship. Feature availability may change as competitors
+> update their products.
 
 ---
 
