@@ -56,26 +56,26 @@ Backend reads minimize payload size before optimizing transport:
 
 ### Action Inventory
 
-| File                 | Actions                                                                                           |
-| :------------------- | :------------------------------------------------------------------------------------------------ |
-| `user.ts`            | Profile CRUD, avatar upload, account deletion with cascade                                        |
-| `billing.ts`         | Checkout, portal, credit deduction, subscription sync                                             |
-| `organization.ts`    | Org CRUD, invite/remove/role change (barrel export)                                               |
-| `projects.ts`        | Project CRUD with org or user ownership                                                           |
-| `super-admin.ts`           | Super-admin user management, impersonation, system health (barrel export)                         |
-| `support-tickets.ts` | Ticket CRUD, replies, status transitions, archive/unarchive/delete lifecycle, AI canned responses |
-| `api-keys.ts`        | Key generation (SHA-256), revocation, usage tracking                                              |
-| `dashboard.ts`       | SSR-safe data fetching for metrics, charts, and activity logs with mock fallback                  |
-| `super-admin/legal.ts`     | AI legal doc generation, version control, publish/unpublish                                       |
-| `contact.ts`         | Contact form submission, super-admin status management, internal notes                                  |
-| `affiliate.ts`       | Registration, referral tracking, payouts                                                          |
-| `waitlist.ts`        | Pre-launch signup                                                                                 |
-| `newsletter.ts`      | Newsletter subscription, super-admin CRUD, source tracking                                              |
-| `onboarding.ts`      | Goal selection, profile completion tracking                                                       |
-| `mfa.ts`             | TOTP enrollment, challenge, unenrollment                                                          |
-| `passkeys.ts`        | WebAuthn registration + login                                                                     |
-| `impersonation.ts`   | Super-admin user impersonation session management                                                 |
-| `super-admin/_shared.ts`   | Internal `requireAdmin()` wrapper forActionResult pattern                                         |
+| File                     | Actions                                                                                           |
+| :----------------------- | :------------------------------------------------------------------------------------------------ |
+| `user.ts`                | Profile CRUD, avatar upload, account deletion with cascade                                        |
+| `billing.ts`             | Checkout, portal, credit deduction, subscription sync                                             |
+| `organization.ts`        | Org CRUD, invite/remove/role change (barrel export)                                               |
+| `projects.ts`            | Project CRUD with org or user ownership                                                           |
+| `super-admin.ts`         | Super-admin user management, impersonation, system health (barrel export)                         |
+| `support-tickets.ts`     | Ticket CRUD, replies, status transitions, archive/unarchive/delete lifecycle, AI canned responses |
+| `api-keys.ts`            | Key generation (SHA-256), revocation, usage tracking                                              |
+| `dashboard.ts`           | SSR-safe data fetching for metrics, charts, and activity logs with mock fallback                  |
+| `super-admin/legal.ts`   | AI legal doc generation, version control, publish/unpublish                                       |
+| `contact.ts`             | Contact form submission, super-admin status management, internal notes                            |
+| `affiliate.ts`           | Registration, referral tracking, payouts                                                          |
+| `waitlist.ts`            | Pre-launch signup                                                                                 |
+| `newsletter.ts`          | Newsletter subscription, super-admin CRUD, source tracking                                        |
+| `onboarding.ts`          | Goal selection, profile completion tracking                                                       |
+| `mfa.ts`                 | TOTP enrollment, challenge, unenrollment                                                          |
+| `passkeys.ts`            | WebAuthn registration + login                                                                     |
+| `impersonation.ts`       | Super-admin user impersonation session management                                                 |
+| `super-admin/_shared.ts` | Internal `requireAdmin()` wrapper forActionResult pattern                                         |
 
 ### 🏗️ Administrative Patterns
 
@@ -152,11 +152,11 @@ lib/rpc/
     └── user.ts          # User profile operations
 ```
 
-| Procedure            | Auth        | Use Case                 |
-| :------------------- | :---------- | :----------------------- |
-| `publicProcedure`    | No          | Public, aggregate health |
-| `protectedProcedure` | Yes         | User data                |
-| `superAdminProcedure`     | Yes + Super-Admin | Super-Admin ops                |
+| Procedure             | Auth              | Use Case                 |
+| :-------------------- | :---------------- | :----------------------- |
+| `publicProcedure`     | No                | Public, aggregate health |
+| `protectedProcedure`  | Yes               | User data                |
+| `superAdminProcedure` | Yes + Super-Admin | Super-Admin ops          |
 
 **Error handling:**
 
@@ -199,13 +199,13 @@ untrusted forwarding headers.
 
 ### Route Classification
 
-| Group     | Pattern                          | Behavior                           |
-| :-------- | :------------------------------- | :--------------------------------- |
-| Public    | `/`, `/pricing`, `/blog/*`       | No auth, rate limited              |
-| Auth      | `/login`, `/signup`, `/forgot-*` | Redirect to dashboard if logged in |
-| Protected | `/dashboard/*`, `/billing/*`     | Redirect to login if not authed    |
-| Super-Admin     | `/super-admin/*`                 | Require `super-admin` role         |
-| API       | `/api/*`                         | Rate limiting, Same-origin only    |
+| Group       | Pattern                          | Behavior                           |
+| :---------- | :------------------------------- | :--------------------------------- |
+| Public      | `/`, `/pricing`, `/blog/*`       | No auth, rate limited              |
+| Auth        | `/login`, `/signup`, `/forgot-*` | Redirect to dashboard if logged in |
+| Protected   | `/dashboard/*`, `/billing/*`     | Redirect to login if not authed    |
+| Super-Admin | `/super-admin/*`                 | Require `super-admin` role         |
+| API         | `/api/*`                         | Rate limiting, Same-origin only    |
 
 ---
 
@@ -219,24 +219,24 @@ The Vibe44 API enforces a strict **Same-Origin Policy** by default. There is no 
 - **External Requests:** Cross-origin requests are blocked at the browser level, providing a secure "fail-closed" default against unauthorized third-party access.
 - **Exceptions:** Webhook endpoints (`/api/webhooks/*`) are exempt from CSRF but still follow same-origin rules for standard browser access.
 
-| Route                          | Method | Purpose                                                                          |
-| :----------------------------- | :----- | :------------------------------------------------------------------------------- |
-| `/api/auth/callback`           | GET    | OAuth, magic link, and password-reset code exchange (PKCE)                       |
-| `/api/health`                  | GET    | Minimal public liveness metadata                                                 |
-| `/api/legal`                   | GET    | Public published legal docs (rate-limited, CDN-cached)                           |
-| `/api/rpc/[...path]`           | ALL    | oRPC typed API; public health is aggregate-only, dependency health is super-admin-only |
-| `/api/webhooks/stripe`         | POST   | Stripe webhooks                                                                  |
-| `/api/webhooks/polar`          | POST   | Polar webhooks                                                                   |
-| `/api/webhooks/lemon-squeezy`  | POST   | Lemon Squeezy webhooks                                                           |
-| `/api/webhooks/dodo`           | POST   | Dodo webhooks                                                                    |
-| `/api/webhooks/creem`          | POST   | Creem webhooks                                                                   |
-| `/api/auth/passkey/register/*` | POST   | WebAuthn registration                                                            |
-| `/api/auth/passkey/login/*`    | POST   | WebAuthn authentication                                                          |
-| `/api/chat`                    | POST   | AI chat (SSE streaming)                                                          |
-| `/api/support/voice`           | GET/POST | Voice catalog and TTS via ElevenLabs/Murf                                      |
-| `/api/support/voice/stt`       | POST   | Speech-to-text via ElevenLabs; accepts multipart `audio` file                   |
-| `/api/support/transcribe`      | POST   | Legacy speech-to-text route; accepts multipart `file`                           |
-| `/api/super-admin/*`                 | ALL    | Super-Admin-only REST endpoints (Blog, Knowledge Base, Tickets, etc.)                  |
+| Route                          | Method   | Purpose                                                                                |
+| :----------------------------- | :------- | :------------------------------------------------------------------------------------- |
+| `/api/auth/callback`           | GET      | OAuth, magic link, and password-reset code exchange (PKCE)                             |
+| `/api/health`                  | GET      | Minimal public liveness metadata                                                       |
+| `/api/legal`                   | GET      | Public published legal docs (rate-limited, CDN-cached)                                 |
+| `/api/rpc/[...path]`           | ALL      | oRPC typed API; public health is aggregate-only, dependency health is super-admin-only |
+| `/api/webhooks/stripe`         | POST     | Stripe webhooks                                                                        |
+| `/api/webhooks/polar`          | POST     | Polar webhooks                                                                         |
+| `/api/webhooks/lemon-squeezy`  | POST     | Lemon Squeezy webhooks                                                                 |
+| `/api/webhooks/dodo`           | POST     | Dodo webhooks                                                                          |
+| `/api/webhooks/creem`          | POST     | Creem webhooks                                                                         |
+| `/api/auth/passkey/register/*` | POST     | WebAuthn registration                                                                  |
+| `/api/auth/passkey/login/*`    | POST     | WebAuthn authentication                                                                |
+| `/api/chat`                    | POST     | AI chat (SSE streaming)                                                                |
+| `/api/support/voice`           | GET/POST | Voice catalog and TTS via ElevenLabs/Murf                                              |
+| `/api/support/voice/stt`       | POST     | Speech-to-text via ElevenLabs; accepts multipart `audio` file                          |
+| `/api/support/transcribe`      | POST     | Legacy speech-to-text route; accepts multipart `file`                                  |
+| `/api/super-admin/*`           | ALL      | Super-Admin-only REST endpoints (Blog, Knowledge Base, Tickets, etc.)                  |
 
 ---
 
@@ -382,8 +382,8 @@ const handleExport = () => {
     headers: {
       id: "Transaction ID",
       amount: "Amount",
-      status: "Status"
-    }
+      status: "Status",
+    },
   });
 };
 ```

@@ -6,19 +6,19 @@
 
 ## ⚡ Quick Reference
 
-| Issue               | Fix                                               |
-| :------------------ | :------------------------------------------------ |
-| Port in use         | Run `npx kill-port 3000`, then `npm run dev`      |
-| TypeScript errors   | `npm run type-check`                              |
-| DB out of sync      | `npm run db:push`                                 |
-| Build fails         | Check `.env.local`, `npm run build` locally       |
-| Auth broken         | Verify Supabase env vars                          |
+| Issue               | Fix                                                                  |
+| :------------------ | :------------------------------------------------------------------- |
+| Port in use         | Run `npx kill-port 3000`, then `npm run dev`                         |
+| TypeScript errors   | `npm run type-check`                                                 |
+| DB out of sync      | `npm run db:push`                                                    |
+| Build fails         | Check `.env.local`, `npm run build` locally                          |
+| Auth broken         | Verify Supabase env vars                                             |
 | Setup wizard fails  | Re-run with `--dry-run`, then resume or reset the project checkpoint |
-| Payments failing    | Check webhook secret env var                      |
-| AI silent           | `GEMINI_API_KEY` missing or invalid               |
-| Dark mode broken    | Semantic tokens (`bg-background`), not `bg-white` |
-| Motion too large    | `m` from `motion/react`, not `framer-motion`      |
-| Translation missing | `npx tsx scripts/find-missing-locale-keys.ts`     |
+| Payments failing    | Check webhook secret env var                                         |
+| AI silent           | `GEMINI_API_KEY` missing or invalid                                  |
+| Dark mode broken    | Semantic tokens (`bg-background`), not `bg-white`                    |
+| Motion too large    | `m` from `motion/react`, not `framer-motion`                         |
+| Translation missing | `npx tsx scripts/find-missing-locale-keys.ts`                        |
 
 ---
 
@@ -28,17 +28,17 @@
 
 The setup wizard checkpoints each project under `~/.vibe44/setup-wizard/{projectHash}.json`. It never persists `apiKeys`.
 
-| Problem | Fix |
-| :------ | :-- |
-| Interrupted prompt flow | `npm run setup-wizard -- --resume` |
-| Bad saved answers | `npm run setup-wizard -- --reset` |
-| Need to preview generated env files | `npm run setup-wizard --dry-run` or `npm run setup-wizard -- --dry-run` |
-| Dry-run prints redacted secrets | Add `--show-secrets` only in a private terminal |
-| Existing `.env.local` conflict | Use merge, backup-and-overwrite, overwrite, or abort; `--yes` defaults to merge |
-| Supabase config warning in preview | Expected only outside `--dry-run` / `--skip-db`; dry-run suppresses database preflight checks |
-| Supabase push skipped | Provide Supabase env keys and avoid `--skip-db` |
-| Supabase push fails | Run `supabase db push --dry-run`, fix the migration/link error, then resume |
-| Vitest or build tools fail with `spawn EPERM` on Windows | Re-run outside the sandbox or with worker spawning permitted |
+| Problem                                                  | Fix                                                                                           |
+| :------------------------------------------------------- | :-------------------------------------------------------------------------------------------- |
+| Interrupted prompt flow                                  | `npm run setup-wizard -- --resume`                                                            |
+| Bad saved answers                                        | `npm run setup-wizard -- --reset`                                                             |
+| Need to preview generated env files                      | `npm run setup-wizard --dry-run` or `npm run setup-wizard -- --dry-run`                       |
+| Dry-run prints redacted secrets                          | Add `--show-secrets` only in a private terminal                                               |
+| Existing `.env.local` conflict                           | Use merge, backup-and-overwrite, overwrite, or abort; `--yes` defaults to merge               |
+| Supabase config warning in preview                       | Expected only outside `--dry-run` / `--skip-db`; dry-run suppresses database preflight checks |
+| Supabase push skipped                                    | Provide Supabase env keys and avoid `--skip-db`                                               |
+| Supabase push fails                                      | Run `supabase db push --dry-run`, fix the migration/link error, then resume                   |
+| Vitest or build tools fail with `spawn EPERM` on Windows | Re-run outside the sandbox or with worker spawning permitted                                  |
 
 ### Port in Use
 
@@ -66,26 +66,26 @@ npm install
 
 ## 🔐 Authentication
 
-| Problem                       | Fix                                                      |
-| :---------------------------- | :------------------------------------------------------- |
-| "Invalid login credentials"   | Verify email confirmed in Supabase Auth                  |
-| Magic link not arriving       | Check spam, Supabase → Auth → Logs                       |
-| Session not persisting        | Verify `NEXT_PUBLIC_SUPABASE_URL`, test incognito        |
-| OAuth redirect fails          | Add `{APP_URL}/auth/callback` to provider console        |
-| Sidebar missing after login   | Login must use `window.location.href` (hard nav)         |
-| "Auth error" after verify     | `/verified` calls `signOut()` to clear stale session     |
-| Duplicate email success       | Expected. Check `data.user?.identities` — empty = exists |
-| `/auth/callback` crash        | Route parses error params, redirects with toast          |
-| MFA bypassed via OAuth        | `proxy.ts` checks AAL2, redirects if not met             |
-| Passkey MFA flash             | `handlePasskeyLogin()` mounts `MfaChallenge` inline      |
-| Feature page still accessible | Server-side `is[Feature]Enabled()` guards                |
-| Sidebar hydration crash       | Stable IDs in Radix tooltips/collapsibles                |
-| `useTranslations` crash       | Needs `NextIntlClientProvider` wrapper                   |
+| Problem                       | Fix                                                           |
+| :---------------------------- | :------------------------------------------------------------ |
+| "Invalid login credentials"   | Verify email confirmed in Supabase Auth                       |
+| Magic link not arriving       | Check spam, Supabase → Auth → Logs                            |
+| Session not persisting        | Verify `NEXT_PUBLIC_SUPABASE_URL`, test incognito             |
+| OAuth redirect fails          | Add `{NEXT_PUBLIC_APP_URL}/auth/callback` to provider console |
+| Sidebar missing after login   | Login must use `window.location.href` (hard nav)              |
+| "Auth error" after verify     | `/verified` calls `signOut()` to clear stale session          |
+| Duplicate email success       | Expected. Check `data.user?.identities` — empty = exists      |
+| `/auth/callback` crash        | Route parses error params, redirects with toast               |
+| MFA bypassed via OAuth        | `proxy.ts` checks AAL2, redirects if not met                  |
+| Passkey MFA flash             | `handlePasskeyLogin()` mounts `MfaChallenge` inline           |
+| Feature page still accessible | Server-side `is[Feature]Enabled()` guards                     |
+| Sidebar hydration crash       | Stable IDs in Radix tooltips/collapsibles                     |
+| `useTranslations` crash       | Needs `NextIntlClientProvider` wrapper                        |
 
 ### Password Reset: 401 / PKCE
 
 1. `/auth/callback` calls `exchangeCodeForSession(code)`
-2. `redirectTo`: `{APP_URL}/auth/callback?next=/reset-password`
+2. `redirectTo`: `{NEXT_PUBLIC_APP_URL}/auth/callback?next=/reset-password`
 3. `/reset-password` NOT in `AUTH_ROUTES`
 4. After reset: `signOut()` to invalidate
 
@@ -106,18 +106,18 @@ npm install
 
 ## 💳 Payments
 
-| Problem                   | Fix                                                     |
-| :------------------------ | :------------------------------------------------------ |
-| Webhook not processing    | Verify `{PROVIDER}_WEBHOOK_SECRET`                      |
-| "Customer not found"      | Check `stripe_customer_id` in profiles                  |
-| Subscription not updating | Enable webhook events in provider dashboard             |
+| Problem                         | Fix                                                             |
+| :------------------------------ | :-------------------------------------------------------------- |
+| Webhook not processing          | Verify `{PROVIDER}_WEBHOOK_SECRET`                              |
+| "Customer not found"            | Check `stripe_customer_id` in profiles                          |
+| Subscription not updating       | Enable webhook events in provider dashboard                     |
 | Duplicate subscription/purchase | Confirm the latest provider-resource unique indexes are applied |
-| Test → live fails         | Switch to live keys, update endpoint URL                |
-| Creem 401                 | Verify `CREEM_WEBHOOK_SECRET`                           |
-| Creem duplicate retries   | Confirm sandbox payloads include durable `event.id`     |
-| Dodo orphaned records     | `syncSubscriptionToDb` requires valid `userId`          |
-| Sentry not capturing      | Verify `@sentry/nextjs`, providers use `captureError()` |
-| Health false-positive     | Check provider-specific env vars                        |
+| Test → live fails               | Switch to live keys, update endpoint URL                        |
+| Creem 401                       | Verify `CREEM_WEBHOOK_SECRET`                                   |
+| Creem duplicate retries         | Confirm sandbox payloads include durable `event.id`             |
+| Dodo orphaned records           | `syncSubscriptionToDb` requires valid `userId`                  |
+| Sentry not capturing            | Verify `@sentry/nextjs`, providers use `captureError()`         |
+| Health false-positive           | Check provider-specific env vars                                |
 
 ### Local Webhooks
 
@@ -130,14 +130,14 @@ ngrok http 3000  # All others
 
 ## 🧠 AI & Voice
 
-| Problem             | Fix                                                  |
-| :------------------ | :--------------------------------------------------- |
-| "API key not valid" | Verify `GEMINI_API_KEY`, enable API                  |
-| Embeddings failing  | Ensure `@google/genai` SDK is up to date             |
-| Widget not loading  | `isAiChatEnabled()` returns `true`                    |
-| RAG empty           | Re-embed after model change, enable pgvector         |
-| Mic denied          | HTTPS (or localhost), check permissions              |
-| Audio silent        | Check `ELEVENLABS_API_KEY`, user must interact first |
+| Problem             | Fix                                                                         |
+| :------------------ | :-------------------------------------------------------------------------- |
+| "API key not valid" | Verify `GEMINI_API_KEY`, enable API                                         |
+| Embeddings failing  | Ensure `@google/genai` SDK is up to date                                    |
+| Widget not loading  | `isAiChatEnabled()` returns `true`                                          |
+| RAG empty           | Re-embed after model change, enable pgvector                                |
+| Mic denied          | HTTPS (or localhost), check permissions                                     |
+| Audio silent        | Check `ELEVENLABS_API_KEY`, user must interact first                        |
 | Murf audio rejected | Confirm the provider `audioFile` URL is public HTTPS and passes SSRF checks |
 
 ---
@@ -158,15 +158,15 @@ ngrok http 3000  # All others
 
 ## 📊 Analytics
 
-| Problem              | Fix                                       |
-| :------------------- | :---------------------------------------- |
+| Problem              | Fix                                                                                        |
+| :------------------- | :----------------------------------------------------------------------------------------- |
 | Not loading          | Verify `NEXT_EXTERNAL_ANALYTICS_PROVIDER`, provider env vars, and stored analytics consent |
-| PostHog not tracking | Host URL must start with `https:`         |
-| GA4 ID rejected      | Only `G-` prefix (not `UA-`)              |
-| DataFast not loading | Set both `NEXT_PUBLIC_DATAFAST_WEBSITE_ID` and `NEXT_PUBLIC_DATAFAST_DOMAIN` |
-| Duplicate pageviews  | Verify manual page tracking is not duplicated outside `AnalyticsProvider` |
-| SSR hydration        | `"use client"` on analytics components    |
-| PII leak             | `trackSignup()` excludes email; scripts stay disabled until explicit analytics consent |
+| PostHog not tracking | Host URL must start with `https:`                                                          |
+| GA4 ID rejected      | Only `G-` prefix (not `UA-`)                                                               |
+| DataFast not loading | Set both `NEXT_PUBLIC_DATAFAST_WEBSITE_ID` and `NEXT_PUBLIC_DATAFAST_DOMAIN`               |
+| Duplicate pageviews  | Verify manual page tracking is not duplicated outside `AnalyticsProvider`                  |
+| SSR hydration        | `"use client"` on analytics components                                                     |
+| PII leak             | `trackSignup()` excludes email; scripts stay disabled until explicit analytics consent     |
 
 ---
 
@@ -195,12 +195,12 @@ ngrok http 3000  # All others
 
 ## 🌐 i18n
 
-| Problem                  | Fix                                                  |
-| :----------------------- | :--------------------------------------------------- |
+| Problem                  | Fix                                                     |
+| :----------------------- | :------------------------------------------------------ |
 | Switcher not visible     | `isI18nEnabled()` returns `true` in `lib/config/app.ts` |
-| Translations not loading | Check `locales/frontend/{locale}.ts`                 |
-| Wrong namespace          | `useTranslations('namespace')` matches top-level key |
-| Cache stale              | Remove `.next`, then run `npm run dev`               |
+| Translations not loading | Check `locales/frontend/{locale}.ts`                    |
+| Wrong namespace          | `useTranslations('namespace')` matches top-level key    |
+| Cache stale              | Remove `.next`, then run `npm run dev`                  |
 
 ---
 
@@ -249,12 +249,12 @@ npm test -- --reporter=verbose                # Verbose
 
 ## 👑 Super-Admin
 
-| Problem                       | Fix                                         |
-| :---------------------------- | :------------------------------------------ |
-| Can't access `/super-admin/*` | `role = 'super-admin'` in profiles          |
-| Redirects to dashboard        | `SUPABASE_SECRET_KEY` set                   |
+| Problem                       | Fix                                               |
+| :---------------------------- | :------------------------------------------------ |
+| Can't access `/super-admin/*` | `role = 'super-admin'` in profiles                |
+| Redirects to dashboard        | `SUPABASE_SECRET_KEY` set                         |
 | Actions not logging           | RLS allows super-admin inserts to `activity_logs` |
-| Role change no effect         | User must re-login                          |
+| Role change no effect         | User must re-login                                |
 
 ---
 

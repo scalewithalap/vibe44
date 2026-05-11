@@ -1,7 +1,7 @@
-# Graph Report - agentnative-dev  (2026-05-04)
+# Graph Report - vibe44-dev  (2026-05-11)
 
 ## Corpus Check
-- 674 files · ~512,896 words
+- 674 files · ~512,935 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
@@ -72,15 +72,15 @@
 
 ## Surprising Connections (you probably didn't know these)
 - `handleExportCSV()` --calls--> `exportToCsv()`  [INFERRED]
-  app\(protected)\super-admin\webhooks\page.tsx → lib\utils.ts
+  C:\Users\alapp\Desktop\agentnative-dev\app\(protected)\super-admin\webhooks\page.tsx → C:\Users\alapp\Desktop\agentnative-dev\lib\utils.ts
 - `updateSeats()` --calls--> `isSeatsEnabled()`  [INFERRED]
-  app\actions\billing.ts → lib\config\app.ts
+  C:\Users\alapp\Desktop\agentnative-dev\app\actions\billing.ts → C:\Users\alapp\Desktop\agentnative-dev\lib\config\app.ts
 - `getAttachmentSignedUrl()` --calls--> `handleDownload()`  [INFERRED]
-  app\actions\support-tickets.ts → components\support\dashboard\ticket-detail.tsx
+  C:\Users\alapp\Desktop\agentnative-dev\app\actions\support-tickets.ts → C:\Users\alapp\Desktop\agentnative-dev\components\support\dashboard\ticket-detail.tsx
 - `POST()` --calls--> `getProductPriceId()`  [INFERRED]
-  app\api\billing\product-checkout\route.ts → lib\config\products.ts
+  C:\Users\alapp\Desktop\agentnative-dev\app\api\billing\product-checkout\route.ts → C:\Users\alapp\Desktop\agentnative-dev\lib\config\products.ts
 - `GET()` --calls--> `getConversationForAdmin()`  [INFERRED]
-  app\api\support\conversations\[id]\route.ts → lib\ai\conversations.ts
+  C:\Users\alapp\Desktop\agentnative-dev\app\api\support\conversations\[id]\route.ts → C:\Users\alapp\Desktop\agentnative-dev\lib\ai\conversations.ts
 
 ## Communities
 
@@ -301,7 +301,7 @@ Nodes (2): JsonLd(), safeJsonLdStringify()
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
 - **Thin community `Community 39`** (6 nodes): `chat-input.tsx`, `cn()`, `handleInput()`, `handleKeyDown()`, `handleMicClick()`, `handleSubmit()`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
-- **Thin community `Community 43`** (6 nodes): `check()`, `getEnv()`, `hasConfiguredValue()`, `isProductionUrl()`, `isUrl()`, `security-config-check.ts`
+- **Thin community `Community 43`** (6 nodes): `security-config-check.ts`, `check()`, `getEnv()`, `hasConfiguredValue()`, `isProductionUrl()`, `isUrl()`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.
 - **Thin community `Community 53`** (4 nodes): `isAffiliatePayoutMethod()`, `onSubmit()`, `submitApplication()`, `application-card.tsx`
   Too small to be a meaningful cluster - may be noise or needs more connections extracted.

@@ -515,7 +515,7 @@ Hydration Mismatch:
 
 Password Reset 401/PKCE:
   1. /auth/callback calls exchangeCodeForSession(code)
-  2. redirectTo: {APP_URL}/auth/callback?next=/reset-password
+  2. redirectTo: {NEXT_PUBLIC_APP_URL}/auth/callback?next=/reset-password
   3. /reset-password NOT in AUTH_ROUTES
   4. signOut() after reset
 

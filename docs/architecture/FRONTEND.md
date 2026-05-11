@@ -48,7 +48,7 @@ import { GlowCard } from "@/components/ui/glow-card";
 | :------------ | :--------------- | :------------- | :------------------- |
 | Space Grotesk | `--font-heading` | `font-heading` | Headlines, CTAs, nav |
 | DM Sans       | `--font-body`    | `font-body`    | Body, descriptions   |
-| Fragment Mono | `--font-mono`    | `font-mono`    | Code, data, metrics  |
+| Fragment Mono | `--font-heading` | `font-heading` | Code, data, metrics  |
 
 ### Scale
 
@@ -59,7 +59,7 @@ import { GlowCard } from "@/components/ui/glow-card";
 | h3      | `font-heading text-lg font-semibold`                             |
 | Body    | `font-body text-base leading-relaxed`                            |
 | Caption | `font-body text-sm text-muted-foreground`                        |
-| Metric  | `font-mono text-xs uppercase tracking-wider`                     |
+| Metric  | `font-heading text-xs uppercase tracking-wider`                  |
 
 ---
 
@@ -131,7 +131,7 @@ Whenever the primary brand logo is displayed (Header, Footer, Sidebar, Auth), yo
 
 ### Image Compliance (Aspect Ratio Safety)
 
-To prevent Next.js hydration layout shifts and aspect ratio console warnings, **every** `next/image` instance for logos and fixed-aspect assets MUST include the `style={{ width: "auto", height: "auto" }}` attribute. 
+To prevent Next.js hydration layout shifts and aspect ratio console warnings, **every** `next/image` instance for logos and fixed-aspect assets MUST include the `style={{ width: "auto", height: "auto" }}` attribute.
 
 ```tsx
 <Image
@@ -156,15 +156,16 @@ Required invariants:
 2. Keep Supabase reads projected to the exact fields consumed by the pricing UI.
 3. Commit derived billing state once per auth refresh.
 4. Preserve the empty billing context fallback for signed-out and failed-read states.
-|
-| ### Layout Synchronization (CSS Variables)
-|
-| For decoupled components that affect global layout (e.g., the Impersonation Banner), the application uses reactive CSS variables to ensure zero-jitter transitions.
-|
-| 1. **Variable**: `--topbar-height` (defaults to `0px`).
-| 2. **Management**: Handled via `useLayoutEffect` in the banner component to update the DOM *before* the paint cycle.
-| 3. **Consumption**: Components like `AppSidebar` and `AdminPageShell` use `var(--topbar-height, 0px)` for their top offset.
-| 4. **SSR Safety**: The banner injects a `<style>` tag during server rendering to prevent layout shift on the initial page load.
+
+### Layout Synchronization (CSS Variables)
+
+For decoupled components that affect global layout (e.g., the Impersonation Banner), the application uses reactive CSS variables to ensure zero-jitter transitions.
+
+1.  **Variable**: `--topbar-height` (defaults to `0px`).
+2.  **Management**: Handled via `useLayoutEffect` in the banner component to update the DOM _before_ the paint cycle.
+3.  **Consumption**: Components like `AppSidebar` and `AdminPageShell` use `var(--topbar-height, 0px)` for their top offset.
+4.  **SSR Safety**: The banner injects a `<style>` tag during server rendering to prevent layout shift on the initial page load.
+
 ### Theme Toggle & Locale Switcher Integration
 
 The `<ThemeToggle />` and `<LocaleSwitcher />` components are globally distributed in the application:
@@ -190,17 +191,17 @@ The `<ThemeToggle />` features premium micro-interactions:
 
 57 shadcn/ui components — you own the code in `components/ui/`:
 
-| Category   | Components                                                                                                                                        |
-| :--------- | :------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Layout     | `card`, `separator`, `scroll-area`, `sheet`, `sidebar`, `tabs`, `accordion`, `collapsible`                                                        |
-| Forms      | `button`, `input`, `floating-label-input`, `textarea`, `checkbox`, `radio-group`, `select`, `switch`, `slider`, `calendar`, `date-picker`, `form` |
-| Feedback   | `alert`, `alert-dialog`, `badge`, `progress`, `skeleton`, `sonner`, `tooltip`                                                                     |
-| Navigation | `breadcrumb`, `dropdown-menu`, `menubar`, `navigation-menu`, `pagination`, `command`                                                              |
-| Data       | `table`, `chart` (Recharts), `avatar`, `aspect-ratio`                                                                                             |
-| Overlay    | `dialog`, `popover`, `hover-card`, `context-menu`                                                                                                 |
-| Custom     | `glow-card`, `floating-label-input`, `spinner`                                                                                                    |
-| **Dashboard**| `ApiKeysCard`, `MfaSettings`, `PasswordSettings`                                                                                                  |
-| **Super-Admin**  | `ContactDetailSheet` (Glass 2.0), `ContactsTable`, `TransactionsTable` (Glass 2.0 + CSV Export + Filters)                                         |
+| Category        | Components                                                                                                                                        |
+| :-------------- | :------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Layout          | `card`, `separator`, `scroll-area`, `sheet`, `sidebar`, `tabs`, `accordion`, `collapsible`                                                        |
+| Forms           | `button`, `input`, `floating-label-input`, `textarea`, `checkbox`, `radio-group`, `select`, `switch`, `slider`, `calendar`, `date-picker`, `form` |
+| Feedback        | `alert`, `alert-dialog`, `badge`, `progress`, `skeleton`, `sonner`, `tooltip`                                                                     |
+| Navigation      | `breadcrumb`, `dropdown-menu`, `menubar`, `navigation-menu`, `pagination`, `command`                                                              |
+| Data            | `table`, `chart` (Recharts), `avatar`, `aspect-ratio`                                                                                             |
+| Overlay         | `dialog`, `popover`, `hover-card`, `context-menu`                                                                                                 |
+| Custom          | `glow-card`, `floating-label-input`, `spinner`                                                                                                    |
+| **Dashboard**   | `ApiKeysCard`, `MfaSettings`, `PasswordSettings`                                                                                                  |
+| **Super-Admin** | `ContactDetailSheet` (Glass 2.0), `ContactsTable`, `TransactionsTable` (Glass 2.0 + CSV Export + Filters)                                         |
 
 ### XSS Prevention (DOMPurify)
 
@@ -239,11 +240,12 @@ All administrative deletion operations (e.g., in `ContactsTable`, `UserManagemen
 Raw `ResponsiveContainer` evaluations of parent dimensions cause hydration mismatch warnings (`-1` dimensions) and require redundant state tracking.
 
 **Required Implementation:**
+
 1. Mandate the use of the centralized `ChartContainer` for all visualizations.
 2. Remove any deprecated `ResponsiveContainer` usages with manual `mounted` guards.
 3. `ChartContainer` inherently manages responsive scaling and hydration stability without bundle bloat.
 
-``tsx
+```tsx
 "use client";
 import { AreaChart } from "recharts";
 import { ChartContainer } from "@/components/ui/chart";
@@ -256,7 +258,8 @@ export function StableChart({ data }) {
     </ChartContainer>
   );
 }
-``
+```
+
 ---
 
 ## 🎬 Motion & Animation
@@ -313,6 +316,7 @@ const itemVariants = {
 ## 🛠️ Administrative Interface Patterns
 
 ### High-Fidelity Detail View
+
 The administrative dashboard uses a "Premium Detail" pattern for complex entities (Tickets, Contacts, Users):
 
 - **Visual Surface**: Uses the **Crystal Detail** pattern — `backdrop-blur-3xl bg-white/40 dark:bg-white/5` with iridescent overlays.
@@ -339,6 +343,7 @@ The administrative dashboard uses a "Premium Detail" pattern for complex entitie
 The global header implements an intelligent visibility strategy to optimize vertical space on both mobile and desktop.
 
 **Key Logic:**
+
 1. **Initial State:** Visible and transparent.
 2. **Scroll-Down Hide:** When scrolling down past 50px, the header slides up (`y: -100%`) immediately to clear the viewport.
 3. **Scroll-Up Reveal:** To prevent jitter from accidental micro-scrolls, the header only reveals itself after the user has scrolled up by an **accumulated 150px**. This provides a deliberate "intention-based" reveal.
@@ -346,6 +351,7 @@ The global header implements an intelligent visibility strategy to optimize vert
 5. **Glass Transformation:** When the page is scrolled > 20px, the header background switches from transparent to a `backdrop-blur-xl bg-white/50` glass surface.
 
 **Implementation Details:**
+
 - Uses `useScroll()` and `useMotionValueEvent()` for low-overhead scroll tracking.
 - Uses `useRef` as a high-performance accumulator for upward scroll distance.
 - Animations use **Spring Physics** (`stiffness: 300, damping: 30`) for a premium feel.
@@ -437,16 +443,16 @@ export function MyForm() {
 
 ## 📦 Bundle Optimization
 
-| Strategy             | Implementation                                    |
-| :------------------- | :------------------------------------------------ |
-| LazyMotion           | `domAnimation` loaded on demand                   |
-| Named imports        | `import { Button } from "@/components/ui/button"` |
-| No barrel re-exports | Import from specific component files              |
-| Dynamic imports      | `next/dynamic` for heavy below-fold components    |
-| Tree-shaking         | `import { Search } from "lucide-react"` (not `*`) |
+| Strategy             | Implementation                                                                                               |
+| :------------------- | :----------------------------------------------------------------------------------------------------------- |
+| LazyMotion           | `domAnimation` loaded on demand                                                                              |
+| Named imports        | `import { Button } from "@/components/ui/button"`                                                            |
+| No barrel re-exports | Import from specific component files                                                                         |
+| Dynamic imports      | `next/dynamic` for heavy below-fold components                                                               |
+| Tree-shaking         | `import { Search } from "lucide-react"` (not `*`)                                                            |
 | Image optimization   | `next/image` with explicit dimensions and `style={{ width: "auto", height: "auto" }}` on fixed-aspect assets |
-| Font optimization    | `next/font/google` with `display: "swap"`         |
-| Stable config        | Production config strips unstable Next.js keys after plugin composition |
+| Font optimization    | `next/font/google` with `display: "swap"`                                                                    |
+| Stable config        | Production config strips unstable Next.js keys after plugin composition                                      |
 
 ---
 
@@ -510,40 +516,40 @@ All full-width marketing/landing page sections MUST use a unified container patt
 
 Every route group follows mobile-first responsive rules. Desktop values are never changed — only mobile/tablet values are reduced:
 
-| Route Group                   | Element                                        | Mobile                 | Desktop (`md:` / `lg:`)   |
-| :---------------------------- | :--------------------------------------------- | :--------------------- | :------------------------ |
-| **Dashboard**                 | Container                                      | `p-3`                  | `md:p-6`                  |
-|                               | Page title                                     | `text-2xl`             | `md:text-3xl`             |
-|                               | Content gap                                    | `space-y-4`            | `md:space-y-6`            |
-| **Super-Admin**               | `AdminPageShell` padding                       | `p-3`                  | `md:p-6`                  |
-|                               | `AdminPageShell` title                         | `text-xl`              | `md:text-2xl`             |
-|                               | `StatsCard` value                              | `text-xl`              | `md:text-2xl`             |
-|                               | Raw pages (posts, blog-categories, affiliates) | `p-3`                  | `md:p-6`                  |
-|                               | Post editor pages                              | `p-3`                  | `md:p-10`                 |
-|                               | Legal editor grid                              | Single col             | `md:grid-cols-2`          |
-| **Onboarding**                | Logo margin                                    | `mt-4`                 | `md:mt-8`                 |
-|                               | Progress bar margin                            | `mb-4`                 | `md:mb-8`                 |
-|                               | Step titles                                    | `text-2xl`             | `md:text-3xl`             |
-|                               | Card padding                                   | `p-4`                  | `md:p-6`                  |
-|                               | Button height                                  | `h-12`                 | `md:h-14`                 |
-|                               | Celebration title                              | `text-2xl`             | `md:text-4xl`             |
-| **Marketing (Legal)**         | Container                                      | `py-6`                 | `md:py-12`                |
-|                               | Glass card                                     | `p-4`                  | `md:p-12`                 |
-|                               | Title                                          | `text-2xl`             | `md:text-4xl`             |
-|                               | Title margin                                   | `mb-4`                 | `md:mb-8`                 |
-| **Marketing (Contact)**       | Top padding                                    | `pt-20`                | `md:pt-40`                |
-|                               | Title                                          | `text-3xl sm:text-4xl` | `lg:text-6xl`             |
-|                               | Header margin                                  | `mb-8`                 | `md:mb-16`                |
-|                               | Address grid                                   | `grid-cols-1`          | `md:grid-cols-2`          |
-| **Marketing (Blog Post)**     | Card padding                                   | `p-4`                  | `md:p-12`                 |
-|                               | Title                                          | `text-2xl sm:text-4xl` | `md:text-5xl`             |
-|                               | Description                                    | `text-base`            | `md:text-xl`              |
-| **Marketing (System)** | Container                                      | `px-3 py-12`           | `md:px-6 md:py-24`        |
-|                               | Title                                          | `text-3xl`             | `md:text-5xl lg:text-6xl` |
-|                               | Grid gap                                       | `gap-4`                | `md:gap-6`                |
-|                               | StatusCard padding                             | `p-4`                  | `md:p-6`                  |
-| **Marketing (Checkout)**      | Card padding                                   | `p-6`                  | `md:p-12`                 |
-|                               | Success icon                                   | `w-16 h-16`            | `md:w-24 md:h-24`         |
+| Route Group               | Element                                        | Mobile                 | Desktop (`md:` / `lg:`)   |
+| :------------------------ | :--------------------------------------------- | :--------------------- | :------------------------ |
+| **Dashboard**             | Container                                      | `p-3`                  | `md:p-6`                  |
+|                           | Page title                                     | `text-2xl`             | `md:text-3xl`             |
+|                           | Content gap                                    | `space-y-4`            | `md:space-y-6`            |
+| **Super-Admin**           | `AdminPageShell` padding                       | `p-3`                  | `md:p-6`                  |
+|                           | `AdminPageShell` title                         | `text-xl`              | `md:text-2xl`             |
+|                           | `StatsCard` value                              | `text-xl`              | `md:text-2xl`             |
+|                           | Raw pages (posts, blog-categories, affiliates) | `p-3`                  | `md:p-6`                  |
+|                           | Post editor pages                              | `p-3`                  | `md:p-10`                 |
+|                           | Legal editor grid                              | Single col             | `md:grid-cols-2`          |
+| **Onboarding**            | Logo margin                                    | `mt-4`                 | `md:mt-8`                 |
+|                           | Progress bar margin                            | `mb-4`                 | `md:mb-8`                 |
+|                           | Step titles                                    | `text-2xl`             | `md:text-3xl`             |
+|                           | Card padding                                   | `p-4`                  | `md:p-6`                  |
+|                           | Button height                                  | `h-12`                 | `md:h-14`                 |
+|                           | Celebration title                              | `text-2xl`             | `md:text-4xl`             |
+| **Marketing (Legal)**     | Container                                      | `py-6`                 | `md:py-12`                |
+|                           | Glass card                                     | `p-4`                  | `md:p-12`                 |
+|                           | Title                                          | `text-2xl`             | `md:text-4xl`             |
+|                           | Title margin                                   | `mb-4`                 | `md:mb-8`                 |
+| **Marketing (Contact)**   | Top padding                                    | `pt-20`                | `md:pt-40`                |
+|                           | Title                                          | `text-3xl sm:text-4xl` | `lg:text-6xl`             |
+|                           | Header margin                                  | `mb-8`                 | `md:mb-16`                |
+|                           | Address grid                                   | `grid-cols-1`          | `md:grid-cols-2`          |
+| **Marketing (Blog Post)** | Card padding                                   | `p-4`                  | `md:p-12`                 |
+|                           | Title                                          | `text-2xl sm:text-4xl` | `md:text-5xl`             |
+|                           | Description                                    | `text-base`            | `md:text-xl`              |
+| **Marketing (System)**    | Container                                      | `px-3 py-12`           | `md:px-6 md:py-24`        |
+|                           | Title                                          | `text-3xl`             | `md:text-5xl lg:text-6xl` |
+|                           | Grid gap                                       | `gap-4`                | `md:gap-6`                |
+|                           | StatusCard padding                             | `p-4`                  | `md:p-6`                  |
+| **Marketing (Checkout)**  | Card padding                                   | `p-6`                  | `md:p-12`                 |
+|                           | Success icon                                   | `w-16 h-16`            | `md:w-24 md:h-24`         |
 
 > **Rule:** Changes are mobile-only. Desktop layouts MUST remain untouched.
 
@@ -703,12 +709,12 @@ export const metadata = generatePageMetadata({
 });
 ```
 
-| Function                       | Use Case        |
-| :----------------------------- | :-------------- |
-| `generatePageMetadata()`       | Standard pages  |
-| `generateArticleMetadata()`    | Blog posts      |
-| `generateOrganizationSchema()` | Landing JSON-LD |
-| `generateProductSchema()`      | Pricing JSON-LD |
+| Function                       | Use Case                              |
+| :----------------------------- | :------------------------------------ |
+| `generatePageMetadata()`       | Standard pages                        |
+| `generateArticleMetadata()`    | Blog posts                            |
+| `generateOrganizationSchema()` | Landing JSON-LD                       |
+| `generateProductSchema()`      | Pricing JSON-LD                       |
 | `<JsonLd nonce={nonce} />`     | CSP-compliant structured data scripts |
 
 Marketing pages read the request nonce from `next/headers` and pass it into
@@ -718,6 +724,7 @@ compatible with the strict `script-src 'nonce-...' 'strict-dynamic'` policy.
 ### Dynamic Sitemap Generation
 
 The application implements dynamic sitemap generation via Next.js `app/sitemap.ts` to ensure search engines can index all dynamically generated routes, including:
+
 - Marketing pages
 - Dynamic blog posts
 - Legal documents (Privacy Policy, Terms of Service)

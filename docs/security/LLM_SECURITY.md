@@ -1,4 +1,4 @@
-# 🧠 LLM Security — Prompt Injection Audit
+# 🧠 LLM Security
 
 > AI-specific security analysis. Covers prompt isolation, PII protection, and injection mitigation.
 

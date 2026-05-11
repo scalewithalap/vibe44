@@ -104,15 +104,15 @@ This license is sold under a **Seat-Based Model**. You may build unlimited proje
 | Tier               | Developer Seats | Deployed Projects |
 | :----------------- | :-------------- | :---------------- |
 | **Starter**        | **1 Seat**      | Unlimited         |
-| **Growth**         | **5 Seats**     | Unlimited         |
-| **Agency Partner** | **12 Seats**    | Unlimited         |
+| **Growth**         | **6 Seats**     | Unlimited         |
+| **Agency**         | **12 Seats**    | Unlimited         |
 
 **Definition of a Seat:** Any individual who downloads, views, modifies, or accesses the uncompiled Source Code.
 
 **Example violations:**
 
 - Buying a "Starter" license (1 seat) and sharing the git repo with 2 co-founders. (Requires Growth license).
-- An agency with 10 developers buying a "Growth" license (5 seats). (Requires Agency Partner license).
+- An agency with 10 developers buying a "Growth" license (6 seats). (Requires Agency license).
 
 ### 3.2 Enterprise & Volume Licensing
 

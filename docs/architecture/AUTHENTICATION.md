@@ -4,13 +4,13 @@
 
 ## Sign-In Methods
 
-| Method              | Implementation                                       | MFA Enforced? |
-| :------------------ | :--------------------------------------------------- | :------------ |
-| Email + Password    | Supabase `signInWithPassword()`, Zod (min 8 chars)   | Yes           |
-| OAuth (enabled)  | Google, GitHub                                       | Yes           |
-| Magic Link          | Supabase `signInWithOtp()`, email delivery           | Yes           |
-| Passkey (WebAuthn)  | Challenge-response, 60s expiry,`passkeys` table      | Yes           |
-| TOTP MFA            | Authenticator app,`getAuthenticatorAssuranceLevel()` | —             |
+| Method             | Implementation                                       | MFA Enforced? |
+| :----------------- | :--------------------------------------------------- | :------------ |
+| Email + Password   | Supabase `signInWithPassword()`, Zod (min 8 chars)   | Yes           |
+| OAuth (enabled)    | Google, GitHub                                       | Yes           |
+| Magic Link         | Supabase `signInWithOtp()`, email delivery           | Yes           |
+| Passkey (WebAuthn) | Challenge-response, 60s expiry,`passkeys` table      | Yes           |
+| TOTP MFA           | Authenticator app,`getAuthenticatorAssuranceLevel()` | —             |
 
 ---
 
@@ -144,20 +144,20 @@ Redirect /dashboard
 
 ## 🌐 OAuth Configuration
 
-| Provider  | Callback URL              | Status                       |
-| :-------- | :------------------------ | :--------------------------- |
-| Google    | `{APP_URL}/auth/callback` | Enabled in `OAUTH_PROVIDERS` |
-| GitHub    | `{APP_URL}/auth/callback` | Enabled in `OAUTH_PROVIDERS` |
-| Discord   | `{APP_URL}/auth/callback` | Commented scaffold           |
-| Twitter/X | `{APP_URL}/auth/callback` | Commented scaffold           |
-| Apple     | `{APP_URL}/auth/callback` | Commented scaffold           |
-| Facebook  | `{APP_URL}/auth/callback` | Commented scaffold           |
-| LinkedIn  | `{APP_URL}/auth/callback` | Commented scaffold           |
+| Provider  | Callback URL                          | Status                       |
+| :-------- | :------------------------------------ | :--------------------------- |
+| Google    | `{NEXT_PUBLIC_APP_URL}/auth/callback` | Enabled in `OAUTH_PROVIDERS` |
+| GitHub    | `{NEXT_PUBLIC_APP_URL}/auth/callback` | Enabled in `OAUTH_PROVIDERS` |
+| Discord   | `{NEXT_PUBLIC_APP_URL}/auth/callback` | Commented scaffold           |
+| Twitter/X | `{NEXT_PUBLIC_APP_URL}/auth/callback` | Commented scaffold           |
+| Apple     | `{NEXT_PUBLIC_APP_URL}/auth/callback` | Commented scaffold           |
+| Facebook  | `{NEXT_PUBLIC_APP_URL}/auth/callback` | Commented scaffold           |
+| LinkedIn  | `{NEXT_PUBLIC_APP_URL}/auth/callback` | Commented scaffold           |
 
 ### Setup
 
 1. Create OAuth app in provider console
-2. Set redirect URL: `{APP_URL}/auth/callback`
+2. Set redirect URL: `{NEXT_PUBLIC_APP_URL}/auth/callback`
 3. Copy Client ID + Secret
 4. Enable in Supabase Dashboard → Auth → Providers
 5. Paste credentials
@@ -173,7 +173,7 @@ All flows share `/auth/callback` — handles code exchange + redirect (or MFA ch
 ```
 "Forgot Password" → submit email
     ↓
-signInWithOtp() → redirectTo: {APP_URL}/auth/callback?next=/reset-password
+signInWithOtp() → redirectTo: {NEXT_PUBLIC_APP_URL}/auth/callback?next=/reset-password
     ↓
 Email link → /auth/callback exchanges code
     ↓
@@ -213,20 +213,20 @@ When changing passwords from `Dashboard → Settings`:
 
 ### Platform Roles
 
-| Role          | Access                                                     |
-| :------------ | :--------------------------------------------------------- |
-| `user`        | Dashboard, billing, settings, projects, orgs, AI chat      |
+| Role          | Access                                                           |
+| :------------ | :--------------------------------------------------------------- |
+| `user`        | Dashboard, billing, settings, projects, orgs, AI chat            |
 | `super-admin` | Everything + 17-module modular super-admin panel + impersonation |
 
 > `profiles.role` column. Value is `super-admin` (**hyphenated**) — `super-admin` and `super_admin` are invalid.
 
 ### Organization Roles
 
-| Role     | Permissions                       |
-| :------- | :-------------------------------- |
-| `owner`  | Full control, billing, delete org |
-| `super-admin`  | Manage members, settings          |
-| `member` | View and participate              |
+| Role          | Permissions                       |
+| :------------ | :-------------------------------- |
+| `owner`       | Full control, billing, delete org |
+| `super-admin` | Manage members, settings          |
+| `member`      | View and participate              |
 
 Stored in `org_members.role`. Independent of platform roles.
 

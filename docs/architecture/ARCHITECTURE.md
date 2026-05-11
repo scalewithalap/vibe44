@@ -326,7 +326,7 @@ Standalone:
                     └─────────────────────────────────────┘
 ```
 
-> Full OWASP Top 10 (2025) compliance. See [SECURITY_AUDIT.md](../security/SECURITY_AUDIT.md) · [THREAT_MODEL.md](../security/THREAT_MODEL.md) · [SUPPLY_CHAIN_SECURITY.md](../security/SUPPLY_CHAIN_SECURITY.md).
+> Full OWASP Top 10 (2025) compliance. See [SECURITY_AUDIT.md](/docs/security/security-audit) · [THREAT_MODEL.md](/docs/security/threat-model) · [SUPPLY_CHAIN_SECURITY.md](/docs/security/supply-chain-security).
 
 ---
 

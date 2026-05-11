@@ -447,7 +447,7 @@ Backend reads use explicit Drizzle projections instead of bare `.select()`. Dash
 ## 📌 How to Use This Report
 
 - **Enterprise sales** — Share with prospects requesting security docs. Zero-critical result + RLS on 32 tables + OWASP compliance addresses procurement requirements.
-- **Security teams** — See [THREAT_MODEL.md](THREAT_MODEL.md) (STRIDE) · [LLM_SECURITY.md](LLM_SECURITY.md) · [SUPPLY_CHAIN_SECURITY.md](SUPPLY_CHAIN_SECURITY.md)
+- **Security teams** — See [THREAT_MODEL.md](./THREAT_MODEL.md) (STRIDE) · [LLM_SECURITY.md](./LLM_SECURITY.md) · [SUPPLY_CHAIN_SECURITY.md](./SUPPLY_CHAIN_SECURITY.md)
 - **Compliance** — Maps to OWASP Top 10 categories with implementation + verification per section.
 - **Developers** — Run `.agents/workflows/security-audit.md` after architectural changes.
 

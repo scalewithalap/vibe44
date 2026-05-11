@@ -17,11 +17,11 @@ This codebase eliminates this asymmetry by design.
 Every AI IDE that supports project-level instructions reads from `.agents/`. This codebase ships two subsystems: **Skills** (standards) and **Workflows** (playbooks). The active skill set is backend, frontend, graphify, and i18n.
 
 ```
-AGENTS.md                      ? Root agent instruction contract
-CLAUDE.md                      ? Persistent instruction manual for Claude Code
+AGENTS.md                  ← Root agent instruction contract
+CLAUDE.md                  ← Persistent instruction manual for Claude Code
 .agents/
 ├── rules/
-│   └── system-prompt.md       ← Always-on: role, anti-hallucination (XML-tagged), verification mandate
+│   └── system-prompt.md   ← Always-on: role, anti-hallucination (XML-tagged), verification mandate
 ├── skills/
 │   ├── backend/
 │   │   └── SKILL.md       ← Supabase SQL schema (32 tables), Server Actions, payments, auth, AI, security
@@ -178,15 +178,15 @@ SKILL.md declares it. Every existing action reinforces it.
 
 ## 🧠 Built-In AI Infrastructure
 
-| Capability         | Technology                              | Implementation                                                    |
-| :----------------- | :-------------------------------------- | :---------------------------------------------------------------- |
-| AI Chat            | Gemini 3.1 Flash-Lite Preview           | 100+ languages, intent classification, guest access               |
-| RAG Knowledge Base | `gemini-embedding-2-preview` + pgvector | 3072-dim, cosine similarity, super-admin-managed                  |
-| Voice (TTS)        | ElevenLabs `eleven_multilingual_v2`     | 29+ languages, Web Audio API                                      |
-| Voice (STT)        | ElevenLabs `scribe_v2`                  | Multilingual, MediaRecorder API, diarization, event tagging       |
-| Knowledge Graph    | [Graphify](./GRAPHIFY.md) + tree-sitter | 2,085 nodes, 48 reported community hubs, MCP server, 25 languages |
-| Credits            | PostgreSQL `FOR UPDATE`                 | Atomic deduction, monthly reset, tier-based                       |
-| Legal Generator    | Universal AI Provider                   | Privacy, ToS, Refund — version-controlled                         |
+| Capability         | Technology                                  | Implementation                                                    |
+| :----------------- | :------------------------------------------ | :---------------------------------------------------------------- |
+| AI Chat            | Gemini 3.1 Flash-Lite Preview               | 100+ languages, intent classification, guest access               |
+| RAG Knowledge Base | `gemini-embedding-2-preview` + pgvector     | 3072-dim, cosine similarity, super-admin-managed                  |
+| Voice (TTS)        | ElevenLabs `eleven_multilingual_v2`         | 29+ languages, Web Audio API                                      |
+| Voice (STT)        | ElevenLabs `scribe_v2`                      | Multilingual, MediaRecorder API, diarization, event tagging       |
+| Knowledge Graph    | [Graphify](/docs/ai/graphify) + tree-sitter | 2,085 nodes, 48 reported community hubs, MCP server, 25 languages |
+| Credits            | PostgreSQL `FOR UPDATE`                     | Atomic deduction, monthly reset, tier-based                       |
+| Legal Generator    | Universal AI Provider                       | Privacy, ToS, Refund — version-controlled                         |
 
 ---
 
@@ -208,7 +208,7 @@ SKILL.md declares it. Every existing action reinforces it.
 - [x] 4-step Server Action pattern — enforced across 25 files
 - [x] CI gating — lint + type-check before build
 - [x] 890 tests across 84 unit test files + 9 E2E suites — AI output validated
-- [x] Graphify knowledge graph — 2,085 nodes, 3,795 edges, 48 reported community hubs ([setup guide](./GRAPHIFY.md))
+- [x] Graphify knowledge graph — 2,085 nodes, 3,795 edges, 48 reported community hubs ([setup guide](/docs/ai/graphify))
 
 ---
 

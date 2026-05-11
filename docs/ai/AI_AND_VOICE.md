@@ -32,8 +32,8 @@ Response → chat widget (Web Audio API)
 
 The AI system uses a **factory pattern** — `getAIProvider()` reads the `AI_PROVIDER` env var and returns the configured provider. All providers implement the same `AIProvider` interface: `streamChat()`, `classifyIntent()`, `generateStructuredOutput()`.
 
-| Provider  | SDK                         | Models                                                       | Embeddings           |
-| :-------- | :-------------------------- | :----------------------------------------------------------- | :------------------- |
+| Provider  | SDK                         | Models                                                 | Embeddings           |
+| :-------- | :-------------------------- | :----------------------------------------------------- | :------------------- |
 | Gemini    | `@google/genai` v1.51.0     | `gemini-3.1-flash-lite-preview` (default)              | ✅ Built-in          |
 | OpenAI    | `openai` v6.35.0            | `gpt-4.1-nano` (default), uses `max_completion_tokens` | ✅ Built-in          |
 | Anthropic | `@anthropic-ai/sdk` v0.91.1 | `claude-sonnet-4-6` (default)                          | ❌ Requires fallback |
@@ -124,15 +124,15 @@ The Universal AI Provider generates versioned legal documents (Privacy Policy, T
 
 ### How It Works
 
-| Step                 | What Happens                                                                                            |
-| :------------------- | :------------------------------------------------------------------------------------------------------ |
-| 1. Super-Admin triggers    | `generateLegalDocAction(type, locale)` in `app/actions/super-admin/legal.ts`                                  |
-| 2. AI provider call  | `getAIProvider().generateStructuredOutput()`, `temperature: 0.3`                                        |
-| 3. Structured output | `responseMimeType: "application/json"` + `responseSchema` → `{ title, content }`                        |
-| 4. Personalization   | `LegalDocContext` injects `companyName`, `companyUrl`, `supportEmail`, `jurisdiction` from `config.app` |
-| 5. Version control   | Auto-increments version per `type + locale` combination                                                 |
-| 6. Publish           | `publishLegalDocAction(docId)` — auto-unpublishes prior version                                         |
-| 7. Serve             | `GET /api/legal?type=privacy_policy&locale=en` — public, rate-limited, CDN-cached (`s-maxage=3600`)     |
+| Step                    | What Happens                                                                                            |
+| :---------------------- | :------------------------------------------------------------------------------------------------------ |
+| 1. Super-Admin triggers | `generateLegalDocAction(type, locale)` in `app/actions/super-admin/legal.ts`                            |
+| 2. AI provider call     | `getAIProvider().generateStructuredOutput()`, `temperature: 0.3`                                        |
+| 3. Structured output    | `responseMimeType: "application/json"` + `responseSchema` → `{ title, content }`                        |
+| 4. Personalization      | `LegalDocContext` injects `companyName`, `companyUrl`, `supportEmail`, `jurisdiction` from `config.app` |
+| 5. Version control      | Auto-increments version per `type + locale` combination                                                 |
+| 6. Publish              | `publishLegalDocAction(docId)` — auto-unpublishes prior version                                         |
+| 7. Serve                | `GET /api/legal?type=privacy_policy&locale=en` — public, rate-limited, CDN-cached (`s-maxage=3600`)     |
 
 Supported document types are `privacy_policy`, `terms_of_service`,
 `cookie_policy`, and `refund_policy`. The database contract is
@@ -181,10 +181,10 @@ Murf responses return an `audioFile` URL that is fetched server-side. The Murf p
 
 `POST /api/support/voice/stt`
 
-| Parameter          | Type    | Required | Description                                 |
-| :----------------- | :------ | :------- | :------------------------------------------ |
-| `audio`            | File    | Yes      | Audio file (mp3, wav, webm, ogg, flac, m4a) |
-| `languageCode`     | string  | No       | ISO language code                           |
+| Parameter      | Type   | Required | Description                                 |
+| :------------- | :----- | :------- | :------------------------------------------ |
+| `audio`        | File   | Yes      | Audio file (mp3, wav, webm, ogg, flac, m4a) |
+| `languageCode` | string | No       | ISO language code                           |
 
 `POST /api/support/transcribe` remains as the legacy transcription route and
 accepts multipart field `file`. Both transcription routes enforce a 10MB max

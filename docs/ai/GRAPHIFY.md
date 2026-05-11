@@ -228,7 +228,7 @@ The `graphify-out/` directory is designed to be **committed to git** so every te
 
 This codebase already includes the recommended exclusion:
 
-```gitignore
+```bash
 # graphify
 graphify-out/cache/
 ```
@@ -315,7 +315,7 @@ A: Yes. Each project gets its own `graphify-out/` directory. Run `/graphify .` i
 **Q: Can I exclude certain files or directories?**
 A: Yes. Create a `.graphifyignore` file in your project root (same syntax as `.gitignore`):
 
-```gitignore
+```bash
 # .graphifyignore
 vendor/
 node_modules/
@@ -412,7 +412,7 @@ Token reduction scales with corpus size. At 52+ files (code + papers + images), 
 - **License:** MIT
 - **Version:** v0.6.0 (latest as of 1st May 2026)
 - **Stars:** High-growth public repository; verify the live GitHub count before quoting an exact number in sales copy.
-- **Supported Platforms:** 15+ AI coding assistants
+- **Supported Platforms:** 15+ AI coding agents
 
 ---
 

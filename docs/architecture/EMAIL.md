@@ -110,17 +110,17 @@ Typos caught at compile time.
 
 ## 📋 Templates
 
-| Template                 | File                         | Trigger                 | Content                       |
-| :----------------------- | :--------------------------- | :---------------------- | :---------------------------- |
-| `welcome`                | `welcome.tsx`                | Post-signup             | Welcome + getting started CTA |
-| `passwordReset`          | `password-reset.tsx`         | Forgot password         | Reset link                    |
+| Template                | File                         | Trigger                 | Content                       |
+| :---------------------- | :--------------------------- | :---------------------- | :---------------------------- |
+| `welcome`               | `welcome.tsx`                | Post-signup             | Welcome + getting started CTA |
+| `passwordReset`         | `password-reset.tsx`         | Forgot password         | Reset link                    |
 | `subscriptionConfirmed` | `subscription-confirmed.tsx` | Checkout complete       | Confirmation + plan details   |
 | `paymentReceipt`        | `payment-receipt.tsx`        | Payment processed       | Receipt + invoice link        |
 | `trialExpiring`         | `trial-expiring.tsx`         | Trial nearing end       | Upgrade CTA                   |
-| `contactNotification`   | `contact-notification.tsx`   | Contact form submitted  | Super-Admin notification            |
+| `contactNotification`   | `contact-notification.tsx`   | Contact form submitted  | Super-Admin notification      |
 | `creditsLow`            | `credits-low.tsx`            | Credits below threshold | Top-up CTA                    |
 | `onboardingDay3`        | `onboarding-day3.tsx`        | Day 3 post-signup       | Engagement nudge              |
-| `orgMemberJoined`      | `org-member-joined.tsx`      | Team member joins       | Join notification             |
+| `orgMemberJoined`       | `org-member-joined.tsx`      | Team member joins       | Join notification             |
 | `paymentFailed`         | `payment-failed.tsx`         | Payment fails           | Update payment method CTA     |
 | `purchaseConfirmation`  | `purchase-confirmation.tsx`  | One-time purchase       | Purchase confirmation         |
 | `waitlistApproved`      | `waitlist-approved.tsx`      | Waitlist approval       | Access granted CTA            |

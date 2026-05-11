@@ -14,12 +14,12 @@
 
 ### Billing Domain
 
-| Table           | Purpose                     | Key Columns                                                                                           |
-| :-------------- | :-------------------------- | :---------------------------------------------------------------------------------------------------- |
+| Table           | Purpose                     | Key Columns                                                                                                       |
+| :-------------- | :-------------------------- | :---------------------------------------------------------------------------------------------------------------- |
 | `subscriptions` | Active subscriptions        | `user_id`, `provider`, `provider_subscription_id`, `status`, `tier`, `current_period_end`, `cancel_at_period_end` |
-| `purchases`     | Lifetime + digital products | `user_id`, `product_id`, `provider`, `provider_payment_id`, `amount_in_cents`                                  |
-| `invoices`      | Payment receipts            | `user_id`, `amount_in_cents`, `status`, `invoice_url`, `line_items` (JSONB)                           |
-| `webhook_logs`  | Event audit + idempotency   | `event_id` (unique/provider), `provider`, `status`, `error_message`, `attempts`                       |
+| `purchases`     | Lifetime + digital products | `user_id`, `product_id`, `provider`, `provider_payment_id`, `amount_in_cents`                                     |
+| `invoices`      | Payment receipts            | `user_id`, `amount_in_cents`, `status`, `invoice_url`, `line_items` (JSONB)                                       |
+| `webhook_logs`  | Event audit + idempotency   | `event_id` (unique/provider), `provider`, `status`, `error_message`, `attempts`                                   |
 
 ### Content Domain
 
@@ -44,11 +44,11 @@
 
 ### Organization Domain
 
-| Table             | Purpose                  | Key Columns                                           |
-| :---------------- | :----------------------- | :---------------------------------------------------- |
-| `organizations`   | Team/company entities    | `name`, `slug`, `owner_id`, `logo_url`                |
-| `org_members`     | Users ↔ orgs (many:many) | `org_id`, `user_id`, `role` (owner/super-admin/member)      |
-| `org_invitations` | Pending invites          | `org_id`, `email`, `role`, `invited_by`, `expires_at` |
+| Table             | Purpose                  | Key Columns                                            |
+| :---------------- | :----------------------- | :----------------------------------------------------- |
+| `organizations`   | Team/company entities    | `name`, `slug`, `owner_id`, `logo_url`                 |
+| `org_members`     | Users ↔ orgs (many:many) | `org_id`, `user_id`, `role` (owner/super-admin/member) |
+| `org_invitations` | Pending invites          | `org_id`, `email`, `role`, `invited_by`, `expires_at`  |
 
 ### Developer Tools Domain
 
@@ -61,12 +61,12 @@
 
 ### Security Domain
 
-| Table                 | Purpose                    | Key Columns                                                        |
-| :-------------------- | :------------------------- | :----------------------------------------------------------------- |
-| `passkeys`            | WebAuthn credentials       | `user_id`, `credential_id`, `public_key`, `counter`, `device_type` |
+| Table                 | Purpose                                     | Key Columns                                                        |
+| :-------------------- | :------------------------------------------ | :----------------------------------------------------------------- |
+| `passkeys`            | WebAuthn credentials                        | `user_id`, `credential_id`, `public_key`, `counter`, `device_type` |
 | `webauthn_challenges` | Persisted challenges for audit (60s expiry) | `challenge`, `user_id`, `expires_at`, `status`                     |
-| `user_legal_consents` | GDPR consent tracking      | `user_id`, `document_type`, `version`, `consented_at`              |
-| `auth_events`         | Retained security event log | `user_id`, `event_type`, `ip_address`, `severity`, `metadata`      |
+| `user_legal_consents` | GDPR consent tracking                       | `user_id`, `document_type`, `version`, `consented_at`              |
+| `auth_events`         | Retained security event log                 | `user_id`, `event_type`, `ip_address`, `severity`, `metadata`      |
 
 `auth_events` is intentionally used for retained, privacy-minimized security
 facts such as `account_deleted`. User-scoped `activity_logs` can cascade during
@@ -75,11 +75,11 @@ in `auth_events`.
 
 ### Affiliate Domain
 
-| Table               | Purpose             | Key Columns                                                |
-| :------------------ | :------------------ | :--------------------------------------------------------- |
-| `affiliates`        | Affiliate accounts  | `user_id`, `code`, `commission_rate`, `status`, `payout_method`, `payout_email` |
+| Table               | Purpose             | Key Columns                                                                                           |
+| :------------------ | :------------------ | :---------------------------------------------------------------------------------------------------- |
+| `affiliates`        | Affiliate accounts  | `user_id`, `code`, `commission_rate`, `status`, `payout_method`, `payout_email`                       |
 | `referrals`         | Tracked visits      | `affiliate_id`, `referred_user_id`, hashed `ip_address` / `user_agent`, `status`, `commission_amount` |
-| `affiliate_payouts` | Commission payments | `affiliate_id`, `amount`, `status`; completion is pending-only |
+| `affiliate_payouts` | Commission payments | `affiliate_id`, `amount`, `status`; completion is pending-only                                        |
 
 ---
 

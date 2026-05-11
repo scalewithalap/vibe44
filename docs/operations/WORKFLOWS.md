@@ -15,26 +15,26 @@ AI reads a workflow before performing a task. Each workflow:
 
 ## 📦 Inventory
 
-| Workflow             | File                        | Purpose                                            |
-| :------------------- | :-------------------------- | :------------------------------------------------- |
-| Add Feature          | `add-feature.md`            | Full-stack: schema → action → UI → RLS → i18n      |
-| Add API Route        | `add-api-route.md`          | oRPC or Route Handler + auth + validation          |
-| Add UI Component     | `add-ui-component.md`       | Glassmorphism 2.0 + motion + a11y                  |
-| Add Payment Provider | `add-payment-provider.md`   | `PaymentProvider` interface implementation         |
-| Add Email Template   | `add-email-template.md`     | Email + i18n across 3 locales                      |
-| Add Locale           | `add-locale.md`             | New language + 100% key parity                     |
-| Add OAuth Provider   | `add-oauth-provider.md`     | Supabase OAuth + callback                          |
-| Database Migration   | `database-migration.md`     | Schema → Drizzle push → RLS                        |
-| Deploy               | `deploy.md`                 | Vercel/Railway + env checklist                     |
-| Debugging            | `debugging.md`              | Triage: logs → classify → fix → verify             |
-| Security Audit       | `security-audit.md`         | OWASP: auth → RLS → input → webhooks → headers     |
-| Testing              | `testing.md`                | Playwright E2E + Vitest unit                       |
-| Remove Org Feature   | `remove-org-feature.md`     | Disable multi-tenancy safely                       |
-| Remove Mock Data     | `remove-mock-data.md`       | Production cleanup                                 |
-| Add AI Provider      | `add-ai-provider.md`        | `AIProvider` interface implementation              |
-| Add Email Provider   | `add-email-provider.md`     | `EmailProvider` interface implementation           |
-| Manage Support       | `manage-support-tickets.md` | Support tickets, AI escalation, super-admin workflow     |
-| Graphify             | `graphify.md`               | Knowledge graph orientation and dependency tracing |
+| Workflow             | File                        | Purpose                                              |
+| :------------------- | :-------------------------- | :--------------------------------------------------- |
+| Add Feature          | `add-feature.md`            | Full-stack: schema → action → UI → RLS → i18n        |
+| Add API Route        | `add-api-route.md`          | oRPC or Route Handler + auth + validation            |
+| Add UI Component     | `add-ui-component.md`       | Glassmorphism 2.0 + motion + a11y                    |
+| Add Payment Provider | `add-payment-provider.md`   | `PaymentProvider` interface implementation           |
+| Add Email Template   | `add-email-template.md`     | Email + i18n across 3 locales                        |
+| Add Locale           | `add-locale.md`             | New language + 100% key parity                       |
+| Add OAuth Provider   | `add-oauth-provider.md`     | Supabase OAuth + callback                            |
+| Database Migration   | `database-migration.md`     | Schema → Drizzle push → RLS                          |
+| Deploy               | `deploy.md`                 | Vercel/Railway + env checklist                       |
+| Debugging            | `debugging.md`              | Triage: logs → classify → fix → verify               |
+| Security Audit       | `security-audit.md`         | OWASP: auth → RLS → input → webhooks → headers       |
+| Testing              | `testing.md`                | Playwright E2E + Vitest unit                         |
+| Remove Org Feature   | `remove-org-feature.md`     | Disable multi-tenancy safely                         |
+| Remove Mock Data     | `remove-mock-data.md`       | Production cleanup                                   |
+| Add AI Provider      | `add-ai-provider.md`        | `AIProvider` interface implementation                |
+| Add Email Provider   | `add-email-provider.md`     | `EmailProvider` interface implementation             |
+| Manage Support       | `manage-support-tickets.md` | Support tickets, AI escalation, super-admin workflow |
+| Graphify             | `graphify.md`               | Knowledge graph orientation and dependency tracing   |
 
 ---
 

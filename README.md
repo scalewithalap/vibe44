@@ -46,14 +46,14 @@ Most boilerplates ship a landing page and a Stripe integration. You architect ev
 Built this yourself? Here's what you'd pay for each module separately:
 
 | Component                       | Market Value | Why                                                           |     |     |
-| :------------------------------ | :----------- | :------------------------------------------------------------ | --- | --- | --- |
-| **Enterprise Auth (RBAC)**      | $500+        | Multi-tenancy, roles, invitations, sessions — pre-configured  |     |     |
-| **Universal Payment Adapter**   | $2,000+      | Unified interface for 5 providers. Months saved.              |     |     |
-| **AI Chat + RAG Pipeline**      | $1,500+      | Vector embeddings, retrieval, chat UI with optimistic updates |     |     |
-| **ElevenLabs Voice**            | $800+        | Real-time TTS/STT with audio wave visualization               |     |     |
-| **super-admin Dashboard & CMS** | $1,000+      | Full CRUD for users, tickets, content. Not a DB viewer.       |     |     |
-| **OWASP Security Audit**        | $3,000+      | Published PDF for enterprise sales closings                   |     |     |
-| **Total Value**                 | **$8,800+**  | **You pay: $287** (Starter) — **96.74% off**                  |     |     |     |
+| :------------------------------ | :----------- | :------------------------------------------------------------ |
+| **Enterprise Auth (RBAC)**      | $500+        | Multi-tenancy, roles, invitations, sessions — pre-configured  |
+| **Universal Payment Adapter**   | $2,000+      | Unified interface for 5 providers. Months saved.              |
+| **AI Chat + RAG Pipeline**      | $1,500+      | Vector embeddings, retrieval, chat UI with optimistic updates |
+| **ElevenLabs Voice**            | $800+        | Real-time TTS/STT with audio wave visualization               |
+| **super-admin Dashboard & CMS** | $1,000+      | Full CRUD for users, tickets, content. Not a DB viewer.       |
+| **OWASP Security Audit**        | $3,000+      | Published PDF for enterprise sales closings                   |
+| **Total Value**                 | **$8,800+**  | **You pay: $287** (Starter) — **96.74% off**                  |
 
 ---
 
@@ -646,7 +646,7 @@ Edit this file → entire app updates. Header logo to email footer. No search-an
 
 | Feature                         | Vibe44                                                          | ShipFast          | Supastarter              | LaunchFast    |
 | :------------------------------ | :-------------------------------------------------------------- | :---------------- | :----------------------- | :------------ |
-| **Multi-Payment Provider**      | ✅ 5 providers, swappable                                       | ⚠️ Stripe / Lemon | ✅ 5 providers           | ❌ N/A 1 only |
+| **Multi-Payment Provider**      | ✅ 5 providers, swappable                                       | ⚠️ Stripe / LS    | ✅ 5 providers           | ⚠️ 1 only  |
 | **Knowledge Graph (AI)**        | ✅ Graphify (71.5x save)                                        | ❌ N/A            | ❌ N/A                   | ❌ N/A        |
 | **AI Chat + RAG**               | ✅ 4-provider + pgvector RAG                                    | ❌ N/A            | ⚠️ Vercel AI             | ❌ N/A        |
 | **Voice Chat (TTS/STT)**        | ✅ ElevenLabs + Murf AI                                         | ❌ N/A            | ❌ N/A                   | ❌ N/A        |
@@ -667,7 +667,7 @@ Edit this file → entire app updates. Header logo to email footer. No search-an
 | **OWASP Top 10 Compliance**     | ✅ Full (2025 edition)                                          | ❌ N/A            | ❌ N/A                   | ❌ N/A        |
 | **Newsletter System**           | ✅ Built-in + source tracking                                   | ❌ N/A            | ❌ N/A                   | ❌ N/A        |
 | **Background Jobs**             | ✅ QStash + Trigger.dev                                         | ❌ N/A            | ✅ trigger.dev           | ❌ N/A        |
-| **In-App Notifications**        | ❌ Coming Soon                                                  | ❌ N/A            | ✅ Built-in              | ❌ N/A        |
+| **In-App Notifications**        | ⚠️ Coming Soon                                                  | ❌ N/A            | ✅ Built-in              | ❌ N/A     |
 
 > [!NOTE]
 > **Fair Comparison Disclaimer**

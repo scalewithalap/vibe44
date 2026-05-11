@@ -35,6 +35,8 @@ The wizard generates two files:
 - `.env.local` — your fully configured environment (with auto-generated `CSRF_SECRET`, `NEXT_AUTH_SECRET`, and `DATABASE_URL` placeholders)
 - `.env.local.example` — a reference copy with placeholder instructions
 
+> [!TIP]
+> **Pro Tip**
 > The wizard runs in-place — no `cd` navigation is required.
 
 **Skip the interactive flow with presets:**
@@ -69,21 +71,23 @@ The root launcher also bridges npm-consumed flags, so `npm run setup-wizard --dr
 
 Dry-run output redacts sensitive values by default. Add `--show-secrets` only when the terminal output is safe to expose.
 
-> 💡 If interrupted, resume with `npm run setup-wizard -- --resume`. Progress is checkpointed per project at `~/.vibe44/setup-wizard/{projectHash}.json` (API keys are never persisted).
+> [!NOTE]
+> **Resuming Progress**
+> If interrupted, resume with `npm run setup-wizard -- --resume`. Progress is checkpointed per project at `~/.vibe44/setup-wizard/{projectHash}.json` (API keys are never persisted).
 
 Everything beyond Supabase is optional. The app gracefully degrades — payments, AI, email, analytics, voice features activate only when configured.
 
 ### Optional Services
 
-| Service       | Env Var                                                          | Setup                                                            |
-| :------------ | :--------------------------------------------------------------- | :--------------------------------------------------------------- |
-| Payments      | `PAYMENT_PROVIDER` + keys                                        | [PAYMENTS.md](../architecture/PAYMENTS.md)                       |
-| AI Chat       | `AI_PROVIDER` + provider key                                     | [AI_AND_VOICE.md](../ai/AI_AND_VOICE.md)                         |
-| Voice         | `VOICE_PROVIDER` + provider key                                  | [AI_AND_VOICE.md](../ai/AI_AND_VOICE.md)                         |
-| Email         | `EMAIL_PROVIDER` + provider key                                  | [EMAIL.md](../architecture/EMAIL.md)                             |
-| Rate Limiting | `UPSTASH_REDIS_REST_URL` + token                                 | [console.upstash.com](https://console.upstash.com/redis)         |
-| Analytics     | `NEXT_EXTERNAL_ANALYTICS_PROVIDER` + provider env vars + consent | [CUSTOMIZATION.md](CUSTOMIZATION.md#analytics-universal-adapter) |
-| Errors        | `SENTRY_DSN`                                                     | [sentry.io](https://sentry.io)                                   |
+| Service       | Env Var                                                          | Setup                                                                    |
+| :------------ | :--------------------------------------------------------------- | :----------------------------------------------------------------------- |
+| Payments      | `PAYMENT_PROVIDER` + keys                                        | [PAYMENTS.md](../architecture/PAYMENTS.md)                               |
+| AI Chat       | `AI_PROVIDER` + provider key                                     | [AI_AND_VOICE.md](../ai/AI_AND_VOICE.md)                                 |
+| Voice         | `VOICE_PROVIDER` + provider key                                  | [AI_AND_VOICE.md](../ai/AI_AND_VOICE.md)                                 |
+| Email         | `EMAIL_PROVIDER` + provider key                                  | [EMAIL.md](../architecture/EMAIL.md)                                     |
+| Rate Limiting | `UPSTASH_REDIS_REST_URL` + token                                 | [console.upstash.com](https://console.upstash.com/redis)                 |
+| Analytics     | `NEXT_EXTERNAL_ANALYTICS_PROVIDER` + provider env vars + consent | [CUSTOMIZATION.md](./CUSTOMIZATION.md#analytics-universal-adapter)       |
+| Errors        | `SENTRY_DSN`                                                     | [sentry.io](https://sentry.io)                                           |
 
 ## 3. Database
 
@@ -109,7 +113,10 @@ Run `supabase/schema.sql` in Supabase Dashboard → SQL Editor. Enables Row-Leve
 UPDATE profiles SET role = 'super-admin' WHERE email = 'your@email.com';
 ```
 
-> **Critical:** Role value is `'super-admin'` (hyphenated). `'admin'` and `'super_admin'` do NOT work.
+> [!IMPORTANT]
+> **Important**
+> Role value is `'super-admin'` (hyphenated). `'admin'` and `'super_admin'` do NOT work.
+
 
 ## 5. Run
 
@@ -173,16 +180,16 @@ Demo data populates the dashboard out of the box. When ready:
 
 ## ➡️ What's Next?
 
-| Goal               | Read                                                       |
-| :----------------- | :--------------------------------------------------------- |
-| AI Agent Setup     | `AGENTS.md`, `CLAUDE.md`, [GRAPHIFY.md](../ai/GRAPHIFY.md) |
-| Architecture       | [ARCHITECTURE.md](../architecture/ARCHITECTURE.md)         |
-| Branding & theming | [CUSTOMIZATION.md](CUSTOMIZATION.md)                       |
-| Payments           | [PAYMENTS.md](../architecture/PAYMENTS.md)                 |
-| Email              | [EMAIL.md](../architecture/EMAIL.md)                       |
-| Deploy             | [DEPLOYMENT.md](../operations/DEPLOYMENT.md)               |
-| Add features       | [WORKFLOWS.md](../operations/WORKFLOWS.md)                 |
-| Security audit     | [SECURITY_AUDIT.md](../security/SECURITY_AUDIT.md)         |
+| Goal               | Read                                                               |
+| :----------------- | :----------------------------------------------------------------- |
+| AI Agent Setup     | `AGENTS.md`, `CLAUDE.md`, [GRAPHIFY.md](../ai/GRAPHIFY.md)         |
+| Architecture       | [ARCHITECTURE.md](../architecture/ARCHITECTURE.md)                 |
+| Branding & theming | [CUSTOMIZATION.md](./CUSTOMIZATION.md)                             |
+| Payments           | [PAYMENTS.md](../architecture/PAYMENTS.md)                         |
+| Email              | [EMAIL.md](../architecture/EMAIL.md)                               |
+| Deploy             | [DEPLOYMENT.md](../operations/DEPLOYMENT.md)                       |
+| Add features       | [WORKFLOWS.md](../operations/WORKFLOWS.md)                         |
+| Security audit     | [SECURITY_AUDIT.md](../security/SECURITY_AUDIT.md)                 |
 
 ---
 

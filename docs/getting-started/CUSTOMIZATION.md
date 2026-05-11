@@ -159,17 +159,17 @@ One env var:
 NEXT_EXTERNAL_ANALYTICS_PROVIDER=datafast
 ```
 
-| Provider  | Env Var(s)                              | Integration |
-| :-------- | :-------------------------------------- | :---------- |
+| Provider  | Env Var(s)                                                        | Integration |
+| :-------- | :---------------------------------------------------------------- | :---------- |
 | DataFast  | `NEXT_PUBLIC_DATAFAST_WEBSITE_ID` + `NEXT_PUBLIC_DATAFAST_DOMAIN` | CDN         |
-| GA4       | `NEXT_PUBLIC_GA_MEASUREMENT_ID`         | CDN         |
-| Mixpanel  | `NEXT_PUBLIC_MIXPANEL_TOKEN`            | NPM         |
-| PostHog   | `NEXT_PUBLIC_POSTHOG_KEY` + `HOST`      | NPM         |
-| Plausible | `NEXT_PUBLIC_PLAUSIBLE_DOMAIN`          | CDN         |
-| Pirsch    | `NEXT_PUBLIC_PIRSCH_CODE`               | CDN         |
-| Umami     | `NEXT_PUBLIC_UMAMI_WEBSITE_ID` + `HOST` | CDN         |
-| Vercel    | — (auto)                                | NPM         |
-| Vemetric  | `NEXT_PUBLIC_VEMETRIC_TOKEN`            | NPM         |
+| GA4       | `NEXT_PUBLIC_GA_MEASUREMENT_ID`                                   | CDN         |
+| Mixpanel  | `NEXT_PUBLIC_MIXPANEL_TOKEN`                                      | NPM         |
+| PostHog   | `NEXT_PUBLIC_POSTHOG_KEY` + `HOST`                                | NPM         |
+| Plausible | `NEXT_PUBLIC_PLAUSIBLE_DOMAIN`                                    | CDN         |
+| Pirsch    | `NEXT_PUBLIC_PIRSCH_CODE`                                         | CDN         |
+| Umami     | `NEXT_PUBLIC_UMAMI_WEBSITE_ID` + `HOST`                           | CDN         |
+| Vercel    | — (auto)                                                          | NPM         |
+| Vemetric  | `NEXT_PUBLIC_VEMETRIC_TOKEN`                                      | NPM         |
 
 `<AnalyticsProvider />` in `app/layout.tsx` handles injection. It does not mount third-party scripts or emit page events until `lib/analytics/consent.ts` records explicit analytics consent. DataFast also requires `NEXT_PUBLIC_DATAFAST_DOMAIN`; Sentry Session Replay remains disabled unless `NEXT_PUBLIC_SENTRY_REPLAY_ENABLED=true`.
 
