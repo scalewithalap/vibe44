@@ -165,7 +165,60 @@ export const EMAIL_PROVIDERS = [
 ] as const;
 
 // =============================================================================
-// Q7–Q8: FEATURE TOGGLES
+// Q7: ANALYTICS PROVIDER
+// =============================================================================
+
+export const ANALYTICS_PROVIDER_MSG = "Analytics provider";
+export const ANALYTICS_PROVIDERS = [
+  {
+    value: "google" as const,
+    label: "Google Analytics 4",
+    hint: "Industry standard, highly robust",
+  },
+  {
+    value: "datafast" as const,
+    label: "DataFast",
+    hint: "Privacy-first, fast and minimal",
+  },
+  {
+    value: "mixpanel" as const,
+    label: "Mixpanel",
+    hint: "Advanced product analytics and funnels",
+  },
+  {
+    value: "posthog" as const,
+    label: "PostHog",
+    hint: "Open-source product OS",
+  },
+  {
+    value: "plausible" as const,
+    label: "Plausible",
+    hint: "Simple, privacy-friendly alternative to GA",
+  },
+  {
+    value: "pirsch" as const,
+    label: "Pirsch",
+    hint: "Cookieless, open-source analytics",
+  },
+  {
+    value: "umami" as const,
+    label: "Umami",
+    hint: "Simple, fast, privacy-focused alternative",
+  },
+  {
+    value: "vercel" as const,
+    label: "Vercel Analytics",
+    hint: "Built-in if you use Vercel (no env vars needed)",
+  },
+  {
+    value: "vemetric" as const,
+    label: "Vemetric",
+    hint: "Privacy-friendly analytics",
+  },
+] as const;
+
+// =============================================================================
+// Q8–Q9: FEATURE TOGGLES
 // =============================================================================
 
 export const ORGS_MSG = "Enable multi-tenancy / organizations?";
@@ -202,6 +255,7 @@ export const API_KEY_URLS: Record<string, string> = {
   NEXT_PUBLIC_SUPABASE_URL: "https://supabase.com/dashboard",
   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "https://supabase.com/dashboard",
   SUPABASE_SECRET_KEY: "https://supabase.com/dashboard",
+  DATABASE_URL: "https://supabase.com/dashboard",
 
   // Stripe
   STRIPE_SECRET_KEY: "https://dashboard.stripe.com/apikeys",
@@ -236,9 +290,25 @@ export const API_KEY_URLS: Record<string, string> = {
   ELEVENLABS_API_KEY: "https://elevenlabs.io/app/settings/api-keys",
   MURFAI_API_KEY: "https://murf.ai/api/api-keys",
 
+  // Analytics
+  NEXT_PUBLIC_GA_MEASUREMENT_ID: "https://analytics.google.com",
+  NEXT_PUBLIC_DATAFAST_WEBSITE_ID: "https://datafa.st/dashboard",
+  NEXT_PUBLIC_DATAFAST_DOMAIN: "https://datafa.st/dashboard",
+  NEXT_PUBLIC_MIXPANEL_TOKEN: "https://mixpanel.com/settings",
+  NEXT_PUBLIC_POSTHOG_KEY: "https://app.posthog.com/project/settings",
+  NEXT_PUBLIC_POSTHOG_HOST: "https://app.posthog.com/project/settings",
+  NEXT_PUBLIC_PLAUSIBLE_DOMAIN: "https://plausible.io/sites",
+  NEXT_PUBLIC_PIRSCH_CODE: "https://pirsch.io",
+  NEXT_PUBLIC_UMAMI_WEBSITE_ID: "https://cloud.umami.is",
+  NEXT_PUBLIC_UMAMI_HOST: "https://cloud.umami.is",
+  NEXT_PUBLIC_VEMETRIC_TOKEN: "https://vemetric.com",
+
   // Upstash
   UPSTASH_REDIS_REST_URL: "https://console.upstash.com/redis",
   UPSTASH_REDIS_REST_TOKEN: "https://console.upstash.com/redis",
+
+  // Trigger.dev
+  TRIGGER_SECRET_KEY: "https://cloud.trigger.dev",
 };
 
 /** Human-readable label for an env var key */

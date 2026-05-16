@@ -24,6 +24,7 @@ import type {
   AiProvider,
   EmailProvider,
   VoiceProvider,
+  AnalyticsProvider,
 } from "./types.js";
 import { CancelError } from "./errors.js";
 import { validateApiKeys } from "./validator.js";
@@ -41,6 +42,8 @@ import {
   AI_PROVIDERS,
   EMAIL_PROVIDER_MSG,
   EMAIL_PROVIDERS,
+  ANALYTICS_PROVIDER_MSG,
+  ANALYTICS_PROVIDERS,
   ORGS_MSG,
   ORGS_DISABLED_NOTE,
   VOICE_MSG,
@@ -64,6 +67,7 @@ export type {
   AiProvider,
   EmailProvider,
   VoiceProvider,
+  AnalyticsProvider,
 };
 
 // =============================================================================
@@ -80,6 +84,7 @@ const DEFAULTS: SetupAnswers = {
   orgsEnabled: true,
   voiceEnabled: false,
   voiceProvider: "elevenlabs",
+  analyticsProvider: "google",
   apiKeys: {},
 };
 
@@ -148,6 +153,7 @@ function getRequiredApiKeys(
   email: EmailProvider,
   voice: boolean,
   voiceProvider: VoiceProvider,
+  analytics: AnalyticsProvider,
 ): ApiKeyField[] {
   const fields: ApiKeyField[] = [];
 
@@ -162,6 +168,11 @@ function getRequiredApiKeys(
       label: apiKeyLabel("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY"),
     },
     { key: "SUPABASE_SECRET_KEY", label: apiKeyLabel("SUPABASE_SECRET_KEY") },
+  );
+
+  // Always: Database
+  fields.push(
+    { key: "DATABASE_URL", label: apiKeyLabel("DATABASE_URL") },
   );
 
   // Conditional: Payment
@@ -275,6 +286,84 @@ function getRequiredApiKeys(
     }
   }
 
+  // Conditional: Analytics
+  switch (analytics) {
+    case "google":
+      fields.push({
+        key: "NEXT_PUBLIC_GA_MEASUREMENT_ID",
+        label: apiKeyLabel("NEXT_PUBLIC_GA_MEASUREMENT_ID"),
+      });
+      break;
+    case "datafast":
+      fields.push(
+        {
+          key: "NEXT_PUBLIC_DATAFAST_WEBSITE_ID",
+          label: apiKeyLabel("NEXT_PUBLIC_DATAFAST_WEBSITE_ID"),
+        },
+        {
+          key: "NEXT_PUBLIC_DATAFAST_DOMAIN",
+          label: apiKeyLabel("NEXT_PUBLIC_DATAFAST_DOMAIN"),
+        },
+      );
+      break;
+    case "mixpanel":
+      fields.push({
+        key: "NEXT_PUBLIC_MIXPANEL_TOKEN",
+        label: apiKeyLabel("NEXT_PUBLIC_MIXPANEL_TOKEN"),
+      });
+      break;
+    case "posthog":
+      fields.push(
+        {
+          key: "NEXT_PUBLIC_POSTHOG_KEY",
+          label: apiKeyLabel("NEXT_PUBLIC_POSTHOG_KEY"),
+        },
+        {
+          key: "NEXT_PUBLIC_POSTHOG_HOST",
+          label: apiKeyLabel("NEXT_PUBLIC_POSTHOG_HOST"),
+        },
+      );
+      break;
+    case "plausible":
+      fields.push({
+        key: "NEXT_PUBLIC_PLAUSIBLE_DOMAIN",
+        label: apiKeyLabel("NEXT_PUBLIC_PLAUSIBLE_DOMAIN"),
+      });
+      break;
+    case "pirsch":
+      fields.push({
+        key: "NEXT_PUBLIC_PIRSCH_CODE",
+        label: apiKeyLabel("NEXT_PUBLIC_PIRSCH_CODE"),
+      });
+      break;
+    case "umami":
+      fields.push(
+        {
+          key: "NEXT_PUBLIC_UMAMI_WEBSITE_ID",
+          label: apiKeyLabel("NEXT_PUBLIC_UMAMI_WEBSITE_ID"),
+        },
+        {
+          key: "NEXT_PUBLIC_UMAMI_HOST",
+          label: apiKeyLabel("NEXT_PUBLIC_UMAMI_HOST"),
+        },
+      );
+      break;
+    case "vemetric":
+      fields.push({
+        key: "NEXT_PUBLIC_VEMETRIC_TOKEN",
+        label: apiKeyLabel("NEXT_PUBLIC_VEMETRIC_TOKEN"),
+      });
+      break;
+    case "vercel":
+      // No env vars needed for Vercel
+      break;
+  }
+
+  // Optional: Trigger.dev
+  fields.push(
+    { key: "TRIGGER_SECRET_KEY", label: apiKeyLabel("TRIGGER_SECRET_KEY") },
+  );
+
   // Always: Upstash
   fields.push(
     {
@@ -383,6 +472,7 @@ export async function runPrompts(
     paymentProvider: PaymentProvider;
     aiProvider: AiProvider;
     emailProvider: EmailProvider;
+    analyticsProvider: AnalyticsProvider;
     orgsEnabled: boolean;
     voiceEnabled: boolean;
     voiceProvider: VoiceProvider;
@@ -394,6 +484,7 @@ export async function runPrompts(
       paymentProvider: resumeFrom.paymentProvider ?? DEFAULTS.paymentProvider,
       aiProvider: resumeFrom.aiProvider ?? DEFAULTS.aiProvider,
       emailProvider: resumeFrom.emailProvider ?? DEFAULTS.emailProvider,
+      analyticsProvider: resumeFrom.analyticsProvider ?? DEFAULTS.analyticsProvider,
       orgsEnabled: resumeFrom.orgsEnabled ?? DEFAULTS.orgsEnabled,
       voiceEnabled: resumeFrom.voiceEnabled ?? DEFAULTS.voiceEnabled,
       voiceProvider: resumeFrom.voiceProvider ?? DEFAULTS.voiceProvider,
@@ -424,6 +515,12 @@ export async function runPrompts(
             options: [...EMAIL_PROVIDERS],
             initialValue: "resend" as EmailProvider,
           }),
+        analyticsProvider: () =>
+          p.select({
+            message: ANALYTICS_PROVIDER_MSG,
+            options: [...ANALYTICS_PROVIDERS],
+            initialValue: "google" as AnalyticsProvider,
+          }),
         orgsEnabled: () =>
           p.confirm({
             message: ORGS_MSG,
@@ -450,6 +547,7 @@ export async function runPrompts(
       paymentProvider: infra.paymentProvider as PaymentProvider,
       aiProvider: infra.aiProvider as AiProvider,
       emailProvider: infra.emailProvider as EmailProvider,
+      analyticsProvider: infra.analyticsProvider as AnalyticsProvider,
       orgsEnabled: infra.orgsEnabled as boolean,
       voiceEnabled: infra.voiceEnabled as boolean,
       voiceProvider: infra.voiceProvider as VoiceProvider,
@@ -477,6 +575,7 @@ export async function runPrompts(
     infraResult.emailProvider,
     infraResult.voiceEnabled,
     infraResult.voiceProvider,
+    infraResult.analyticsProvider,
   );
 
   p.log.info(`Enter your API keys. ${API_KEY_SKIP_HINT}`);
@@ -526,6 +625,7 @@ export async function runPrompts(
     paymentProvider: infraResult.paymentProvider,
     aiProvider: infraResult.aiProvider,
     emailProvider: infraResult.emailProvider,
+    analyticsProvider: infraResult.analyticsProvider,
     orgsEnabled: infraResult.orgsEnabled,
     voiceEnabled: infraResult.voiceEnabled,
     voiceProvider: infraResult.voiceProvider,

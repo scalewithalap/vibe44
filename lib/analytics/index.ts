@@ -8,8 +8,8 @@
  *
  * CONFIGURATION:
  * Set NEXT_EXTERNAL_ANALYTICS_PROVIDER environment variable to switch providers:
- * - 'datafast' (default)
- * - 'google'
+ * - 'google' (default)
+ * - 'datafast'
  * - 'mixpanel'
  * - 'posthog'
  * - 'plausible'
@@ -83,7 +83,7 @@ const PROVIDER_FACTORIES: Record<AnalyticsProvider, () => AnalyticsAdapter> = {
  * client-only analytics state. All methods are safe no-ops.
  */
 const SSR_NOOP_ADAPTER: AnalyticsAdapter = {
-  name: "datafast",
+  name: "google",
   getScriptProps: () => null,
   trackEvent: () => {},
   trackPageView: () => {},
@@ -126,7 +126,7 @@ export function getAnalyticsProviderType(): AnalyticsProvider {
  * ```
  *
  * The adapter is determined by the NEXT_EXTERNAL_ANALYTICS_PROVIDER env var.
- * Defaults to 'datafast' if not set.
+ * Defaults to 'google' if not set.
  *
  * @returns The configured AnalyticsAdapter instance (or no-op if not yet loaded)
  */

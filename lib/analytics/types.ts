@@ -29,7 +29,7 @@ export type AnalyticsProvider =
   | "vemetric";
 
 /** Default provider when none is configured. */
-export const DEFAULT_ANALYTICS_PROVIDER: AnalyticsProvider = "datafast";
+export const DEFAULT_ANALYTICS_PROVIDER: AnalyticsProvider = "google";
 
 // =============================================================================
 // EVENT TYPES

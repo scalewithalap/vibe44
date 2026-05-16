@@ -26,6 +26,17 @@ export type EmailProvider = "resend" | "postmark" | "sendgrid" | "brevo";
 
 export type VoiceProvider = "elevenlabs" | "murf";
 
+export type AnalyticsProvider =
+  | "datafast"
+  | "google"
+  | "mixpanel"
+  | "posthog"
+  | "plausible"
+  | "pirsch"
+  | "umami"
+  | "vercel"
+  | "vemetric";
+
 export type PackageManager = "npm" | "pnpm" | "yarn" | "bun";
 
 export type WizardPhase =
@@ -84,6 +95,7 @@ export interface SetupAnswers {
   orgsEnabled: boolean;
   voiceEnabled: boolean;
   voiceProvider: VoiceProvider;
+  analyticsProvider: AnalyticsProvider;
   apiKeys: Record<string, string>;
 }
 

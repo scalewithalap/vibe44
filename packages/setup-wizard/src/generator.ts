@@ -53,6 +53,20 @@ const PLACEHOLDERS: Record<string, string> = {
   MURFAI_API_KEY: "your_murfai_api_key_here",
   UPSTASH_REDIS_REST_URL: "https://your-redis.upstash.io",
   UPSTASH_REDIS_REST_TOKEN: "your_upstash_redis_token_here",
+  DATABASE_URL: "postgresql://postgres.[ref]:[password]@aws-0-[region].pooler.supabase.com:6543/postgres",
+  TRIGGER_SECRET_KEY: "tr_dev_your_key_here",
+  NEXT_EXTERNAL_ANALYTICS_PROVIDER: "google",
+  NEXT_PUBLIC_GA_MEASUREMENT_ID: "G-your_ga_id_here",
+  NEXT_PUBLIC_DATAFAST_WEBSITE_ID: "dfid_your_id_here",
+  NEXT_PUBLIC_DATAFAST_DOMAIN: "yourdomain.com",
+  NEXT_PUBLIC_MIXPANEL_TOKEN: "your_mixpanel_token_here",
+  NEXT_PUBLIC_POSTHOG_KEY: "phc_your_posthog_key_here",
+  NEXT_PUBLIC_POSTHOG_HOST: "https://us.i.posthog.com",
+  NEXT_PUBLIC_PLAUSIBLE_DOMAIN: "yourdomain.com",
+  NEXT_PUBLIC_PIRSCH_CODE: "your_pirsch_code_here",
+  NEXT_PUBLIC_UMAMI_WEBSITE_ID: "your_umami_website_id_here",
+  NEXT_PUBLIC_UMAMI_HOST: "https://cloud.umami.is",
+  NEXT_PUBLIC_VEMETRIC_TOKEN: "your_vemetric_token_here",
 };
 
 // =============================================================================
@@ -162,9 +176,9 @@ function buildEnvLines(
   });
   lines.push({
     comment:
-      " Get from: Supabase Dashboard > Settings > Database > Connection string",
+      " Get from: Supabase Dashboard > Database > Direct Connection string",
   });
-  lines.push({ key: "DATABASE_URL", value: "" });
+  lines.push({ key: "DATABASE_URL", value: k("DATABASE_URL") });
   lines.push({ blank: true });
 
   // ─── PAYMENT PROVIDER ────────────────────────────────────────────────
@@ -290,8 +304,11 @@ function buildEnvLines(
     key: emailKeyMap[answers.emailProvider],
     value: k(emailKeyMap[answers.emailProvider]),
   });
-  lines.push({ key: "EMAIL_FROM", value: `noreply@yourdomain.com` });
-  lines.push({ key: "EMAIL_FROM_NAME", value: answers.displayName });
+  lines.push({ key: "EMAIL_FROM", value: answers.supportEmail });
+  lines.push({
+    key: "EMAIL_FROM_NAME",
+    value: `"${answers.displayName}"`,
+  });
   lines.push({ key: "EMAIL_REPLY_TO", value: answers.supportEmail });
   lines.push({ key: "SECURITY_ALERT_EMAIL", value: answers.supportEmail });
   lines.push({ blank: true });
@@ -359,9 +376,85 @@ function buildEnvLines(
     comment:
       " Provider: datafast | google | mixpanel | posthog | plausible | pirsch | umami | vercel | vemetric",
   });
-  lines.push({ comment: " NEXT_EXTERNAL_ANALYTICS_PROVIDER=datafast" });
-  lines.push({ comment: " NEXT_PUBLIC_DATAFAST_WEBSITE_ID=dfid_..." });
-  lines.push({ comment: " NEXT_PUBLIC_DATAFAST_DOMAIN=yourdomain.com" });
+  lines.push({
+    key: "NEXT_EXTERNAL_ANALYTICS_PROVIDER",
+    value: answers.analyticsProvider,
+  });
+  lines.push({ blank: true });
+
+  switch (answers.analyticsProvider) {
+    case "google":
+      lines.push({ comment: " Google Analytics (GA4) — https://analytics.google.com" });
+      lines.push({
+        key: "NEXT_PUBLIC_GA_MEASUREMENT_ID",
+        value: k("NEXT_PUBLIC_GA_MEASUREMENT_ID"),
+      });
+      break;
+    case "datafast":
+      lines.push({ comment: " DataFast — https://datafa.st/dashboard" });
+      lines.push({
+        key: "NEXT_PUBLIC_DATAFAST_WEBSITE_ID",
+        value: k("NEXT_PUBLIC_DATAFAST_WEBSITE_ID"),
+      });
+      lines.push({
+        key: "NEXT_PUBLIC_DATAFAST_DOMAIN",
+        value: k("NEXT_PUBLIC_DATAFAST_DOMAIN"),
+      });
+      break;
+    case "mixpanel":
+      lines.push({ comment: " Mixpanel — https://mixpanel.com/settings" });
+      lines.push({
+        key: "NEXT_PUBLIC_MIXPANEL_TOKEN",
+        value: k("NEXT_PUBLIC_MIXPANEL_TOKEN"),
+      });
+      break;
+    case "posthog":
+      lines.push({ comment: " PostHog — https://app.posthog.com/project/settings" });
+      lines.push({
+        key: "NEXT_PUBLIC_POSTHOG_KEY",
+        value: k("NEXT_PUBLIC_POSTHOG_KEY"),
+      });
+      lines.push({
+        key: "NEXT_PUBLIC_POSTHOG_HOST",
+        value: k("NEXT_PUBLIC_POSTHOG_HOST"),
+      });
+      break;
+    case "plausible":
+      lines.push({ comment: " Plausible — https://plausible.io/sites" });
+      lines.push({
+        key: "NEXT_PUBLIC_PLAUSIBLE_DOMAIN",
+        value: k("NEXT_PUBLIC_PLAUSIBLE_DOMAIN"),
+      });
+      break;
+    case "pirsch":
+      lines.push({ comment: " Pirsch — https://pirsch.io" });
+      lines.push({
+        key: "NEXT_PUBLIC_PIRSCH_CODE",
+        value: k("NEXT_PUBLIC_PIRSCH_CODE"),
+      });
+      break;
+    case "umami":
+      lines.push({ comment: " Umami — https://umami.is (self-hosted or cloud)" });
+      lines.push({
+        key: "NEXT_PUBLIC_UMAMI_WEBSITE_ID",
+        value: k("NEXT_PUBLIC_UMAMI_WEBSITE_ID"),
+      });
+      lines.push({
+        key: "NEXT_PUBLIC_UMAMI_HOST",
+        value: k("NEXT_PUBLIC_UMAMI_HOST"),
+      });
+      break;
+    case "vercel":
+      lines.push({ comment: " Vercel Analytics — auto-detected on Vercel, no env vars needed" });
+      break;
+    case "vemetric":
+      lines.push({ comment: " Vemetric — https://vemetric.com" });
+      lines.push({
+        key: "NEXT_PUBLIC_VEMETRIC_TOKEN",
+        value: k("NEXT_PUBLIC_VEMETRIC_TOKEN"),
+      });
+      break;
+  }
   lines.push({ blank: true });
 
   // ─── UPSTASH ──────────────────────────────────────────────────────────
@@ -420,6 +513,7 @@ function buildEnvLines(
   });
   lines.push({ comment: " Get project ID from: https://cloud.trigger.dev" });
   lines.push({ comment: " TRIGGER_PROJECT_ID=proj_..." });
+  lines.push({ key: "TRIGGER_SECRET_KEY", value: k("TRIGGER_SECRET_KEY") });
   lines.push({ blank: true });
 
   // ─── E2E TESTING ──────────────────────────────────────────────────────
