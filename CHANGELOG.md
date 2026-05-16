@@ -4,7 +4,7 @@
 
 ---
 
-## [1.0.0] - 7th May, 2026
+## [1.0.0] - 18th May, 2026
 
 ### 🎨 Design System — "Glassmorphism 2.0"
 
@@ -333,7 +333,7 @@
 - **Windows-Safe Root Wizard Runner** — Run setup-wizard install, build, and CLI execution sequentially without shell command chaining
 - **Wizard Preset System** — Add 6 preset configurations (minimal, indie, starter, eu, agency, enterprise) for one-command setup via `--preset <name>`
 - **Wizard Env Import** — Support `--from-env <path>` to import API keys from existing `.env` files for migration and staging workflows
-- **Wizard Dry-Run Mode** — Preview generated `.env.local` and `.env.local.example` to stdout without writing to disk via `--dry-run`
+- **Wizard Dry-Run Mode** — Preview generated `.env.local` and `.env.example` to stdout without writing to disk via `--dry-run`
 - **Wizard State Recovery** — Persist project-scoped wizard progress to `~/.vibe44/setup-wizard/{projectHash}.json`; resume interrupted sessions with `--resume` while never storing API keys
 - **Wizard Conflict Resolution** — Detect existing `.env.local` and prompt for 4-strategy resolution: Merge (preserve values, add new keys), Backup & Overwrite (timestamped backup), Overwrite, or Abort
 - **Wizard CI/CD Support** — Combine `--yes --overwrite` for fully non-interactive pipelines; merge existing env files by default in `--yes` mode and skip post-setup steps with `--skip-install` and `--skip-db`

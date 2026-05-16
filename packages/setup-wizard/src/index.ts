@@ -345,7 +345,7 @@ function renderDryRun(
 
   console.log("\n-- .env.local --------------------------------\n");
   console.log(showSecrets ? generateEnvContent(answers) : plan.redactedEnvContent);
-  console.log("\n-- .env.local.example ------------------------\n");
+  console.log("\n-- .env.example ------------------------------\n");
   console.log(showSecrets ? generateEnvExampleContent(answers) : plan.redactedExampleContent);
 }
 

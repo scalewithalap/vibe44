@@ -66,11 +66,32 @@ export function runCommand(
 
     const commandToRun = normalizeCommand(command);
 
-    const proc = spawn(commandToRun, args, {
-      cwd: options.cwd,
-      stdio: "pipe",
-      shell: false,
-    });
+    // Windows .cmd scripts (npm.cmd, npx.cmd, etc.) require a shell
+    // interpreter — spawning them directly causes EINVAL on Node ≥ 22.
+    const useShell = process.platform === "win32" && commandToRun.endsWith(".cmd");
+
+    // spawn() can throw synchronously (e.g. EINVAL on Windows, invalid args,
+    // or stricter validation in newer Node.js versions). Catch it so callers
+    // always receive a RunResult instead of an uncaught exception.
+    let proc;
+    try {
+      proc = spawn(commandToRun, args, {
+        cwd: options.cwd,
+        stdio: "pipe",
+        shell: useShell,
+      });
+    } catch (err) {
+      resolve({
+        exitCode: 1,
+        stdout: "",
+        stderr: err instanceof Error ? err.message : String(err),
+        timedOut: false,
+        errorKind: "spawn",
+        outputTruncated: false,
+        elapsed: performance.now() - startTime,
+      });
+      return;
+    }
 
     proc.stdout.on("data", (chunk: Buffer) => {
       const text = chunk.toString();

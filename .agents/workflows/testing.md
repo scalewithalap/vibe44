@@ -90,7 +90,7 @@ Run from `packages/setup-wizard/` when setup-wizard source, tests, package scrip
 node dist/index.js --dry-run --yes --skip-install --skip-db
 ```
 
-Expected evidence: tests pass, TypeScript exits 0, `dist/index.js` rebuilds, dry-run exits 0, secrets stay redacted, and no `.env.local` / `.env.local.example` files are written.
+Expected evidence: tests pass, TypeScript exits 0, `dist/index.js` rebuilds, dry-run exits 0, secrets stay redacted, and no `.env.local` / `.env.example` files are written.
 
 ## Test Inventory
 

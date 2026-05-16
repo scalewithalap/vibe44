@@ -3,7 +3,7 @@
 Production-grade interactive CLI for configuring a Vibe44 checkout in minutes.
 
 The wizard collects project metadata, provider choices, API keys, generated app
-secrets, writes `.env.local` / `.env.local.example`, and can run dependency
+secrets, writes `.env.local` / `.env.example`, and can run dependency
 installation plus Supabase migration push with resumable state.
 
 ## Quick Start
@@ -63,7 +63,7 @@ The CLI entrypoint is `src/index.ts`. It executes the setup run in this order:
 10. Generate `CSRF_SECRET` and `NEXT_AUTH_SECRET` when missing. Existing imported or prompted values are preserved. The wizard does not generate `IMPERSONATION_COOKIE_SECRET`; production impersonation signing can use `NEXT_AUTH_SECRET` or `CSRF_SECRET` unless a separate key is configured.
 11. If `--dry-run` is set:
     - build the env write plan;
-    - print `.env.local` and `.env.local.example`;
+    - print `.env.local` and `.env.example`;
     - redact sensitive values unless `--show-secrets` is set;
     - clear the checkpoint and exit without writing files or running installs.
 12. Resolve `.env.local` conflict behavior:
@@ -73,7 +73,7 @@ The CLI entrypoint is `src/index.ts`. It executes the setup run in this order:
     - interactive mode: prompt for merge, backup-and-overwrite, overwrite, or abort.
 13. Write env artifacts:
     - `.env.local`;
-    - `.env.local.example`;
+    - `.env.example`;
     - optional `lib/config/app.ts.patch` when organizations are disabled.
     - generated analytics comments include both `NEXT_PUBLIC_DATAFAST_WEBSITE_ID` and `NEXT_PUBLIC_DATAFAST_DOMAIN` for the DataFast adapter contract.
 14. Run post-setup steps unless skipped:

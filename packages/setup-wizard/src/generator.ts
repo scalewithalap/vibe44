@@ -3,7 +3,7 @@
  * .ENV FILE GENERATOR
  * =============================================================================
  *
- * Pure functions that produce .env.local and .env.local.example content.
+ * Pure functions that produce .env.local and .env.example content.
  * File writing is idempotent — detects existing files, offers backup/merge/
  * overwrite, and supports --dry-run for preview-only mode.
  *
@@ -27,7 +27,7 @@ import {
 import { join } from "node:path";
 
 // =============================================================================
-// PLACEHOLDER MAP (for .env.local.example)
+// PLACEHOLDER MAP (for .env.example)
 // =============================================================================
 
 const PLACEHOLDERS: Record<string, string> = {
@@ -464,7 +464,7 @@ export function generateEnvContent(answers: SetupAnswers): string {
   return serializeEnvLines(lines);
 }
 
-/** Generate the content of .env.local.example (no real secrets) */
+/** Generate the content of .env.example (no real secrets) */
 export function generateEnvExampleContent(answers: SetupAnswers): string {
   const lines = buildEnvLines(answers, true);
   return serializeEnvLines(lines);
@@ -532,7 +532,7 @@ export function planEnvWrites(
   conflictAction?: ConflictAction,
 ): EnvWritePlan {
   const envPath = join(projectDir, ".env.local");
-  const examplePath = join(projectDir, ".env.local.example");
+  const examplePath = join(projectDir, ".env.example");
   const action = existsSync(envPath)
     ? (conflictAction ?? (options.overwrite ? "overwrite" : "skip"))
     : "create";
@@ -546,7 +546,7 @@ export function planEnvWrites(
         : ".env.local will be created.",
     },
     {
-      file: ".env.local.example",
+      file: ".env.example",
       action: existsSync(examplePath) ? "overwrite" : "create",
       reason: "Example env file contains placeholders only.",
     },
@@ -591,12 +591,12 @@ export function writeEnvFiles(
 
   if (options.dryRun) {
     result.filesWritten.push(".env.local (dry-run)");
-    result.filesWritten.push(".env.local.example (dry-run)");
+    result.filesWritten.push(".env.example (dry-run)");
     return result;
   }
 
   const envPath = join(projectDir, ".env.local");
-  const examplePath = join(projectDir, ".env.local.example");
+  const examplePath = join(projectDir, ".env.example");
   const newContent = generateEnvContent(answers);
 
   // ─── Handle existing .env.local ─────────────────────────────────────
@@ -670,10 +670,10 @@ export function writeEnvFiles(
     }
   }
 
-  // ─── .env.local.example — always overwrite (safe to commit) ─────────
+  // ─── .env.example — always overwrite (safe to commit) ───────────────
   try {
     writeFileSync(examplePath, generateEnvExampleContent(answers), "utf-8");
-    result.filesWritten.push(".env.local.example");
+    result.filesWritten.push(".env.example");
   } catch (err) {
     throw new FileSystemError(
       "write",

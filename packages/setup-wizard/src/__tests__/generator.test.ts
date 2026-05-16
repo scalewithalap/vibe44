@@ -216,13 +216,13 @@ describe("generateEnvContent", () => {
 });
 
 // =============================================================================
-// .env.local.example TESTS
+// .env.example TESTS
 // =============================================================================
 
 describe("generateEnvExampleContent", () => {
-  // ─── TEST 3: Never writes actual secrets to .env.local.example ──────
+  // ─── TEST 3: Never writes actual secrets to .env.example ──────
 
-  it("never writes actual secret values to .env.local.example", () => {
+  it("never writes actual secret values to .env.example", () => {
     const answers = makeAnswers({
       apiKeys: {
         NEXT_PUBLIC_SUPABASE_URL: "https://real-project.supabase.co",
@@ -252,7 +252,7 @@ describe("generateEnvExampleContent", () => {
     expect(content).toContain("_here");
   });
 
-  it("uses placeholder URLs for Supabase in .env.local.example", () => {
+  it("uses placeholder URLs for Supabase in .env.example", () => {
     const answers = makeAnswers();
     const content = generateEnvExampleContent(answers);
 
@@ -288,14 +288,14 @@ describe("writeEnvFiles — idempotency", () => {
     expect(existsSync(join(testDir, ".env.local"))).toBe(false);
   });
 
-  it("creates .env.local and .env.local.example on fresh directory", () => {
+  it("creates .env.local and .env.example on fresh directory", () => {
     const answers = setup();
     const result = writeEnvFiles(testDir, answers);
 
     expect(result.filesWritten).toContain(".env.local");
-    expect(result.filesWritten).toContain(".env.local.example");
+    expect(result.filesWritten).toContain(".env.example");
     expect(existsSync(join(testDir, ".env.local"))).toBe(true);
-    expect(existsSync(join(testDir, ".env.local.example"))).toBe(true);
+    expect(existsSync(join(testDir, ".env.example"))).toBe(true);
   });
 
   it("abort skips writing when file exists", () => {

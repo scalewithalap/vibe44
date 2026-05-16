@@ -28,12 +28,12 @@ The wizard runs a preflight-first prompt flow powered by [@clack/prompts](https:
 3. **Infrastructure** - payment provider (5), AI provider (4), email provider (4), organization toggle, voice toggle, and voice provider when voice is enabled.
 4. **API Keys** - only the Supabase, provider, voice, and Upstash Redis keys required by your previous choices. Keys are validated locally against provider-specific patterns.
 5. **Generated Secrets** - inject `CSRF_SECRET` and `NEXT_AUTH_SECRET` when they are absent. Impersonation cookie signing can use those secrets unless `IMPERSONATION_COOKIE_SECRET` is configured separately.
-6. **Write Plan** - preview or write `.env.local`, `.env.local.example`, and the optional organization feature patch.
+6. **Write Plan** - preview or write `.env.local`, `.env.example`, and the optional organization feature patch.
 
 The wizard generates two files:
 
 - `.env.local` — your fully configured environment (with auto-generated `CSRF_SECRET`, `NEXT_AUTH_SECRET`, and `DATABASE_URL` placeholders)
-- `.env.local.example` — a reference copy with placeholder instructions
+- `.env.example` — a reference copy with placeholder instructions
 
 > [!TIP]
 > **Pro Tip**
@@ -79,15 +79,15 @@ Everything beyond Supabase is optional. The app gracefully degrades — payments
 
 ### Optional Services
 
-| Service       | Env Var                                                          | Setup                                                                    |
-| :------------ | :--------------------------------------------------------------- | :----------------------------------------------------------------------- |
-| Payments      | `PAYMENT_PROVIDER` + keys                                        | [PAYMENTS.md](../architecture/PAYMENTS.md)                               |
-| AI Chat       | `AI_PROVIDER` + provider key                                     | [AI_AND_VOICE.md](../ai/AI_AND_VOICE.md)                                 |
-| Voice         | `VOICE_PROVIDER` + provider key                                  | [AI_AND_VOICE.md](../ai/AI_AND_VOICE.md)                                 |
-| Email         | `EMAIL_PROVIDER` + provider key                                  | [EMAIL.md](../architecture/EMAIL.md)                                     |
-| Rate Limiting | `UPSTASH_REDIS_REST_URL` + token                                 | [console.upstash.com](https://console.upstash.com/redis)                 |
-| Analytics     | `NEXT_EXTERNAL_ANALYTICS_PROVIDER` + provider env vars + consent | [CUSTOMIZATION.md](./CUSTOMIZATION.md#analytics-universal-adapter)       |
-| Errors        | `SENTRY_DSN`                                                     | [sentry.io](https://sentry.io)                                           |
+| Service       | Env Var                                                          | Setup                                                              |
+| :------------ | :--------------------------------------------------------------- | :----------------------------------------------------------------- |
+| Payments      | `PAYMENT_PROVIDER` + keys                                        | [PAYMENTS.md](../architecture/PAYMENTS.md)                         |
+| AI Chat       | `AI_PROVIDER` + provider key                                     | [AI_AND_VOICE.md](../ai/AI_AND_VOICE.md)                           |
+| Voice         | `VOICE_PROVIDER` + provider key                                  | [AI_AND_VOICE.md](../ai/AI_AND_VOICE.md)                           |
+| Email         | `EMAIL_PROVIDER` + provider key                                  | [EMAIL.md](../architecture/EMAIL.md)                               |
+| Rate Limiting | `UPSTASH_REDIS_REST_URL` + token                                 | [console.upstash.com](https://console.upstash.com/redis)           |
+| Analytics     | `NEXT_EXTERNAL_ANALYTICS_PROVIDER` + provider env vars + consent | [CUSTOMIZATION.md](./CUSTOMIZATION.md#analytics-universal-adapter) |
+| Errors        | `SENTRY_DSN`                                                     | [sentry.io](https://sentry.io)                                     |
 
 ## 3. Database
 
@@ -116,7 +116,6 @@ UPDATE profiles SET role = 'super-admin' WHERE email = 'your@email.com';
 > [!IMPORTANT]
 > **Important**
 > Role value is `'super-admin'` (hyphenated). `'admin'` and `'super_admin'` do NOT work.
-
 
 ## 5. Run
 
@@ -180,16 +179,16 @@ Demo data populates the dashboard out of the box. When ready:
 
 ## ➡️ What's Next?
 
-| Goal               | Read                                                               |
-| :----------------- | :----------------------------------------------------------------- |
-| AI Agent Setup     | `AGENTS.md`, `CLAUDE.md`, [GRAPHIFY.md](../ai/GRAPHIFY.md)         |
-| Architecture       | [ARCHITECTURE.md](../architecture/ARCHITECTURE.md)                 |
-| Branding & theming | [CUSTOMIZATION.md](./CUSTOMIZATION.md)                             |
-| Payments           | [PAYMENTS.md](../architecture/PAYMENTS.md)                         |
-| Email              | [EMAIL.md](../architecture/EMAIL.md)                               |
-| Deploy             | [DEPLOYMENT.md](../operations/DEPLOYMENT.md)                       |
-| Add features       | [WORKFLOWS.md](../operations/WORKFLOWS.md)                         |
-| Security audit     | [SECURITY_AUDIT.md](../security/SECURITY_AUDIT.md)                 |
+| Goal               | Read                                                       |
+| :----------------- | :--------------------------------------------------------- |
+| AI Agent Setup     | `AGENTS.md`, `CLAUDE.md`, [GRAPHIFY.md](../ai/GRAPHIFY.md) |
+| Architecture       | [ARCHITECTURE.md](../architecture/ARCHITECTURE.md)         |
+| Branding & theming | [CUSTOMIZATION.md](./CUSTOMIZATION.md)                     |
+| Payments           | [PAYMENTS.md](../architecture/PAYMENTS.md)                 |
+| Email              | [EMAIL.md](../architecture/EMAIL.md)                       |
+| Deploy             | [DEPLOYMENT.md](../operations/DEPLOYMENT.md)               |
+| Add features       | [WORKFLOWS.md](../operations/WORKFLOWS.md)                 |
+| Security audit     | [SECURITY_AUDIT.md](../security/SECURITY_AUDIT.md)         |
 
 ---
 

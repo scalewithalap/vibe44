@@ -95,4 +95,16 @@ describe("runCommand", () => {
     expect(result.stdout.length).toBeLessThanOrEqual(10);
     expect(result.outputTruncated).toBe(true);
   });
+
+  it("returns a RunResult with errorKind spawn when spawn throws synchronously", async () => {
+    // Pass an invalid cwd that will cause spawn() to throw synchronously
+    const result = await runCommand("node", ["-e", "1"], {
+      cwd: "/nonexistent-dir-" + Date.now(),
+      timeout: 5_000,
+    });
+
+    expect(result.errorKind).toBe("spawn");
+    expect(result.exitCode).toBe(1);
+    expect(result.stderr.length).toBeGreaterThan(0);
+  });
 });
