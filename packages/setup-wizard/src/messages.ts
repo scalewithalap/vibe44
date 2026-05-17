@@ -72,8 +72,6 @@ export const PROJECT_NAME_VALIDATION_ERROR =
 export const DISPLAY_NAME_MSG = "App display name";
 export const DISPLAY_NAME_HINT = "Used in browser tab, emails, and marketing";
 
-
-
 // =============================================================================
 // Q4: PAYMENT PROVIDER
 // =============================================================================
@@ -356,17 +354,6 @@ export const INSTALLING_DEPS = "Installing dependencies...";
 export const INSTALL_SUCCESS = "Dependencies installed.";
 export const INSTALL_FAIL = "npm install failed. Run it manually after setup.";
 
-export const SUPABASE_CLI_INSTALLING = "Installing Supabase CLI...";
-export const SUPABASE_CLI_INSTALLED = "Supabase CLI installed.";
-export const SUPABASE_CLI_FAIL =
-  "Supabase CLI installation failed. Run manually: npm install --save-dev supabase@latest";
-
-export const DB_PUSH_PROMPT = "Push database schema to Supabase now?";
-export const DB_PUSHING = "Pushing schema to Supabase...";
-export const DB_PUSH_SUCCESS = "Database schema pushed.";
-export const DB_PUSH_FAIL =
-  "Schema push failed. Run manually: npx supabase db query -f supabase/schema.sql --db-url YOUR_DATABASE_URL";
-
 export const ORGS_PATCH_NOTE = `Apply this patch manually or set config.features.organizations = false in lib/config/app.ts`;
 
 // =============================================================================
@@ -462,6 +449,12 @@ export function summaryBox(opts: {
     badge("Analytics", opts.analyticsProvider),
     badge("BG Jobs", opts.backgroundJobsProvider),
     `  ${pc.dim("Orgs".padEnd(14))} ${status(opts.orgsEnabled)}`,
+    "",
+    `  ${pc.bold("Database Setup:")}`,
+    `  ${pc.dim("1.")} Open Supabase Web Dashboard SQL Editor`,
+    `  ${pc.dim("2.")} Paste ${pc.cyan("supabase/schema.sql")} contents and Run`,
+    `  ${pc.dim("   OR")} use AI agents with Supabase MCP:`,
+    `       ${pc.underline(pc.cyan("https://supabase.com/docs/guides/ai-tools/mcp"))}`,
     "",
     `  ${pc.bold("Next steps:")}`,
     `  ${pc.dim("1.")} npm run dev`,

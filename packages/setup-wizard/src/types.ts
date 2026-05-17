@@ -50,8 +50,6 @@ export type WizardPhase =
   | "plan"
   | "write-env"
   | "install"
-  | "supabase-link"
-  | "db-push"
   | "verify"
   | "summary";
 

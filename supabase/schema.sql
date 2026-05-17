@@ -480,7 +480,7 @@ LANGUAGE sql
 SECURITY DEFINER
 SET search_path = ''
 AS $$
-  SELECT COUNT(*)::INTEGER FROM waitlist_subscribers;
+  SELECT COUNT(*)::INTEGER FROM public.waitlist_subscribers;
 $$;
 
 -- Function execution grants are hardened in the final section of this schema.
@@ -1447,7 +1447,7 @@ BEGIN
     COALESCE(subscription_tier, 'free'),
     COALESCE(credits_used, 0)
   INTO v_current_tier, v_credits_used
-  FROM profiles
+  FROM public.profiles
   WHERE id = p_user_id
   FOR UPDATE;
 
@@ -1500,7 +1500,7 @@ BEGIN
   -- Atomically deduct credits
   v_new_credits_used := v_credits_used + p_amount;
 
-  UPDATE profiles
+  UPDATE public.profiles
   SET
     credits_used = v_new_credits_used,
     updated_at = NOW()
@@ -1508,7 +1508,7 @@ BEGIN
 
   -- Insert activity log (optional - silently fails if table missing)
   BEGIN
-    INSERT INTO activity_logs (user_id, action, metadata, created_at)
+    INSERT INTO public.activity_logs (user_id, action, metadata, created_at)
     VALUES (
       p_user_id,
       'credit_deduction',
@@ -1921,7 +1921,7 @@ LANGUAGE sql
 SECURITY DEFINER
 SET search_path = ''
 AS $$
-  DELETE FROM webauthn_challenges WHERE expires_at < now();
+  DELETE FROM public.webauthn_challenges WHERE expires_at < now();
 $$;
 
 -- =============================================================================
@@ -2154,4 +2154,3 @@ GRANT EXECUTE ON FUNCTION public.update_notification_preferences_updated_at() TO
 GRANT EXECUTE ON FUNCTION public.update_projects_updated_at() TO service_role;
 GRANT EXECUTE ON FUNCTION public.update_support_tickets_updated_at() TO service_role;
 GRANT EXECUTE ON FUNCTION public.update_updated_at_column() TO service_role;
-

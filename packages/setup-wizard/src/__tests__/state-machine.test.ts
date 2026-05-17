@@ -19,8 +19,6 @@ describe("wizard state machine", () => {
       "plan",
       "write-env",
       "install",
-      "supabase-link",
-      "db-push",
       "verify",
       "summary",
     ]);

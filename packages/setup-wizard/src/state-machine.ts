@@ -14,8 +14,6 @@ export const WIZARD_PHASES = [
   "plan",
   "write-env",
   "install",
-  "supabase-link",
-  "db-push",
   "verify",
   "summary",
 ] as const satisfies readonly WizardPhase[];

@@ -39,7 +39,9 @@ export function runPreflight(
   checks.push(checkProjectDir(projectDir));
   checks.push(checkNodeVersion());
   checks.push(checkEnvConflict(projectDir));
-  if (includeDatabaseChecks) checks.push(checkSupabaseConfig(projectDir));
+  if (includeDatabaseChecks) {
+    checks.push(checkSupabaseConfig(projectDir));
+  }
 
   return {
     ready: checks.every((check) => check.status !== "fail"),

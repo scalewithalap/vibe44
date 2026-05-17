@@ -3,22 +3,15 @@
  * POST-SETUP INSTALLER
  * =============================================================================
  *
- * Handles dependency installation, Supabase CLI installation, database schema
- * push (via direct SQL execution), and summary output as structured, resumable
- * step results.
+ * Handles dependency installation, database schema push (via psql), and
+ * summary output as structured, resumable step results.
  *
  * =============================================================================
  */
 
 import * as p from "@clack/prompts";
 import { runCommand as defaultRunCommand, formatElapsed } from "./exec.js";
-import { CancelError } from "./errors.js";
-import {
-  detectPackageManager,
-  getAddDevCommand,
-  getInstallCommand,
-  getRunCommand,
-} from "./package-manager.js";
+import { detectPackageManager, getInstallCommand } from "./package-manager.js";
 import type { RunResult } from "./exec.js";
 import type {
   PackageManager,
@@ -27,23 +20,15 @@ import type {
   StepResult,
 } from "./types.js";
 import {
-  DB_PUSH_FAIL,
-  DB_PUSH_PROMPT,
-  DB_PUSH_SUCCESS,
-  DB_PUSHING,
   INSTALL_FAIL,
   INSTALL_SUCCESS,
   INSTALLING_DEPS,
   ORGS_PATCH_NOTE,
-  SUPABASE_CLI_FAIL,
-  SUPABASE_CLI_INSTALLED,
-  SUPABASE_CLI_INSTALLING,
   summaryBox,
 } from "./messages.js";
 
 export interface InstallerDependencies {
   runCommand?: typeof defaultRunCommand;
-  confirmDbPush?: () => Promise<boolean>;
   renderTasks?: boolean;
   renderSummary?: boolean;
 }
@@ -69,68 +54,6 @@ export async function runNpmInstall(
   return result;
 }
 
-export async function runDbPush(
-  projectDir: string,
-  options: {
-    packageManager?: PackageManager;
-    assumeYes?: boolean;
-    databaseUrl?: string;
-  } = {},
-  deps: InstallerDependencies = {},
-): Promise<StepResult[]> {
-  const packageManager =
-    options.packageManager ?? detectPackageManager(projectDir);
-  const shouldPush =
-    (options.assumeYes ?? false) ? true : await confirmDbPush(deps);
-
-  if (!shouldPush) {
-    return [
-      {
-        phase: "db-push",
-        status: "skipped",
-        message: "Database push skipped.",
-      },
-    ];
-  }
-
-  const installCliCommand = getAddDevCommand(packageManager, "supabase@latest");
-  const cliInstall = await runCommandStep(
-    "supabase-link",
-    SUPABASE_CLI_INSTALLING,
-    SUPABASE_CLI_INSTALLED,
-    SUPABASE_CLI_FAIL,
-    projectDir,
-    installCliCommand.command,
-    installCliCommand.args,
-    120_000,
-    deps,
-  );
-
-  if (cliInstall.status === "failed") return [cliInstall];
-
-  // Execute supabase/schema.sql directly against the database.
-  // The project uses a consolidated schema.sql file (not supabase/migrations/),
-  // so `supabase db push` would find zero migrations and do nothing.
-  // schema.sql is idempotent (CREATE TABLE IF NOT EXISTS) so no dry-run needed.
-  const dbQueryArgs = ["supabase", "db", "query", "-f", "supabase/schema.sql"];
-  if (options.databaseUrl) dbQueryArgs.push("--db-url", options.databaseUrl);
-
-  const pushCommand = getRunCommand(packageManager, dbQueryArgs);
-  const push = await runCommandStep(
-    "db-push",
-    DB_PUSHING,
-    DB_PUSH_SUCCESS,
-    DB_PUSH_FAIL,
-    projectDir,
-    pushCommand.command,
-    pushCommand.args,
-    180_000,
-    deps,
-  );
-
-  return [cliInstall, push];
-}
-
 export async function runPostSetup(
   projectDir: string,
   answers: SetupAnswers,
@@ -154,29 +77,6 @@ export async function runPostSetup(
       phase: "install",
       status: "skipped",
       message: "Dependency installation skipped.",
-    });
-  }
-
-  const hasSupabaseKeys =
-    answers.apiKeys["NEXT_PUBLIC_SUPABASE_URL"] &&
-    answers.apiKeys["SUPABASE_SECRET_KEY"];
-  const databaseUrl = answers.apiKeys["DATABASE_URL"] || undefined;
-
-  if (!options.skipDb && hasSupabaseKeys) {
-    results.push(
-      ...(await runDbPush(
-        projectDir,
-        { packageManager, assumeYes: options.assumeYes, databaseUrl },
-        deps,
-      )),
-    );
-  } else {
-    results.push({
-      phase: "db-push",
-      status: "skipped",
-      message: options.skipDb
-        ? "Database push skipped by flag."
-        : "Database push skipped because Supabase keys are missing.",
     });
   }
 
@@ -236,18 +136,6 @@ async function runCommandStep(
     message,
     elapsed: result.elapsed,
   };
-}
-
-async function confirmDbPush(deps: InstallerDependencies): Promise<boolean> {
-  if (deps.confirmDbPush) return deps.confirmDbPush();
-
-  const shouldPush = await p.confirm({
-    message: DB_PUSH_PROMPT,
-    initialValue: true,
-  });
-
-  if (p.isCancel(shouldPush)) throw new CancelError();
-  return shouldPush;
 }
 
 function maybeRenderSummary(
