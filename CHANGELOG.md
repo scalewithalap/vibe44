@@ -11,7 +11,7 @@
 - **Agent-Native Architecture** — Integrates Graphify AST-level codebase mapping to eliminate AI agent hallucination and reduce AI token usage by up to 71.5x.
 - **AI Developer Tooling** — Includes dedicated `.agents/` skills and workflows alongside `AGENTS.md` and `CLAUDE.md` for zero-hallucination AI-assisted development.
 - **Strict Tech Stack** — Utilizes Next.js 16 App Router, TypeScript 6 (Strict), Drizzle ORM, and Zod validation. Guarantees testing parity with 890 unit tests and comprehensive E2E Playwright coverage.
-- **Interactive Setup Wizard** — Provides a robust CLI with interactive prompts, automatic environment variable generation, and database bootstrapping for deterministic project scaffolding.
+- **Interactive Setup Wizard** — Provides a robust CLI with interactive prompts, automatic environment variable generation (including Analytics, Background Jobs, and optional Sentry integration), and database bootstrapping for deterministic project scaffolding.
 - **Universal Background Jobs** — Decouples transport logic into swappable Upstash QStash and Trigger.dev adapters with unified dependency health checks.
 - **Performance Optimization** — Employs `Promise.all` for parallel database queries, cursor-based pagination, request-level React `cache()`, and dynamic imports to ensure high performance.
 

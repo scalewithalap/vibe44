@@ -109,7 +109,7 @@ export function mergeEnvContent(
   // Update empty keys with new values
   for (const key of updated) {
     const regex = new RegExp(`^(${escapeRegex(key)})=(.*)$`, "m");
-    result = result.replace(regex, `$1=${newEntries[key]}`);
+    result = result.replace(regex, `$1="${newEntries[key]}"`);
   }
 
   // Append new keys
@@ -117,7 +117,7 @@ export function mergeEnvContent(
     result +=
       "\n\n# ─── Added by setup-wizard ──────────────────────────────────────\n";
     for (const key of added) {
-      result += `${key}=${newEntries[key]}\n`;
+      result += `${key}="${newEntries[key]}"\n`;
     }
   }
 

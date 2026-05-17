@@ -433,9 +433,11 @@ export function summaryBox(opts: {
   paymentProvider: string;
   aiProvider: string;
   emailProvider: string;
+  analyticsProvider: string;
   backgroundJobsProvider: string;
   orgsEnabled: boolean;
   voiceEnabled: boolean;
+  voiceProvider: string;
   apiKeyCount?: number;
   validationPassed?: boolean;
 }): string {
@@ -450,10 +452,11 @@ export function summaryBox(opts: {
     "",
     badge("Payment", opts.paymentProvider),
     badge("AI", opts.aiProvider),
+    badge("Voice", opts.voiceProvider, opts.voiceEnabled),
     badge("Email", opts.emailProvider),
+    badge("Analytics", opts.analyticsProvider),
     badge("BG Jobs", opts.backgroundJobsProvider),
     `  ${pc.dim("Orgs".padEnd(14))} ${status(opts.orgsEnabled)}`,
-    `  ${pc.dim("Voice".padEnd(14))} ${status(opts.voiceEnabled)}`,
     "",
     `  ${pc.bold("Next steps:")}`,
     `  ${pc.dim("1.")} npm run dev`,

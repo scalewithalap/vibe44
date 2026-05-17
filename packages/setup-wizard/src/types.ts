@@ -99,6 +99,7 @@ export interface SetupAnswers {
   voiceProvider: VoiceProvider;
   analyticsProvider: AnalyticsProvider;
   backgroundJobsProvider: BackgroundJobsProvider;
+  sentryEnabled: boolean;
   apiKeys: Record<string, string>;
 }
 

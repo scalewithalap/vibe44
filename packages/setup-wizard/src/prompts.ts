@@ -91,6 +91,7 @@ const DEFAULTS: SetupAnswers = {
   voiceProvider: "elevenlabs",
   analyticsProvider: "mixpanel",
   backgroundJobsProvider: "qstash",
+  sentryEnabled: false,
   apiKeys: {},
 };
 
@@ -163,6 +164,7 @@ function getRequiredApiKeys(
   voiceProvider: VoiceProvider,
   analytics: AnalyticsProvider,
   backgroundJobs: BackgroundJobsProvider,
+  sentry: boolean,
 ): ApiKeyField[] {
   const fields: ApiKeyField[] = [];
 
@@ -181,9 +183,11 @@ function getRequiredApiKeys(
   );
 
   // Always: Database
-  fields.push(
-    { key: "DATABASE_URL", label: apiKeyLabel("DATABASE_URL"), visible: true },
-  );
+  fields.push({
+    key: "DATABASE_URL",
+    label: apiKeyLabel("DATABASE_URL"),
+    visible: true,
+  });
 
   // Conditional: Payment
   switch (payment) {
@@ -253,6 +257,21 @@ function getRequiredApiKeys(
       break;
   }
 
+  // Conditional: Voice
+  if (voice) {
+    if (voiceProvider === "elevenlabs") {
+      fields.push({
+        key: "ELEVENLABS_API_KEY",
+        label: apiKeyLabel("ELEVENLABS_API_KEY"),
+      });
+    } else if (voiceProvider === "murf") {
+      fields.push({
+        key: "MURFAI_API_KEY",
+        label: apiKeyLabel("MURFAI_API_KEY"),
+      });
+    }
+  }
+
   // Conditional: Email
   switch (email) {
     case "resend":
@@ -279,21 +298,6 @@ function getRequiredApiKeys(
         label: apiKeyLabel("BREVO_API_KEY"),
       });
       break;
-  }
-
-  // Conditional: Voice
-  if (voice) {
-    if (voiceProvider === "elevenlabs") {
-      fields.push({
-        key: "ELEVENLABS_API_KEY",
-        label: apiKeyLabel("ELEVENLABS_API_KEY"),
-      });
-    } else if (voiceProvider === "murf") {
-      fields.push({
-        key: "MURFAI_API_KEY",
-        label: apiKeyLabel("MURFAI_API_KEY"),
-      });
-    }
   }
 
   // Conditional: Analytics
@@ -385,7 +389,11 @@ function getRequiredApiKeys(
   } else if (backgroundJobs === "trigger") {
     fields.push(
       { key: "TRIGGER_SECRET_KEY", label: apiKeyLabel("TRIGGER_SECRET_KEY") },
-      { key: "TRIGGER_PROJECT_ID", label: apiKeyLabel("TRIGGER_PROJECT_ID"), visible: true },
+      {
+        key: "TRIGGER_PROJECT_ID",
+        label: apiKeyLabel("TRIGGER_PROJECT_ID"),
+        visible: true,
+      },
     );
   }
 
@@ -402,6 +410,20 @@ function getRequiredApiKeys(
     },
   );
 
+  // Optional: Sentry
+  if (sentry) {
+    fields.push(
+      { key: "SENTRY_DSN", label: apiKeyLabel("SENTRY_DSN"), visible: true },
+      { key: "SENTRY_AUTH_TOKEN", label: apiKeyLabel("SENTRY_AUTH_TOKEN") },
+      { key: "SENTRY_ORG", label: apiKeyLabel("SENTRY_ORG"), visible: true },
+      {
+        key: "SENTRY_PROJECT",
+        label: apiKeyLabel("SENTRY_PROJECT"),
+        visible: true,
+      },
+    );
+  }
+
   return fields;
 }
 
@@ -409,7 +431,7 @@ function getRequiredApiKeys(
 // MAIN PROMPT RUNNER
 // =============================================================================
 
-const TOTAL_STEPS = 4; // Identity, Infrastructure, API Keys, Validation
+const TOTAL_STEPS = 5; // Identity, Infrastructure, Sentry, API Keys, Validation
 
 /**
  * Run the full interactive prompt sequence.
@@ -511,11 +533,13 @@ export async function runPrompts(
       paymentProvider: resumeFrom.paymentProvider ?? DEFAULTS.paymentProvider,
       aiProvider: resumeFrom.aiProvider ?? DEFAULTS.aiProvider,
       emailProvider: resumeFrom.emailProvider ?? DEFAULTS.emailProvider,
-      analyticsProvider: resumeFrom.analyticsProvider ?? DEFAULTS.analyticsProvider,
+      analyticsProvider:
+        resumeFrom.analyticsProvider ?? DEFAULTS.analyticsProvider,
       orgsEnabled: resumeFrom.orgsEnabled ?? DEFAULTS.orgsEnabled,
       voiceEnabled: resumeFrom.voiceEnabled ?? DEFAULTS.voiceEnabled,
       voiceProvider: resumeFrom.voiceProvider ?? DEFAULTS.voiceProvider,
-      backgroundJobsProvider: resumeFrom.backgroundJobsProvider ?? DEFAULTS.backgroundJobsProvider,
+      backgroundJobsProvider:
+        resumeFrom.backgroundJobsProvider ?? DEFAULTS.backgroundJobsProvider,
     };
     p.log.info(
       `Restored: ${infraResult.paymentProvider} / ${infraResult.aiProvider} / ${infraResult.emailProvider}`,
@@ -537,18 +561,6 @@ export async function runPrompts(
             options: [...AI_PROVIDERS],
             initialValue: "gemini" as AiProvider,
           }),
-        emailProvider: () =>
-          p.select({
-            message: EMAIL_PROVIDER_MSG,
-            options: [...EMAIL_PROVIDERS],
-            initialValue: "resend" as EmailProvider,
-          }),
-        analyticsProvider: () =>
-          p.select({
-            message: ANALYTICS_PROVIDER_MSG,
-            options: [...ANALYTICS_PROVIDERS],
-            initialValue: "mixpanel" as AnalyticsProvider,
-          }),
         orgsEnabled: () =>
           p.confirm({
             message: ORGS_MSG,
@@ -567,6 +579,18 @@ export async function runPrompts(
                 initialValue: "elevenlabs" as VoiceProvider,
               })
             : Promise.resolve("elevenlabs" as VoiceProvider),
+        emailProvider: () =>
+          p.select({
+            message: EMAIL_PROVIDER_MSG,
+            options: [...EMAIL_PROVIDERS],
+            initialValue: "resend" as EmailProvider,
+          }),
+        analyticsProvider: () =>
+          p.select({
+            message: ANALYTICS_PROVIDER_MSG,
+            options: [...ANALYTICS_PROVIDERS],
+            initialValue: "mixpanel" as AnalyticsProvider,
+          }),
         backgroundJobsProvider: () =>
           p.select({
             message: BACKGROUND_JOBS_PROVIDER_MSG,
@@ -585,7 +609,8 @@ export async function runPrompts(
       orgsEnabled: infra.orgsEnabled as boolean,
       voiceEnabled: infra.voiceEnabled as boolean,
       voiceProvider: infra.voiceProvider as VoiceProvider,
-      backgroundJobsProvider: infra.backgroundJobsProvider as BackgroundJobsProvider,
+      backgroundJobsProvider:
+        infra.backgroundJobsProvider as BackgroundJobsProvider,
     };
 
     // Show contextual notes
@@ -600,9 +625,42 @@ export async function runPrompts(
     saveCheckpoint(projectDir, 2, { ...identityResult, ...infraResult });
   }
 
-  // ─── GROUP 3: API KEYS ────────────────────────────────────────────────
+  // ─── GROUP 3: SENTRY ──────────────────────────────────────────────────
 
-  p.log.step(stepHeader(3, TOTAL_STEPS, "API Keys"));
+  let sentryResult: { sentryEnabled: boolean };
+
+  if (resumeGroups >= 3 && resumeFrom) {
+    sentryResult = {
+      sentryEnabled: resumeFrom.sentryEnabled ?? false,
+    };
+    p.log.info(`Restored: Sentry Configuration`);
+  } else {
+    p.log.step(stepHeader(3, TOTAL_STEPS, "Sentry Monitoring"));
+
+    const sentryEnabled = await p.confirm({
+      message: "Do you want to configure Sentry error monitoring right now?",
+      initialValue: false,
+    });
+
+    if (p.isCancel(sentryEnabled)) {
+      throw new CancelError();
+    }
+
+    sentryResult = {
+      sentryEnabled: sentryEnabled as boolean,
+    };
+
+    // Checkpoint after Group 3
+    saveCheckpoint(projectDir, 3, {
+      ...identityResult,
+      ...infraResult,
+      ...sentryResult,
+    });
+  }
+
+  // ─── GROUP 4: API KEYS ────────────────────────────────────────────────
+
+  p.log.step(stepHeader(4, TOTAL_STEPS, "API Keys"));
 
   const requiredKeys = getRequiredApiKeys(
     infraResult.paymentProvider,
@@ -612,6 +670,7 @@ export async function runPrompts(
     infraResult.voiceProvider,
     infraResult.analyticsProvider,
     infraResult.backgroundJobsProvider,
+    sentryResult.sentryEnabled,
   );
 
   p.log.info(`Enter your API keys. ${API_KEY_SKIP_HINT}`);
@@ -621,6 +680,12 @@ export async function runPrompts(
 
   for (let i = 0; i < requiredKeys.length; i++) {
     const field = requiredKeys[i];
+
+    if (field.key === "DATABASE_URL") {
+      p.log.info(
+        'Where to find: Supabase Project Dashboard > Connect > ORM > Drizzle > Copy the DATABASE_URL.\nFormat: postgresql://postgres.jrlrozsqxdvchtvnyzci:[YOUR-PASSWORD]@aws-1-us-west-1.pooler.supabase.com:6543/postgres\nReplace [YOUR-PASSWORD] with your database password like: "postgresql://postgres.jrlrozsqxdvchtvnyzci:CPMF2NqNVWyFjKez@aws-1-us-west-1.pooler.supabase.com:6543/postgres"',
+      );
+    }
 
     // Use p.text() for visible (non-secret) fields so the user can see what
     // they type — prevents terminal buffer leaks from prior prompts.
@@ -643,10 +708,10 @@ export async function runPrompts(
     apiKeys[field.key] = value as string;
   }
 
-  // ─── STEP 4: VALIDATION ───────────────────────────────────────────────
+  // ─── STEP 5: VALIDATION ───────────────────────────────────────────────
 
   if (!skipValidation) {
-    p.log.step(stepHeader(4, TOTAL_STEPS, "Validation"));
+    p.log.step(stepHeader(5, TOTAL_STEPS, "Validation"));
 
     const results = validateApiKeys(apiKeys);
     const failures = results.filter(
@@ -675,6 +740,7 @@ export async function runPrompts(
     voiceEnabled: infraResult.voiceEnabled,
     voiceProvider: infraResult.voiceProvider,
     backgroundJobsProvider: infraResult.backgroundJobsProvider,
+    sentryEnabled: sentryResult.sentryEnabled,
     apiKeys,
   };
 }

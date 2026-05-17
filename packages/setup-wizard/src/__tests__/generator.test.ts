@@ -67,11 +67,11 @@ describe("generateEnvContent", () => {
   // ─── TEST 1: Valid .env.local for each payment provider ──────────────
 
   it.each([
-    ["stripe", "STRIPE_SECRET_KEY", "PAYMENT_PROVIDER=stripe"],
-    ["polar", "POLAR_API_KEY", "PAYMENT_PROVIDER=polar"],
-    ["lemon-squeezy", "LEMONSQUEEZY_API_KEY", "PAYMENT_PROVIDER=lemon-squeezy"],
-    ["dodo", "DODO_API_KEY", "PAYMENT_PROVIDER=dodo"],
-    ["creem", "CREEM_API_KEY", "PAYMENT_PROVIDER=creem"],
+    ["stripe", "STRIPE_SECRET_KEY", 'PAYMENT_PROVIDER="stripe"'],
+    ["polar", "POLAR_API_KEY", 'PAYMENT_PROVIDER="polar"'],
+    ["lemon-squeezy", "LEMONSQUEEZY_API_KEY", 'PAYMENT_PROVIDER="lemon-squeezy"'],
+    ["dodo", "DODO_API_KEY", 'PAYMENT_PROVIDER="dodo"'],
+    ["creem", "CREEM_API_KEY", 'PAYMENT_PROVIDER="creem"'],
   ] as const)(
     "produces valid .env.local for %s",
     (provider, expectedKey, expectedLine) => {
@@ -109,9 +109,9 @@ describe("generateEnvContent", () => {
     });
     const content = generateEnvContent(answers);
 
-    expect(content).toContain("PAYMENT_PROVIDER=polar");
-    expect(content).toContain("AI_PROVIDER=openai");
-    expect(content).toContain("EMAIL_PROVIDER=postmark");
+    expect(content).toContain('PAYMENT_PROVIDER="polar"');
+    expect(content).toContain('AI_PROVIDER="openai"');
+    expect(content).toContain('EMAIL_PROVIDER="postmark"');
   });
 
   it("sets EMBEDDING_PROVIDER=gemini when AI provider is anthropic", () => {
@@ -124,8 +124,8 @@ describe("generateEnvContent", () => {
     });
     const content = generateEnvContent(answers);
 
-    expect(content).toContain("AI_PROVIDER=anthropic");
-    expect(content).toContain("EMBEDDING_PROVIDER=gemini");
+    expect(content).toContain('AI_PROVIDER="anthropic"');
+    expect(content).toContain('EMBEDDING_PROVIDER="gemini"');
   });
 
   it("sets EMBEDDING_PROVIDER=gemini when AI provider is deepseek", () => {
@@ -138,8 +138,8 @@ describe("generateEnvContent", () => {
     });
     const content = generateEnvContent(answers);
 
-    expect(content).toContain("AI_PROVIDER=deepseek");
-    expect(content).toContain("EMBEDDING_PROVIDER=gemini");
+    expect(content).toContain('AI_PROVIDER="deepseek"');
+    expect(content).toContain('EMBEDDING_PROVIDER="gemini"');
   });
 
   // ─── TEST 4: Empty strings for skipped inputs ───────────────────────
@@ -154,8 +154,8 @@ describe("generateEnvContent", () => {
     expect(content).not.toContain("undefined");
 
     // Supabase keys should exist with empty value
-    expect(content).toContain("NEXT_PUBLIC_SUPABASE_URL=");
-    expect(content).toContain("SUPABASE_SECRET_KEY=");
+    expect(content).toContain('NEXT_PUBLIC_SUPABASE_URL=""');
+    expect(content).toContain('SUPABASE_SECRET_KEY=""');
   });
 
   // ─── Voice toggle ──────────────────────────────────────────────────
@@ -170,7 +170,7 @@ describe("generateEnvContent", () => {
     });
     const content = generateEnvContent(answers);
 
-    expect(content).toContain("ELEVENLABS_API_KEY=eleven_test");
+    expect(content).toContain('ELEVENLABS_API_KEY="eleven_test"');
   });
 
   it("omits ELEVENLABS_API_KEY when voice is disabled", () => {
@@ -189,8 +189,8 @@ describe("generateEnvContent", () => {
     });
     const content = generateEnvContent(answers);
 
-    expect(content).toContain("NEXT_PUBLIC_APP_NAME=My Cool SaaS");
-    expect(content).toContain("EMAIL_REPLY_TO=cool@example.com");
+    expect(content).toContain('NEXT_PUBLIC_APP_NAME="My Cool SaaS"');
+    expect(content).toContain('EMAIL_REPLY_TO="cool@example.com"');
   });
 
   // ─── Security secrets ──────────────────────────────────────────────
@@ -199,9 +199,9 @@ describe("generateEnvContent", () => {
     const answers = makeAnswers();
     const content = generateEnvContent(answers);
 
-    expect(content).toContain("CSRF_SECRET=dev_secret_csrf_do_not_use_in_prod");
+    expect(content).toContain('CSRF_SECRET="dev_secret_csrf_do_not_use_in_prod"');
     expect(content).toContain(
-      "NEXT_AUTH_SECRET=dev_secret_next_auth_do_not_use_in_prod",
+      'NEXT_AUTH_SECRET="dev_secret_next_auth_do_not_use_in_prod"',
     );
   });
 
@@ -211,7 +211,7 @@ describe("generateEnvContent", () => {
     const answers = makeAnswers();
     const content = generateEnvContent(answers);
 
-    expect(content).toContain("DATABASE_URL=");
+    expect(content).toContain('DATABASE_URL=""');
   });
 });
 

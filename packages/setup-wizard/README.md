@@ -128,11 +128,13 @@ section whenever `src/index.ts`, `src/prompts.ts`, `src/generator.ts`,
 | ---------------- | ----------------------------------------- | ---------- |
 | Payment provider | Stripe, Polar, Lemon Squeezy, Dodo, Creem | Stripe     |
 | AI provider      | Gemini, OpenAI, Anthropic, DeepSeek       | Gemini     |
-| Email provider   | Resend, Postmark, SendGrid, Brevo         | Resend     |
-| Background Jobs  | QStash, Trigger.dev                       | QStash     |
-| Organizations    | Enable team/multi-tenant mode             | Enabled    |
 | Voice            | Enable TTS/STT                            | Disabled   |
 | Voice provider   | ElevenLabs, Murf AI                       | ElevenLabs |
+| Email provider   | Resend, Postmark, SendGrid, Brevo         | Resend     |
+| Analytics prov.  | Google, DataFast, Mixpanel, etc.          | Google     |
+| Background Jobs  | QStash, Trigger.dev                       | QStash     |
+| Organizations    | Enable team/multi-tenant mode             | Enabled    |
+| Sentry           | Enable Sentry Error Monitoring            | Disabled   |
 
 ### Secrets And Keys
 

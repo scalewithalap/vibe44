@@ -71,6 +71,14 @@ const PLACEHOLDERS: Record<string, string> = {
   NEXT_PUBLIC_UMAMI_WEBSITE_ID: "your_umami_website_id_here",
   NEXT_PUBLIC_UMAMI_HOST: "https://cloud.umami.is",
   NEXT_PUBLIC_VEMETRIC_TOKEN: "your_vemetric_token_here",
+  SENTRY_DSN: "https://your_sentry_dsn_here@o123456.ingest.us.sentry.io/1234567",
+  NEXT_PUBLIC_SENTRY_DSN: "https://your_sentry_dsn_here@o123456.ingest.us.sentry.io/1234567",
+  SENTRY_AUTH_TOKEN: "sntrys_your_sentry_auth_token_here",
+  SENTRY_ORG: "your_sentry_org_slug",
+  SENTRY_PROJECT: "your_sentry_project_slug",
+  SENTRY_SEND_PII: "false",
+  NEXT_PUBLIC_SENTRY_SEND_PII: "false",
+  NEXT_PUBLIC_SENTRY_REPLAY_ENABLED: "false",
 };
 
 // =============================================================================
@@ -526,12 +534,26 @@ function buildEnvLines(
     comment:
       "==============================================================================",
   });
-  lines.push({ comment: " Get DSN from: https://sentry.io" });
-  lines.push({ comment: " SENTRY_DSN=" });
-  lines.push({ comment: " NEXT_PUBLIC_SENTRY_DSN=" });
-  lines.push({ comment: " SENTRY_AUTH_TOKEN=" });
-  lines.push({ comment: " SENTRY_SEND_PII=false" });
-  lines.push({ comment: " NEXT_PUBLIC_SENTRY_SEND_PII=false" });
+  if (answers.sentryEnabled) {
+    lines.push({ key: "SENTRY_DSN", value: k("SENTRY_DSN") });
+    lines.push({ key: "NEXT_PUBLIC_SENTRY_DSN", value: k("SENTRY_DSN") });
+    lines.push({ key: "SENTRY_AUTH_TOKEN", value: k("SENTRY_AUTH_TOKEN") });
+    lines.push({ key: "SENTRY_ORG", value: k("SENTRY_ORG") });
+    lines.push({ key: "SENTRY_PROJECT", value: k("SENTRY_PROJECT") });
+    lines.push({ key: "SENTRY_SEND_PII", value: "false" });
+    lines.push({ key: "NEXT_PUBLIC_SENTRY_SEND_PII", value: "false" });
+    lines.push({ key: "NEXT_PUBLIC_SENTRY_REPLAY_ENABLED", value: "false" });
+  } else {
+    lines.push({ comment: " Get DSN from: https://sentry.io" });
+    lines.push({ comment: " SENTRY_DSN=" });
+    lines.push({ comment: " NEXT_PUBLIC_SENTRY_DSN=" });
+    lines.push({ comment: " SENTRY_AUTH_TOKEN=" });
+    lines.push({ comment: " SENTRY_ORG=" });
+    lines.push({ comment: " SENTRY_PROJECT=" });
+    lines.push({ comment: " SENTRY_SEND_PII=false" });
+    lines.push({ comment: " NEXT_PUBLIC_SENTRY_SEND_PII=false" });
+    lines.push({ comment: " NEXT_PUBLIC_SENTRY_REPLAY_ENABLED=false" });
+  }
   lines.push({ blank: true });
 
   // ─── E2E TESTING ──────────────────────────────────────────────────────
@@ -560,7 +582,7 @@ function serializeEnvLines(lines: EnvLine[]): string {
     .map((line) => {
       if (line.blank) return "";
       if (line.comment != null) return `# ${line.comment}`;
-      if (line.key != null) return `${line.key}=${line.value ?? ""}`;
+      if (line.key != null) return `${line.key}="${line.value ?? ""}"`;
       return "";
     })
     .join("\n");

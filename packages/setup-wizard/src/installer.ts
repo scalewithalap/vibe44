@@ -73,6 +73,7 @@ export async function runDbPush(
   options: {
     packageManager?: PackageManager;
     assumeYes?: boolean;
+    databaseUrl?: string;
   } = {},
   deps: InstallerDependencies = {},
 ): Promise<StepResult[]> {
@@ -106,12 +107,11 @@ export async function runDbPush(
 
   if (cliInstall.status === "failed") return [cliInstall];
 
-  const dryRunCommand = getRunCommand(packageManager, [
-    "supabase",
-    "db",
-    "push",
-    "--dry-run",
-  ]);
+  // Build db push args — use --db-url when available so `supabase link` is not required
+  const dbPushDryArgs = ["supabase", "db", "push", "--dry-run"];
+  if (options.databaseUrl) dbPushDryArgs.push("--db-url", options.databaseUrl);
+
+  const dryRunCommand = getRunCommand(packageManager, dbPushDryArgs);
   const dryRun = await runCommandStep(
     "db-dry-run",
     "Checking Supabase migrations...",
@@ -126,7 +126,10 @@ export async function runDbPush(
 
   if (dryRun.status === "failed") return [cliInstall, dryRun];
 
-  const pushCommand = getRunCommand(packageManager, ["supabase", "db", "push"]);
+  const dbPushArgs = ["supabase", "db", "push"];
+  if (options.databaseUrl) dbPushArgs.push("--db-url", options.databaseUrl);
+
+  const pushCommand = getRunCommand(packageManager, dbPushArgs);
   const push = await runCommandStep(
     "db-push",
     DB_PUSHING,
@@ -171,12 +174,13 @@ export async function runPostSetup(
   const hasSupabaseKeys =
     answers.apiKeys["NEXT_PUBLIC_SUPABASE_URL"] &&
     answers.apiKeys["SUPABASE_SECRET_KEY"];
+  const databaseUrl = answers.apiKeys["DATABASE_URL"] || undefined;
 
   if (!options.skipDb && hasSupabaseKeys) {
     results.push(
       ...(await runDbPush(
         projectDir,
-        { packageManager, assumeYes: options.assumeYes },
+        { packageManager, assumeYes: options.assumeYes, databaseUrl },
         deps,
       )),
     );
@@ -275,9 +279,11 @@ function maybeRenderSummary(
       paymentProvider: answers.paymentProvider,
       aiProvider: answers.aiProvider,
       emailProvider: answers.emailProvider,
+      analyticsProvider: answers.analyticsProvider,
       backgroundJobsProvider: answers.backgroundJobsProvider,
       orgsEnabled: answers.orgsEnabled,
       voiceEnabled: answers.voiceEnabled,
+      voiceProvider: answers.voiceProvider,
     }),
     "Setup Complete",
   );

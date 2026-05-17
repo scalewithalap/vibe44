@@ -58,7 +58,7 @@ describe("mergeEnvContent", () => {
     expect(result.added).toEqual(["BAR"]);
     expect(result.preserved).toEqual(["FOO"]);
     expect(result.content).toContain("FOO=existing_value");
-    expect(result.content).toContain("BAR=brand_new");
+    expect(result.content).toContain('BAR="brand_new"');
   });
 
   it("preserves existing non-empty values", () => {
@@ -77,7 +77,7 @@ describe("mergeEnvContent", () => {
     const result = mergeEnvContent(existing, newContent);
 
     expect(result.updated).toContain("DATABASE_URL");
-    expect(result.content).toContain("DATABASE_URL=postgresql://localhost:5432/db");
+    expect(result.content).toContain('DATABASE_URL="postgresql://localhost:5432/db"');
   });
 
   it("handles complex merge scenario", () => {
@@ -105,7 +105,7 @@ describe("mergeEnvContent", () => {
     expect(result.added).toContain("NEW_KEY");
     expect(result.content).toContain("sk_live_configured");
     expect(result.content).toContain("re_configured");
-    expect(result.content).toContain("DATABASE_URL=postgresql://new");
-    expect(result.content).toContain("NEW_KEY=new_value");
+    expect(result.content).toContain('DATABASE_URL="postgresql://new"');
+    expect(result.content).toContain('NEW_KEY="new_value"');
   });
 });
