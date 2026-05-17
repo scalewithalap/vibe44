@@ -26,7 +26,6 @@ import type { ConflictAction } from "./messages.js";
 import { runPrompts } from "./prompts.js";
 import {
   generateEnvContent,
-  generateEnvExampleContent,
   hasExistingEnvFile,
   planEnvWrites,
   writeEnvFiles,
@@ -309,8 +308,6 @@ function renderDryRun(
 
   console.log("\n-- .env.local --------------------------------\n");
   console.log(showSecrets ? generateEnvContent(answers) : plan.redactedEnvContent);
-  console.log("\n-- .env.example ------------------------------\n");
-  console.log(showSecrets ? generateEnvExampleContent(answers) : plan.redactedExampleContent);
 }
 
 function renderWriteResult(writeResult: {

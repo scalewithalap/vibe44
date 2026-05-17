@@ -72,8 +72,7 @@ export const PROJECT_NAME_VALIDATION_ERROR =
 export const DISPLAY_NAME_MSG = "App display name";
 export const DISPLAY_NAME_HINT = "Used in browser tab, emails, and marketing";
 
-export const SUPPORT_EMAIL_MSG = "Support email address";
-export const SUPPORT_EMAIL_VALIDATION_ERROR = "Must be a valid email address.";
+
 
 // =============================================================================
 // Q4: PAYMENT PROVIDER
@@ -331,6 +330,12 @@ export const API_KEY_URLS: Record<string, string> = {
   // Trigger.dev
   TRIGGER_SECRET_KEY: "https://cloud.trigger.dev",
   TRIGGER_PROJECT_ID: "https://cloud.trigger.dev",
+
+  // Sentry
+  SENTRY_DSN: "https://sentry.io",
+  SENTRY_AUTH_TOKEN: "https://sentry.io",
+  SENTRY_ORG: "https://sentry.io",
+  SENTRY_PROJECT: "https://sentry.io",
 };
 
 /** Human-readable label for an env var key */

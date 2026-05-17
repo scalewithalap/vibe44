@@ -90,7 +90,7 @@ export interface SideEffect {
 export interface SetupAnswers {
   projectName: string;
   displayName: string;
-  supportEmail: string;
+  digitalProductsEnabled: boolean;
   paymentProvider: PaymentProvider;
   aiProvider: AiProvider;
   emailProvider: EmailProvider;
@@ -100,6 +100,7 @@ export interface SetupAnswers {
   analyticsProvider: AnalyticsProvider;
   backgroundJobsProvider: BackgroundJobsProvider;
   sentryEnabled: boolean;
+  mockDataEnabled: boolean;
   apiKeys: Record<string, string>;
 }
 

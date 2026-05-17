@@ -3,7 +3,7 @@
  * .ENV FILE GENERATOR
  * =============================================================================
  *
- * Pure functions that produce .env.local and .env.example content.
+ * Pure functions that produce .env.local content.
  * File writing is idempotent — detects existing files, offers backup/merge/
  * overwrite, and supports --dry-run for preview-only mode.
  *
@@ -26,65 +26,6 @@ import {
 } from "node:fs";
 import { join } from "node:path";
 
-// =============================================================================
-// PLACEHOLDER MAP (for .env.example)
-// =============================================================================
-
-const PLACEHOLDERS: Record<string, string> = {
-  NEXT_PUBLIC_SUPABASE_URL: "https://your-project.supabase.co",
-  NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "sb_publishable_your_key_here",
-  SUPABASE_SECRET_KEY: "sb_secret_your_key_here",
-  STRIPE_SECRET_KEY: "sk_test_your_stripe_secret_key_here",
-  STRIPE_PUBLISHABLE_KEY: "pk_test_your_stripe_publishable_key_here",
-  POLAR_API_KEY: "your_POLAR_API_KEY_here",
-  LEMONSQUEEZY_API_KEY: "your_lemonsqueezy_api_key_here",
-  LEMONSQUEEZY_STORE_ID: "your_lemonsqueezy_store_id_here",
-  DODO_API_KEY: "your_dodo_api_key_here",
-  CREEM_API_KEY: "your_creem_api_key_here",
-  GEMINI_API_KEY: "your_gemini_api_key_here",
-  OPENAI_API_KEY: "sk_your_openai_api_key_here",
-  ANTHROPIC_API_KEY: "sk-ant-your_anthropic_api_key_here",
-  DEEPSEEK_API_KEY: "sk_your_deepseek_api_key_here",
-  RESEND_API_KEY: "re_your_resend_api_key_here",
-  POSTMARK_API_KEY: "your_postmark_api_key_here",
-  SENDGRID_API_KEY: "your_sendgrid_api_key_here",
-  BREVO_API_KEY: "your_brevo_api_key_here",
-  ELEVENLABS_API_KEY: "your_elevenlabs_api_key_here",
-  MURFAI_API_KEY: "your_murfai_api_key_here",
-  UPSTASH_REDIS_REST_URL: "https://your-redis.upstash.io",
-  UPSTASH_REDIS_REST_TOKEN: "your_upstash_redis_token_here",
-  QSTASH_TOKEN: "your_qstash_token_here",
-  QSTASH_CURRENT_SIGNING_KEY: "your_qstash_current_signing_key_here",
-  QSTASH_NEXT_SIGNING_KEY: "your_qstash_next_signing_key_here",
-  DATABASE_URL: "postgresql://postgres.[ref]:[password]@aws-0-[region].pooler.supabase.com:6543/postgres",
-  TRIGGER_SECRET_KEY: "tr_dev_your_key_here",
-  TRIGGER_PROJECT_ID: "proj_your_project_id_here",
-  NEXT_EXTERNAL_ANALYTICS_PROVIDER: "mixpanel",
-  NEXT_PUBLIC_GA_MEASUREMENT_ID: "G-your_ga_id_here",
-  NEXT_PUBLIC_DATAFAST_WEBSITE_ID: "dfid_your_id_here",
-  NEXT_PUBLIC_DATAFAST_DOMAIN: "yourdomain.com",
-  NEXT_PUBLIC_MIXPANEL_TOKEN: "your_mixpanel_token_here",
-  NEXT_PUBLIC_POSTHOG_KEY: "phc_your_posthog_key_here",
-  NEXT_PUBLIC_POSTHOG_HOST: "https://us.i.posthog.com",
-  NEXT_PUBLIC_PLAUSIBLE_DOMAIN: "yourdomain.com",
-  NEXT_PUBLIC_PIRSCH_CODE: "your_pirsch_code_here",
-  NEXT_PUBLIC_UMAMI_WEBSITE_ID: "your_umami_website_id_here",
-  NEXT_PUBLIC_UMAMI_HOST: "https://cloud.umami.is",
-  NEXT_PUBLIC_VEMETRIC_TOKEN: "your_vemetric_token_here",
-  SENTRY_DSN: "https://your_sentry_dsn_here@o123456.ingest.us.sentry.io/1234567",
-  NEXT_PUBLIC_SENTRY_DSN: "https://your_sentry_dsn_here@o123456.ingest.us.sentry.io/1234567",
-  SENTRY_AUTH_TOKEN: "sntrys_your_sentry_auth_token_here",
-  SENTRY_ORG: "your_sentry_org_slug",
-  SENTRY_PROJECT: "your_sentry_project_slug",
-  SENTRY_SEND_PII: "false",
-  NEXT_PUBLIC_SENTRY_SEND_PII: "false",
-  NEXT_PUBLIC_SENTRY_REPLAY_ENABLED: "false",
-};
-
-// =============================================================================
-// ENV CONTENT BUILDER
-// =============================================================================
-
 interface EnvLine {
   comment?: string;
   key?: string;
@@ -94,12 +35,8 @@ interface EnvLine {
 
 function buildEnvLines(
   answers: SetupAnswers,
-  usePlaceholders: boolean,
 ): EnvLine[] {
   const k = (key: string): string => {
-    if (usePlaceholders) {
-      return PLACEHOLDERS[key] ?? "your_value_here";
-    }
     return answers.apiKeys[key] ?? "";
   };
 
@@ -140,6 +77,10 @@ function buildEnvLines(
     key: "NEXT_AUTH_SECRET",
     value: k("NEXT_AUTH_SECRET") || "dev_secret_next_auth_do_not_use_in_prod",
   });
+  lines.push({
+    comment: " Trust proxy headers only when ingress strips untrusted client IPs.",
+  });
+  lines.push({ key: "TRUST_PROXY_HEADERS", value: "" });
   lines.push({ blank: true });
 
   // ─── ENVIRONMENT ──────────────────────────────────────────────────────
@@ -153,6 +94,13 @@ function buildEnvLines(
       "==============================================================================",
   });
   lines.push({ key: "NODE_ENV", value: "development" });
+  lines.push({
+    comment: " Enables dashboard/demo mock fallbacks. Keep false for production.",
+  });
+  lines.push({
+    key: "NEXT_PUBLIC_USE_MOCK_DATA",
+    value: answers.mockDataEnabled ? "true" : "false",
+  });
   lines.push({ blank: true });
 
   // ─── SUPABASE ─────────────────────────────────────────────────────────
@@ -188,7 +136,7 @@ function buildEnvLines(
   });
   lines.push({
     comment:
-      " Get from: Supabase Dashboard > Database > Direct Connection string",
+      " Get from: Supabase Project Dashboard > Connect > ORM > Drizzle > Copy the DATABASE_URL.",
   });
   lines.push({ key: "DATABASE_URL", value: k("DATABASE_URL") });
   lines.push({ blank: true });
@@ -294,6 +242,46 @@ function buildEnvLines(
   }
   lines.push({ blank: true });
 
+  if (answers.digitalProductsEnabled) {
+    // ─── DIGITAL PRODUCTS ────────────────────────────────────────────────
+    lines.push({
+      comment:
+        "==============================================================================",
+    });
+    lines.push({ comment: " DIGITAL PRODUCTS (One-time purchases)" });
+    lines.push({
+      comment:
+        "==============================================================================",
+    });
+    lines.push({
+      comment: " Price/Product IDs for digital products — set for your ACTIVE provider only.",
+    });
+
+    switch (answers.paymentProvider) {
+      case "stripe":
+        lines.push({ key: "STRIPE_FIRST_DIGI_PRODUCT_PRICE_ID", value: "" });
+        lines.push({ key: "STRIPE_SECOND_DIGI_PRODUCT_ID", value: "" });
+        break;
+      case "polar":
+        lines.push({ key: "POLAR_FIRST_DIGI_PRODUCT_ID", value: "" });
+        lines.push({ key: "POLAR_SECOND_DIGI_PRODUCT_ID", value: "" });
+        break;
+      case "lemon-squeezy":
+        lines.push({ key: "LEMONSQUEEZY_FIRST_DIGI_PRODUCT_ID", value: "" });
+        lines.push({ key: "LEMONSQUEEZY_SECOND_DIGI_PRODUCT_ID", value: "" });
+        break;
+      case "dodo":
+        lines.push({ key: "DODO_FIRST_DIGI_PRODUCT_ID", value: "" });
+        lines.push({ key: "DODO_SECOND_DIGI_PRODUCT_ID", value: "" });
+        break;
+      case "creem":
+        lines.push({ key: "CREEM_FIRST_DIGI_PRODUCT_ID", value: "" });
+        lines.push({ key: "CREEM_SECOND_DIGI_PRODUCT_ID", value: "" });
+        break;
+    }
+    lines.push({ blank: true });
+  }
+
   // ─── EMAIL PROVIDER ──────────────────────────────────────────────────
   lines.push({
     comment:
@@ -316,13 +304,14 @@ function buildEnvLines(
     key: emailKeyMap[answers.emailProvider],
     value: k(emailKeyMap[answers.emailProvider]),
   });
-  lines.push({ key: "EMAIL_FROM", value: answers.supportEmail });
+  lines.push({ key: "EMAIL_FROM", value: "" });
   lines.push({
     key: "EMAIL_FROM_NAME",
     value: `"${answers.displayName}"`,
   });
-  lines.push({ key: "EMAIL_REPLY_TO", value: answers.supportEmail });
-  lines.push({ key: "SECURITY_ALERT_EMAIL", value: answers.supportEmail });
+  lines.push({ key: "EMAIL_REPLY_TO", value: "" });
+  lines.push({ key: "PUBLIC_SUPPORT_EMAIL", value: "" });
+  lines.push({ key: "SECURITY_ALERT_EMAIL", value: "" });
   lines.push({ blank: true });
 
   // ─── AI PROVIDER ─────────────────────────────────────────────────────
@@ -566,8 +555,12 @@ function buildEnvLines(
     comment:
       "==============================================================================",
   });
-  lines.push({ comment: " TEST_USER_EMAIL=" });
-  lines.push({ comment: " TEST_USER_PASSWORD=" });
+  lines.push({
+    comment:
+      " For tests/e2e tests, supply existing confirmed credentials to skip auto-signup",
+  });
+  lines.push({ key: "TEST_USER_EMAIL", value: "" });
+  lines.push({ key: "TEST_USER_PASSWORD", value: "" });
   lines.push({ blank: true });
 
   return lines;
@@ -594,13 +587,7 @@ function serializeEnvLines(lines: EnvLine[]): string {
 
 /** Generate the content of .env.local */
 export function generateEnvContent(answers: SetupAnswers): string {
-  const lines = buildEnvLines(answers, false);
-  return serializeEnvLines(lines);
-}
-
-/** Generate the content of .env.example (no real secrets) */
-export function generateEnvExampleContent(answers: SetupAnswers): string {
-  const lines = buildEnvLines(answers, true);
+  const lines = buildEnvLines(answers);
   return serializeEnvLines(lines);
 }
 
@@ -637,7 +624,6 @@ export interface EnvWritePlanEntry {
 export interface EnvWritePlan {
   entries: EnvWritePlanEntry[];
   redactedEnvContent: string;
-  redactedExampleContent: string;
 }
 
 export function redactEnvContent(content: string): string {
@@ -666,7 +652,6 @@ export function planEnvWrites(
   conflictAction?: ConflictAction,
 ): EnvWritePlan {
   const envPath = join(projectDir, ".env.local");
-  const examplePath = join(projectDir, ".env.example");
   const action = existsSync(envPath)
     ? (conflictAction ?? (options.overwrite ? "overwrite" : "skip"))
     : "create";
@@ -678,11 +663,6 @@ export function planEnvWrites(
       reason: existsSync(envPath)
         ? ".env.local already exists."
         : ".env.local will be created.",
-    },
-    {
-      file: ".env.example",
-      action: existsSync(examplePath) ? "overwrite" : "create",
-      reason: "Example env file contains placeholders only.",
     },
   ];
 
@@ -697,7 +677,6 @@ export function planEnvWrites(
   return {
     entries,
     redactedEnvContent: redactEnvContent(generateEnvContent(answers)),
-    redactedExampleContent: generateEnvExampleContent(answers),
   };
 }
 
@@ -725,12 +704,10 @@ export function writeEnvFiles(
 
   if (options.dryRun) {
     result.filesWritten.push(".env.local (dry-run)");
-    result.filesWritten.push(".env.example (dry-run)");
     return result;
   }
 
   const envPath = join(projectDir, ".env.local");
-  const examplePath = join(projectDir, ".env.example");
   const newContent = generateEnvContent(answers);
 
   // ─── Handle existing .env.local ─────────────────────────────────────
@@ -804,17 +781,7 @@ export function writeEnvFiles(
     }
   }
 
-  // ─── .env.example — always overwrite (safe to commit) ───────────────
-  try {
-    writeFileSync(examplePath, generateEnvExampleContent(answers), "utf-8");
-    result.filesWritten.push(".env.example");
-  } catch (err) {
-    throw new FileSystemError(
-      "write",
-      examplePath,
-      err instanceof Error ? err : undefined,
-    );
-  }
+
 
   // ─── Orgs patch (only if disabled) ──────────────────────────────────
   if (!answers.orgsEnabled) {

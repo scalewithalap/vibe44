@@ -35,8 +35,6 @@ import {
   PROJECT_NAME_VALIDATION_ERROR,
   DISPLAY_NAME_MSG,
   DISPLAY_NAME_HINT,
-  SUPPORT_EMAIL_MSG,
-  SUPPORT_EMAIL_VALIDATION_ERROR,
   PAYMENT_PROVIDER_MSG,
   PAYMENT_PROVIDERS,
   AI_PROVIDER_MSG,
@@ -82,7 +80,7 @@ export type {
 const DEFAULTS: SetupAnswers = {
   projectName: "my-saas",
   displayName: "My SaaS",
-  supportEmail: "support@example.com",
+  digitalProductsEnabled: false,
   paymentProvider: "stripe",
   aiProvider: "gemini",
   emailProvider: "resend",
@@ -92,6 +90,7 @@ const DEFAULTS: SetupAnswers = {
   analyticsProvider: "mixpanel",
   backgroundJobsProvider: "qstash",
   sentryEnabled: false,
+  mockDataEnabled: false,
   apiKeys: {},
 };
 
@@ -120,13 +119,6 @@ function validateProjectName(value: string | undefined): string | undefined {
   if (!value) return PROJECT_NAME_VALIDATION_ERROR;
   if (value.length > 50) return PROJECT_NAME_VALIDATION_ERROR;
   if (!PROJECT_NAME_RE.test(value)) return PROJECT_NAME_VALIDATION_ERROR;
-  return undefined;
-}
-
-function validateEmail(value: string | undefined): string | undefined {
-  if (!value) return SUPPORT_EMAIL_VALIDATION_ERROR;
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value))
-    return SUPPORT_EMAIL_VALIDATION_ERROR;
   return undefined;
 }
 
@@ -463,7 +455,6 @@ export async function runPrompts(
   let identityResult: {
     projectName: string;
     displayName: string;
-    supportEmail: string;
   };
 
   if (resumeGroups >= 1 && resumeFrom) {
@@ -471,7 +462,6 @@ export async function runPrompts(
     identityResult = {
       projectName: resumeFrom.projectName ?? DEFAULTS.projectName,
       displayName: resumeFrom.displayName ?? DEFAULTS.displayName,
-      supportEmail: resumeFrom.supportEmail ?? DEFAULTS.supportEmail,
     };
     p.log.info(`Restored: Project "${identityResult.projectName}"`);
   } else {
@@ -494,12 +484,6 @@ export async function runPrompts(
             ),
             placeholder: DISPLAY_NAME_HINT,
           }),
-        supportEmail: () =>
-          p.text({
-            message: SUPPORT_EMAIL_MSG,
-            placeholder: "you@example.com",
-            validate: validateEmail,
-          }),
       },
       { onCancel },
     );
@@ -507,7 +491,6 @@ export async function runPrompts(
     identityResult = {
       projectName: identity.projectName as string,
       displayName: identity.displayName as string,
-      supportEmail: identity.supportEmail as string,
     };
 
     // Checkpoint after Group 1
@@ -524,6 +507,8 @@ export async function runPrompts(
     orgsEnabled: boolean;
     voiceEnabled: boolean;
     voiceProvider: VoiceProvider;
+    mockDataEnabled: boolean;
+    digitalProductsEnabled: boolean;
     backgroundJobsProvider: BackgroundJobsProvider;
   };
 
@@ -538,6 +523,8 @@ export async function runPrompts(
       orgsEnabled: resumeFrom.orgsEnabled ?? DEFAULTS.orgsEnabled,
       voiceEnabled: resumeFrom.voiceEnabled ?? DEFAULTS.voiceEnabled,
       voiceProvider: resumeFrom.voiceProvider ?? DEFAULTS.voiceProvider,
+      mockDataEnabled: resumeFrom.mockDataEnabled ?? DEFAULTS.mockDataEnabled,
+      digitalProductsEnabled: resumeFrom.digitalProductsEnabled ?? DEFAULTS.digitalProductsEnabled,
       backgroundJobsProvider:
         resumeFrom.backgroundJobsProvider ?? DEFAULTS.backgroundJobsProvider,
     };
@@ -579,6 +566,16 @@ export async function runPrompts(
                 initialValue: "elevenlabs" as VoiceProvider,
               })
             : Promise.resolve("elevenlabs" as VoiceProvider),
+        mockDataEnabled: () =>
+          p.confirm({
+            message: "Enable mock data for testing/demo? (NEXT_PUBLIC_USE_MOCK_DATA)",
+            initialValue: false,
+          }),
+        digitalProductsEnabled: () =>
+          p.confirm({
+            message: "Do you want to enable digital products? (One-time purchases)",
+            initialValue: false,
+          }),
         emailProvider: () =>
           p.select({
             message: EMAIL_PROVIDER_MSG,
@@ -609,6 +606,8 @@ export async function runPrompts(
       orgsEnabled: infra.orgsEnabled as boolean,
       voiceEnabled: infra.voiceEnabled as boolean,
       voiceProvider: infra.voiceProvider as VoiceProvider,
+      mockDataEnabled: infra.mockDataEnabled as boolean,
+      digitalProductsEnabled: infra.digitalProductsEnabled as boolean,
       backgroundJobsProvider:
         infra.backgroundJobsProvider as BackgroundJobsProvider,
     };
@@ -731,7 +730,7 @@ export async function runPrompts(
   return {
     projectName: identityResult.projectName,
     displayName: identityResult.displayName,
-    supportEmail: identityResult.supportEmail,
+    digitalProductsEnabled: infraResult.digitalProductsEnabled,
     paymentProvider: infraResult.paymentProvider,
     aiProvider: infraResult.aiProvider,
     emailProvider: infraResult.emailProvider,
@@ -741,6 +740,7 @@ export async function runPrompts(
     voiceProvider: infraResult.voiceProvider,
     backgroundJobsProvider: infraResult.backgroundJobsProvider,
     sentryEnabled: sentryResult.sentryEnabled,
+    mockDataEnabled: infraResult.mockDataEnabled,
     apiKeys,
   };
 }

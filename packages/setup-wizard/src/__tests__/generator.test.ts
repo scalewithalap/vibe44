@@ -12,7 +12,6 @@
 import { describe, it, expect, afterEach } from "vitest";
 import {
   generateEnvContent,
-  generateEnvExampleContent,
   hasExistingEnvFile,
   planEnvWrites,
   redactEnvContent,
@@ -37,13 +36,17 @@ function makeAnswers(overrides: Partial<SetupAnswers> = {}): SetupAnswers {
   return {
     projectName: "test-project",
     displayName: "Test Project",
-    supportEmail: "test@example.com",
+    digitalProductsEnabled: false,
     paymentProvider: "stripe",
     aiProvider: "gemini",
     emailProvider: "resend",
     orgsEnabled: true,
     voiceEnabled: false,
     voiceProvider: "elevenlabs",
+    analyticsProvider: "mixpanel",
+    backgroundJobsProvider: "qstash",
+    sentryEnabled: false,
+    mockDataEnabled: false,
     apiKeys: {
       NEXT_PUBLIC_SUPABASE_URL: "https://test.supabase.co",
       NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "sb_pub_test",
@@ -182,15 +185,13 @@ describe("generateEnvContent", () => {
 
   // ─── Display name and support email ─────────────────────────────────
 
-  it("sets NEXT_PUBLIC_APP_NAME and EMAIL_REPLY_TO from answers", () => {
+  it("sets NEXT_PUBLIC_APP_NAME from answers", () => {
     const answers = makeAnswers({
       displayName: "My Cool SaaS",
-      supportEmail: "cool@example.com",
     });
     const content = generateEnvContent(answers);
 
     expect(content).toContain('NEXT_PUBLIC_APP_NAME="My Cool SaaS"');
-    expect(content).toContain('EMAIL_REPLY_TO="cool@example.com"');
   });
 
   // ─── Security secrets ──────────────────────────────────────────────
@@ -212,51 +213,6 @@ describe("generateEnvContent", () => {
     const content = generateEnvContent(answers);
 
     expect(content).toContain('DATABASE_URL=""');
-  });
-});
-
-// =============================================================================
-// .env.example TESTS
-// =============================================================================
-
-describe("generateEnvExampleContent", () => {
-  // ─── TEST 3: Never writes actual secrets to .env.example ──────
-
-  it("never writes actual secret values to .env.example", () => {
-    const answers = makeAnswers({
-      apiKeys: {
-        NEXT_PUBLIC_SUPABASE_URL: "https://real-project.supabase.co",
-        NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "sb_pub_real_key",
-        SUPABASE_SECRET_KEY: "sb_secret_real_key_very_secret",
-        STRIPE_SECRET_KEY: "sk_live_real_stripe_key",
-        STRIPE_PUBLISHABLE_KEY: "pk_live_real_stripe_key",
-        GEMINI_API_KEY: "real_gemini_api_key",
-        RESEND_API_KEY: "re_real_resend_key",
-        UPSTASH_REDIS_REST_URL: "https://real.upstash.io",
-        UPSTASH_REDIS_REST_TOKEN: "real_upstash_token",
-      },
-    });
-    const content = generateEnvExampleContent(answers);
-
-    // None of the actual values should appear
-    expect(content).not.toContain("sb_pub_real_key");
-    expect(content).not.toContain("sb_secret_real_key_very_secret");
-    expect(content).not.toContain("sk_live_real_stripe_key");
-    expect(content).not.toContain("pk_live_real_stripe_key");
-    expect(content).not.toContain("real_gemini_api_key");
-    expect(content).not.toContain("re_real_resend_key");
-    expect(content).not.toContain("real_upstash_token");
-
-    // Placeholders should be present
-    expect(content).toContain("your_");
-    expect(content).toContain("_here");
-  });
-
-  it("uses placeholder URLs for Supabase in .env.example", () => {
-    const answers = makeAnswers();
-    const content = generateEnvExampleContent(answers);
-
-    expect(content).toContain("https://your-project.supabase.co");
   });
 });
 
@@ -288,14 +244,12 @@ describe("writeEnvFiles — idempotency", () => {
     expect(existsSync(join(testDir, ".env.local"))).toBe(false);
   });
 
-  it("creates .env.local and .env.example on fresh directory", () => {
+  it("creates .env.local on fresh directory", () => {
     const answers = setup();
     const result = writeEnvFiles(testDir, answers);
 
     expect(result.filesWritten).toContain(".env.local");
-    expect(result.filesWritten).toContain(".env.example");
     expect(existsSync(join(testDir, ".env.local"))).toBe(true);
-    expect(existsSync(join(testDir, ".env.example"))).toBe(true);
   });
 
   it("abort skips writing when file exists", () => {
