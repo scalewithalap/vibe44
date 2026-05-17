@@ -365,7 +365,7 @@ export const DB_PUSH_PROMPT = "Push database schema to Supabase now?";
 export const DB_PUSHING = "Pushing schema to Supabase...";
 export const DB_PUSH_SUCCESS = "Database schema pushed.";
 export const DB_PUSH_FAIL =
-  "Schema push failed. Run manually: npx supabase db push";
+  "Schema push failed. Run manually: npx supabase db query -f supabase/schema.sql --db-url YOUR_DATABASE_URL";
 
 export const ORGS_PATCH_NOTE = `Apply this patch manually or set config.features.organizations = false in lib/config/app.ts`;
 

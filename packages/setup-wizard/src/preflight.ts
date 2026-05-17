@@ -119,22 +119,22 @@ function checkEnvConflict(projectDir: string): PreflightCheck {
   };
 }
 
-/** Warn when database push may require `supabase init` or `supabase link`. */
+/** Verify supabase/schema.sql exists since the installer executes it directly. */
 function checkSupabaseConfig(projectDir: string): PreflightCheck {
-  if (existsSync(join(projectDir, "supabase", "config.toml"))) {
+  if (existsSync(join(projectDir, "supabase", "schema.sql"))) {
     return {
-      id: "supabase-config",
-      label: "Supabase config",
+      id: "supabase-schema",
+      label: "Supabase schema",
       status: "pass",
-      message: "Supabase config is present.",
+      message: "supabase/schema.sql is present.",
     };
   }
 
   return {
-    id: "supabase-config",
-    label: "Supabase config",
+    id: "supabase-schema",
+    label: "Supabase schema",
     status: "warn",
-    message: "No supabase/config.toml found; database push may require supabase init/link first.",
-    remediation: "Run supabase init and supabase link before pushing remote migrations.",
+    message: "No supabase/schema.sql found; database push will be skipped.",
+    remediation: "Ensure supabase/schema.sql exists in the project root before running the wizard.",
   };
 }

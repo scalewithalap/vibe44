@@ -3,8 +3,9 @@
  * POST-SETUP INSTALLER
  * =============================================================================
  *
- * Handles dependency installation, Supabase CLI installation, database dry-run,
- * database push, and summary output as structured, resumable step results.
+ * Handles dependency installation, Supabase CLI installation, database schema
+ * push (via direct SQL execution), and summary output as structured, resumable
+ * step results.
  *
  * =============================================================================
  */
@@ -107,29 +108,14 @@ export async function runDbPush(
 
   if (cliInstall.status === "failed") return [cliInstall];
 
-  // Build db push args — use --db-url when available so `supabase link` is not required
-  const dbPushDryArgs = ["supabase", "db", "push", "--dry-run"];
-  if (options.databaseUrl) dbPushDryArgs.push("--db-url", options.databaseUrl);
+  // Execute supabase/schema.sql directly against the database.
+  // The project uses a consolidated schema.sql file (not supabase/migrations/),
+  // so `supabase db push` would find zero migrations and do nothing.
+  // schema.sql is idempotent (CREATE TABLE IF NOT EXISTS) so no dry-run needed.
+  const dbQueryArgs = ["supabase", "db", "query", "-f", "supabase/schema.sql"];
+  if (options.databaseUrl) dbQueryArgs.push("--db-url", options.databaseUrl);
 
-  const dryRunCommand = getRunCommand(packageManager, dbPushDryArgs);
-  const dryRun = await runCommandStep(
-    "db-dry-run",
-    "Checking Supabase migrations...",
-    "Supabase migration dry-run passed.",
-    "Supabase migration dry-run failed.",
-    projectDir,
-    dryRunCommand.command,
-    dryRunCommand.args,
-    180_000,
-    deps,
-  );
-
-  if (dryRun.status === "failed") return [cliInstall, dryRun];
-
-  const dbPushArgs = ["supabase", "db", "push"];
-  if (options.databaseUrl) dbPushArgs.push("--db-url", options.databaseUrl);
-
-  const pushCommand = getRunCommand(packageManager, dbPushArgs);
+  const pushCommand = getRunCommand(packageManager, dbQueryArgs);
   const push = await runCommandStep(
     "db-push",
     DB_PUSHING,
@@ -142,7 +128,7 @@ export async function runDbPush(
     deps,
   );
 
-  return [cliInstall, dryRun, push];
+  return [cliInstall, push];
 }
 
 export async function runPostSetup(

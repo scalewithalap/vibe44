@@ -51,7 +51,6 @@ export type WizardPhase =
   | "write-env"
   | "install"
   | "supabase-link"
-  | "db-dry-run"
   | "db-push"
   | "verify"
   | "summary";

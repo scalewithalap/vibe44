@@ -15,7 +15,6 @@ export const WIZARD_PHASES = [
   "write-env",
   "install",
   "supabase-link",
-  "db-dry-run",
   "db-push",
   "verify",
   "summary",

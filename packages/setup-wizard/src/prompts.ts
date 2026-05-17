@@ -524,7 +524,8 @@ export async function runPrompts(
       voiceEnabled: resumeFrom.voiceEnabled ?? DEFAULTS.voiceEnabled,
       voiceProvider: resumeFrom.voiceProvider ?? DEFAULTS.voiceProvider,
       mockDataEnabled: resumeFrom.mockDataEnabled ?? DEFAULTS.mockDataEnabled,
-      digitalProductsEnabled: resumeFrom.digitalProductsEnabled ?? DEFAULTS.digitalProductsEnabled,
+      digitalProductsEnabled:
+        resumeFrom.digitalProductsEnabled ?? DEFAULTS.digitalProductsEnabled,
       backgroundJobsProvider:
         resumeFrom.backgroundJobsProvider ?? DEFAULTS.backgroundJobsProvider,
     };
@@ -568,12 +569,14 @@ export async function runPrompts(
             : Promise.resolve("elevenlabs" as VoiceProvider),
         mockDataEnabled: () =>
           p.confirm({
-            message: "Enable mock data for testing/demo? (NEXT_PUBLIC_USE_MOCK_DATA)",
+            message:
+              "Enable mock data for testing/demo? (NEXT_PUBLIC_USE_MOCK_DATA)",
             initialValue: false,
           }),
         digitalProductsEnabled: () =>
           p.confirm({
-            message: "Do you want to enable digital products? (One-time purchases)",
+            message:
+              "Do you want to enable digital products? (One-time purchases). You have to setup this too in /lib/config/app.ts file.",
             initialValue: false,
           }),
         emailProvider: () =>
@@ -682,7 +685,7 @@ export async function runPrompts(
 
     if (field.key === "DATABASE_URL") {
       p.log.info(
-        'Where to find: Supabase Project Dashboard > Connect > ORM > Drizzle > Copy the DATABASE_URL.\nFormat: postgresql://postgres.jrlrozsqxdvchtvnyzci:[YOUR-PASSWORD]@aws-1-us-west-1.pooler.supabase.com:6543/postgres\nReplace [YOUR-PASSWORD] with your database password like: "postgresql://postgres.jrlrozsqxdvchtvnyzci:CPMF2NqNVWyFjKez@aws-1-us-west-1.pooler.supabase.com:6543/postgres"',
+        'Where to find: Supabase Project Dashboard > Connect > ORM > Drizzle > Copy the DATABASE_URL.\nFormat: postgresql://postgres.jrlrozbqxdnchtvnkzci:[YOUR-PASSWORD]@aws-1-us-west-1.pooler.supabase.com:6543/postgres\nReplace [YOUR-PASSWORD] with your database password like: "postgresql://postgres.jrlrozbqxdnchtvnkzci:CPMF2NqNVWyFjKez@aws-1-us-west-1.pooler.supabase.com:6543/postgres"',
       );
     }
 

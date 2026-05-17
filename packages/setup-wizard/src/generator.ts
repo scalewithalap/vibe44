@@ -33,9 +33,7 @@ interface EnvLine {
   blank?: boolean;
 }
 
-function buildEnvLines(
-  answers: SetupAnswers,
-): EnvLine[] {
+function buildEnvLines(answers: SetupAnswers): EnvLine[] {
   const k = (key: string): string => {
     return answers.apiKeys[key] ?? "";
   };
@@ -78,7 +76,8 @@ function buildEnvLines(
     value: k("NEXT_AUTH_SECRET") || "dev_secret_next_auth_do_not_use_in_prod",
   });
   lines.push({
-    comment: " Trust proxy headers only when ingress strips untrusted client IPs.",
+    comment:
+      " Trust proxy headers only when ingress strips untrusted client IPs.",
   });
   lines.push({ key: "TRUST_PROXY_HEADERS", value: "" });
   lines.push({ blank: true });
@@ -95,7 +94,8 @@ function buildEnvLines(
   });
   lines.push({ key: "NODE_ENV", value: "development" });
   lines.push({
-    comment: " Enables dashboard/demo mock fallbacks. Keep false for production.",
+    comment:
+      " Enables dashboard/demo mock fallbacks. Keep false for production.",
   });
   lines.push({
     key: "NEXT_PUBLIC_USE_MOCK_DATA",
@@ -254,7 +254,8 @@ function buildEnvLines(
         "==============================================================================",
     });
     lines.push({
-      comment: " Price/Product IDs for digital products — set for your ACTIVE provider only.",
+      comment:
+        " Price/Product IDs for digital products — set for your ACTIVE provider only.",
     });
 
     switch (answers.paymentProvider) {
@@ -307,7 +308,7 @@ function buildEnvLines(
   lines.push({ key: "EMAIL_FROM", value: "" });
   lines.push({
     key: "EMAIL_FROM_NAME",
-    value: `"${answers.displayName}"`,
+    value: answers.displayName,
   });
   lines.push({ key: "EMAIL_REPLY_TO", value: "" });
   lines.push({ key: "PUBLIC_SUPPORT_EMAIL", value: "" });
@@ -385,7 +386,9 @@ function buildEnvLines(
 
   switch (answers.analyticsProvider) {
     case "google":
-      lines.push({ comment: " Google Analytics (GA4) — https://analytics.google.com" });
+      lines.push({
+        comment: " Google Analytics (GA4) — https://analytics.google.com",
+      });
       lines.push({
         key: "NEXT_PUBLIC_GA_MEASUREMENT_ID",
         value: k("NEXT_PUBLIC_GA_MEASUREMENT_ID"),
@@ -410,7 +413,9 @@ function buildEnvLines(
       });
       break;
     case "posthog":
-      lines.push({ comment: " PostHog — https://app.posthog.com/project/settings" });
+      lines.push({
+        comment: " PostHog — https://app.posthog.com/project/settings",
+      });
       lines.push({
         key: "NEXT_PUBLIC_POSTHOG_KEY",
         value: k("NEXT_PUBLIC_POSTHOG_KEY"),
@@ -435,7 +440,9 @@ function buildEnvLines(
       });
       break;
     case "umami":
-      lines.push({ comment: " Umami — https://umami.is (self-hosted or cloud)" });
+      lines.push({
+        comment: " Umami — https://umami.is (self-hosted or cloud)",
+      });
       lines.push({
         key: "NEXT_PUBLIC_UMAMI_WEBSITE_ID",
         value: k("NEXT_PUBLIC_UMAMI_WEBSITE_ID"),
@@ -446,7 +453,10 @@ function buildEnvLines(
       });
       break;
     case "vercel":
-      lines.push({ comment: " Vercel Analytics — auto-detected on Vercel, no env vars needed" });
+      lines.push({
+        comment:
+          " Vercel Analytics — auto-detected on Vercel, no env vars needed",
+      });
       break;
     case "vemetric":
       lines.push({ comment: " Vemetric — https://vemetric.com" });
@@ -471,7 +481,10 @@ function buildEnvLines(
   lines.push({
     comment: " Provider: qstash | trigger",
   });
-  lines.push({ key: "BACKGROUND_JOBS_PROVIDER", value: answers.backgroundJobsProvider });
+  lines.push({
+    key: "BACKGROUND_JOBS_PROVIDER",
+    value: answers.backgroundJobsProvider,
+  });
   lines.push({ blank: true });
 
   if (answers.backgroundJobsProvider === "qstash") {
@@ -502,7 +515,10 @@ function buildEnvLines(
     comment:
       "==============================================================================",
   });
-  lines.push({ comment: " Optional — used for rate limiting, independent of BG jobs provider" });
+  lines.push({
+    comment:
+      " Optional — used for rate limiting, independent of BG jobs provider",
+  });
   lines.push({
     key: "UPSTASH_REDIS_REST_URL",
     value: k("UPSTASH_REDIS_REST_URL"),
@@ -570,12 +586,30 @@ function buildEnvLines(
 // SERIALIZER
 // =============================================================================
 
+/**
+ * Escape a value for safe inclusion inside double-quoted .env strings.
+ *
+ * Go-based env parsers (gotenv / godotenv, used by Supabase CLI) interpret
+ * escape sequences inside double-quoted values. Without escaping, a literal
+ * backslash in a password or API key (e.g. `p@ss\word`) would be interpreted
+ * as the start of an escape sequence, causing parse failures like:
+ *   "unexpected character '\' in variable name"
+ */
+function escapeEnvValue(value: string): string {
+  return value
+    .replace(/\\/g, "\\\\") // backslash → escaped backslash (must be first)
+    .replace(/"/g, '\\"') // double quote → escaped double quote
+    .replace(/\n/g, "\\n") // newline → escaped newline
+    .replace(/\r/g, "\\r"); // carriage return → escaped CR
+}
+
 function serializeEnvLines(lines: EnvLine[]): string {
   return lines
     .map((line) => {
       if (line.blank) return "";
       if (line.comment != null) return `# ${line.comment}`;
-      if (line.key != null) return `${line.key}="${line.value ?? ""}"`;
+      if (line.key != null)
+        return `${line.key}="${escapeEnvValue(line.value ?? "")}"`;
       return "";
     })
     .join("\n");
@@ -780,8 +814,6 @@ export function writeEnvFiles(
       );
     }
   }
-
-
 
   // ─── Orgs patch (only if disabled) ──────────────────────────────────
   if (!answers.orgsEnabled) {

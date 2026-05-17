@@ -20,7 +20,6 @@ describe("wizard state machine", () => {
       "write-env",
       "install",
       "supabase-link",
-      "db-dry-run",
       "db-push",
       "verify",
       "summary",

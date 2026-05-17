@@ -214,6 +214,30 @@ describe("generateEnvContent", () => {
 
     expect(content).toContain('DATABASE_URL=""');
   });
+
+  // ─── Special character escaping (Supabase CLI compatibility) ────────
+
+  it("escapes backslashes in values for Go env parser compatibility", () => {
+    const answers = makeAnswers({
+      apiKeys: {
+        ...makeAnswers().apiKeys,
+        DATABASE_URL: "postgresql://user:p@ss\\word@host:5432/db",
+      },
+    });
+    const content = generateEnvContent(answers);
+
+    // Backslash must be escaped as \\\\ for Go's gotenv parser
+    expect(content).toContain('DATABASE_URL="postgresql://user:p@ss\\\\word@host:5432/db"');
+  });
+
+  it("escapes double quotes in values", () => {
+    const answers = makeAnswers({
+      displayName: 'My "Cool" App',
+    });
+    const content = generateEnvContent(answers);
+
+    expect(content).toContain('NEXT_PUBLIC_APP_NAME="My \\"Cool\\" App"');
+  });
 });
 
 // =============================================================================
