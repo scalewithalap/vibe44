@@ -244,6 +244,24 @@ export const VOICE_ENABLED_NOTE =
   "Requires API keys — add them after setup or enter now";
 
 // =============================================================================
+// Q10: BACKGROUND JOBS PROVIDER
+// =============================================================================
+
+export const BACKGROUND_JOBS_PROVIDER_MSG = "Background jobs provider";
+export const BACKGROUND_JOBS_PROVIDERS = [
+  {
+    value: "qstash" as const,
+    label: "QStash (Upstash)",
+    hint: "HTTP-based, no external runtime, works on any host (recommended)",
+  },
+  {
+    value: "trigger" as const,
+    label: "Trigger.dev",
+    hint: "Dedicated dashboard, long-running task support",
+  },
+] as const;
+
+// =============================================================================
 // API KEY PROMPTS
 // =============================================================================
 
@@ -303,17 +321,26 @@ export const API_KEY_URLS: Record<string, string> = {
   NEXT_PUBLIC_UMAMI_HOST: "https://cloud.umami.is",
   NEXT_PUBLIC_VEMETRIC_TOKEN: "https://vemetric.com",
 
-  // Upstash
+  // Upstash (Redis + QStash)
   UPSTASH_REDIS_REST_URL: "https://console.upstash.com/redis",
   UPSTASH_REDIS_REST_TOKEN: "https://console.upstash.com/redis",
+  QSTASH_TOKEN: "https://console.upstash.com/qstash",
+  QSTASH_CURRENT_SIGNING_KEY: "https://console.upstash.com/qstash",
+  QSTASH_NEXT_SIGNING_KEY: "https://console.upstash.com/qstash",
 
   // Trigger.dev
   TRIGGER_SECRET_KEY: "https://cloud.trigger.dev",
+  TRIGGER_PROJECT_ID: "https://cloud.trigger.dev",
 };
 
 /** Human-readable label for an env var key */
 export function apiKeyLabel(key: string): string {
   return `${key}  ${pc.dim(`→ ${API_KEY_URLS[key] ?? ""}`)}`;
+}
+
+/** Human-readable label for an optional env var key */
+export function apiKeyOptionalLabel(key: string): string {
+  return `${key} ${pc.dim("(optional)")}  ${pc.dim(`→ ${API_KEY_URLS[key] ?? ""}`)}`;
 }
 
 // =============================================================================
@@ -406,13 +433,14 @@ export function summaryBox(opts: {
   paymentProvider: string;
   aiProvider: string;
   emailProvider: string;
+  backgroundJobsProvider: string;
   orgsEnabled: boolean;
   voiceEnabled: boolean;
   apiKeyCount?: number;
   validationPassed?: boolean;
 }): string {
   const badge = (label: string, value: string, active = true) =>
-    `  ${pc.dim(label.padEnd(10))} ${active ? pc.green(value) : pc.yellow(value)}`;
+    `  ${pc.dim(label.padEnd(14))} ${active ? pc.green(value) : pc.yellow(value)}`;
 
   const status = (enabled: boolean) =>
     enabled ? pc.green("● enabled") : pc.dim("○ disabled");
@@ -423,8 +451,9 @@ export function summaryBox(opts: {
     badge("Payment", opts.paymentProvider),
     badge("AI", opts.aiProvider),
     badge("Email", opts.emailProvider),
-    `  ${pc.dim("Orgs".padEnd(10))} ${status(opts.orgsEnabled)}`,
-    `  ${pc.dim("Voice".padEnd(10))} ${status(opts.voiceEnabled)}`,
+    badge("BG Jobs", opts.backgroundJobsProvider),
+    `  ${pc.dim("Orgs".padEnd(14))} ${status(opts.orgsEnabled)}`,
+    `  ${pc.dim("Voice".padEnd(14))} ${status(opts.voiceEnabled)}`,
     "",
     `  ${pc.bold("Next steps:")}`,
     `  ${pc.dim("1.")} npm run dev`,

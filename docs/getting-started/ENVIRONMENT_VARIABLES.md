@@ -123,9 +123,9 @@ Universal Voice Adapter for Text-to-Speech (TTS) and Speech-to-Text (STT).
 Universal Analytics Adapter handling events seamlessly across 9 supported providers.
 
 - **`NEXT_EXTERNAL_ANALYTICS_PROVIDER`**: Active analytics provider. Supported values are:
+  - `mixpanel` (Product analytics, default)
   - `google` (Google Analytics 4)
   - `datafast` (Privacy-first)
-  - `mixpanel` (Product analytics)
   - `posthog` (Product OS)
   - `plausible` (Privacy-first)
   - `pirsch` (Cookieless)
@@ -143,17 +143,31 @@ Universal Analytics Adapter handling events seamlessly across 9 supported provid
 - **`NEXT_PUBLIC_UMAMI_WEBSITE_ID` / `NEXT_PUBLIC_UMAMI_HOST`**: Umami tracking target.
 - **`NEXT_PUBLIC_VEMETRIC_TOKEN`**: Vemetric token.
 
-## 11. Upstash & QStash (Rate Limiting & Scheduled Tasks)
+## 11. Background Jobs Provider (Universal Adapter)
 
-Required for production rate-limiting and background job queues.
+Only one provider is active at a time (default: QStash).
 
-- **`UPSTASH_REDIS_REST_URL`**: Your Redis REST API URL.
-- **`UPSTASH_REDIS_REST_TOKEN`**: Your Redis REST API token.
-- **`QSTASH_TOKEN`**: Token for scheduling tasks.
+- **`BACKGROUND_JOBS_PROVIDER`**: `qstash` (default) or `trigger`. Determines which engine processes scheduled background tasks (session cleanup, email digests, usage resets, subscription reminders, etc.).
+
+### QStash (Upstash)
+
+- **`QSTASH_TOKEN`**: Token for scheduling tasks via Upstash QStash.
 - **`QSTASH_CURRENT_SIGNING_KEY` / `QSTASH_NEXT_SIGNING_KEY`**: Required to verify incoming webhooks from QStash.
 - **`QSTASH_ALLOW_DEV_BYPASS`**: Developer convenience flag to bypass QStash signatures locally. **Never set this in production**.
 
-## 12. Sentry (Error Monitoring & Performance)
+### Trigger.dev
+
+- **`TRIGGER_PROJECT_ID`**: Project identifier from the Trigger.dev dashboard.
+- **`TRIGGER_SECRET_KEY`**: Secret key used to securely enqueue tasks and authenticate the runtime.
+
+## 12. Upstash Redis (Rate Limiting)
+
+Required for production rate-limiting. Independent of background jobs provider choice.
+
+- **`UPSTASH_REDIS_REST_URL`**: Your Redis REST API URL.
+- **`UPSTASH_REDIS_REST_TOKEN`**: Your Redis REST API token.
+
+## 13. Sentry (Error Monitoring & Performance)
 
 Optional but highly recommended application monitoring.
 
@@ -162,13 +176,6 @@ Optional but highly recommended application monitoring.
 - **`SENTRY_ORG` / `SENTRY_PROJECT`**: Your Sentry organization and project slugs.
 - **`SENTRY_SEND_PII` / `NEXT_PUBLIC_SENTRY_SEND_PII`**: Opt-in to send PII (IPs, emails) to Sentry. Ensure GDPR compliance if set to `true`.
 - **`NEXT_PUBLIC_SENTRY_REPLAY_ENABLED`**: Opt-in to record user sessions natively via Sentry Session Replay.
-
-## 13. Trigger.dev (Background Jobs)
-
-Dedicated background job platform for long-running server actions.
-
-- **`TRIGGER_PROJECT_ID`**: Project identifier from the Trigger.dev dashboard.
-- **`TRIGGER_SECRET_KEY`**: Secret key used to securely enqueue tasks and authenticate the runtime.
 
 ## 14. End-to-End Testing (Playwright)
 

@@ -245,6 +245,50 @@ const FORMAT_VALIDATORS: Record<string, (value: string) => ValidationResult> = {
       message: valid ? undefined : "Token appears too short",
     };
   },
+
+  // ─── QStash ─────────────────────────────────────────────────────────────
+  QSTASH_TOKEN: (value) => {
+    const valid = value.length >= 20;
+    return {
+      key: "QSTASH_TOKEN",
+      valid,
+      message: valid ? undefined : "Token appears too short",
+    };
+  },
+  QSTASH_CURRENT_SIGNING_KEY: (value) => {
+    const valid = value.length >= 20;
+    return {
+      key: "QSTASH_CURRENT_SIGNING_KEY",
+      valid,
+      message: valid ? undefined : "Signing key appears too short",
+    };
+  },
+  QSTASH_NEXT_SIGNING_KEY: (value) => {
+    const valid = value.length >= 20;
+    return {
+      key: "QSTASH_NEXT_SIGNING_KEY",
+      valid,
+      message: valid ? undefined : "Signing key appears too short",
+    };
+  },
+
+  // ─── Trigger.dev ────────────────────────────────────────────────────────
+  TRIGGER_SECRET_KEY: (value) => {
+    const valid = value.startsWith("tr_dev_") || value.startsWith("tr_prod_") || value.startsWith("tr_");
+    return {
+      key: "TRIGGER_SECRET_KEY",
+      valid,
+      message: valid ? undefined : "Must start with tr_dev_ or tr_prod_",
+    };
+  },
+  TRIGGER_PROJECT_ID: (value) => {
+    const valid = value.startsWith("proj_") || value.length >= 10;
+    return {
+      key: "TRIGGER_PROJECT_ID",
+      valid,
+      message: valid ? undefined : "Must start with proj_ or be at least 10 chars",
+    };
+  },
 };
 
 // =============================================================================

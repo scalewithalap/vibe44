@@ -53,9 +53,13 @@ const PLACEHOLDERS: Record<string, string> = {
   MURFAI_API_KEY: "your_murfai_api_key_here",
   UPSTASH_REDIS_REST_URL: "https://your-redis.upstash.io",
   UPSTASH_REDIS_REST_TOKEN: "your_upstash_redis_token_here",
+  QSTASH_TOKEN: "your_qstash_token_here",
+  QSTASH_CURRENT_SIGNING_KEY: "your_qstash_current_signing_key_here",
+  QSTASH_NEXT_SIGNING_KEY: "your_qstash_next_signing_key_here",
   DATABASE_URL: "postgresql://postgres.[ref]:[password]@aws-0-[region].pooler.supabase.com:6543/postgres",
   TRIGGER_SECRET_KEY: "tr_dev_your_key_here",
-  NEXT_EXTERNAL_ANALYTICS_PROVIDER: "google",
+  TRIGGER_PROJECT_ID: "proj_your_project_id_here",
+  NEXT_EXTERNAL_ANALYTICS_PROVIDER: "mixpanel",
   NEXT_PUBLIC_GA_MEASUREMENT_ID: "G-your_ga_id_here",
   NEXT_PUBLIC_DATAFAST_WEBSITE_ID: "dfid_your_id_here",
   NEXT_PUBLIC_DATAFAST_DOMAIN: "yourdomain.com",
@@ -457,16 +461,51 @@ function buildEnvLines(
   }
   lines.push({ blank: true });
 
-  // ─── UPSTASH ──────────────────────────────────────────────────────────
+  // ─── BACKGROUND JOBS PROVIDER ─────────────────────────────────────────
   lines.push({
     comment:
       "==============================================================================",
   });
-  lines.push({ comment: " UPSTASH (Rate Limiting & Scheduled Tasks)" });
+  lines.push({ comment: " BACKGROUND JOBS PROVIDER (Universal Adapter)" });
   lines.push({
     comment:
       "==============================================================================",
   });
+  lines.push({
+    comment: " Provider: qstash | trigger",
+  });
+  lines.push({ key: "BACKGROUND_JOBS_PROVIDER", value: answers.backgroundJobsProvider });
+  lines.push({ blank: true });
+
+  if (answers.backgroundJobsProvider === "qstash") {
+    lines.push({ comment: " QStash — https://console.upstash.com/qstash" });
+    lines.push({ key: "QSTASH_TOKEN", value: k("QSTASH_TOKEN") });
+    lines.push({
+      key: "QSTASH_CURRENT_SIGNING_KEY",
+      value: k("QSTASH_CURRENT_SIGNING_KEY"),
+    });
+    lines.push({
+      key: "QSTASH_NEXT_SIGNING_KEY",
+      value: k("QSTASH_NEXT_SIGNING_KEY"),
+    });
+  } else {
+    lines.push({ comment: " Trigger.dev — https://cloud.trigger.dev" });
+    lines.push({ key: "TRIGGER_SECRET_KEY", value: k("TRIGGER_SECRET_KEY") });
+    lines.push({ key: "TRIGGER_PROJECT_ID", value: k("TRIGGER_PROJECT_ID") });
+  }
+  lines.push({ blank: true });
+
+  // ─── UPSTASH REDIS ────────────────────────────────────────────────────
+  lines.push({
+    comment:
+      "==============================================================================",
+  });
+  lines.push({ comment: " UPSTASH REDIS (Rate Limiting)" });
+  lines.push({
+    comment:
+      "==============================================================================",
+  });
+  lines.push({ comment: " Optional — used for rate limiting, independent of BG jobs provider" });
   lines.push({
     key: "UPSTASH_REDIS_REST_URL",
     value: k("UPSTASH_REDIS_REST_URL"),
@@ -475,12 +514,6 @@ function buildEnvLines(
     key: "UPSTASH_REDIS_REST_TOKEN",
     value: k("UPSTASH_REDIS_REST_TOKEN"),
   });
-  lines.push({ blank: true });
-  lines.push({ comment: " QStash (for scheduled background tasks)" });
-  lines.push({ comment: " Get keys from: https://console.upstash.com/qstash" });
-  lines.push({ comment: " QSTASH_TOKEN=" });
-  lines.push({ comment: " QSTASH_CURRENT_SIGNING_KEY=" });
-  lines.push({ comment: " QSTASH_NEXT_SIGNING_KEY=" });
   lines.push({ blank: true });
 
   // ─── SENTRY ───────────────────────────────────────────────────────────
@@ -499,21 +532,6 @@ function buildEnvLines(
   lines.push({ comment: " SENTRY_AUTH_TOKEN=" });
   lines.push({ comment: " SENTRY_SEND_PII=false" });
   lines.push({ comment: " NEXT_PUBLIC_SENTRY_SEND_PII=false" });
-  lines.push({ blank: true });
-
-  // ─── TRIGGER.DEV ──────────────────────────────────────────────────────
-  lines.push({
-    comment:
-      "==============================================================================",
-  });
-  lines.push({ comment: " TRIGGER.DEV (Background Jobs)" });
-  lines.push({
-    comment:
-      "==============================================================================",
-  });
-  lines.push({ comment: " Get project ID from: https://cloud.trigger.dev" });
-  lines.push({ comment: " TRIGGER_PROJECT_ID=proj_..." });
-  lines.push({ key: "TRIGGER_SECRET_KEY", value: k("TRIGGER_SECRET_KEY") });
   lines.push({ blank: true });
 
   // ─── E2E TESTING ──────────────────────────────────────────────────────

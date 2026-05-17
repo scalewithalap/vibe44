@@ -19,7 +19,12 @@ import {
   getRunCommand,
 } from "./package-manager.js";
 import type { RunResult } from "./exec.js";
-import type { PackageManager, PostSetupOptions, SetupAnswers, StepResult } from "./types.js";
+import type {
+  PackageManager,
+  PostSetupOptions,
+  SetupAnswers,
+  StepResult,
+} from "./types.js";
 import {
   DB_PUSH_FAIL,
   DB_PUSH_PROMPT,
@@ -56,7 +61,7 @@ export async function runNpmInstall(
     projectDir,
     install.command,
     install.args,
-    300_000,
+    1000_000,
     deps,
   );
 
@@ -71,10 +76,10 @@ export async function runDbPush(
   } = {},
   deps: InstallerDependencies = {},
 ): Promise<StepResult[]> {
-  const packageManager = options.packageManager ?? detectPackageManager(projectDir);
-  const shouldPush = (options.assumeYes ?? false)
-    ? true
-    : await confirmDbPush(deps);
+  const packageManager =
+    options.packageManager ?? detectPackageManager(projectDir);
+  const shouldPush =
+    (options.assumeYes ?? false) ? true : await confirmDbPush(deps);
 
   if (!shouldPush) {
     return [
@@ -143,7 +148,8 @@ export async function runPostSetup(
   options: PostSetupOptions,
   deps: InstallerDependencies = {},
 ): Promise<StepResult[]> {
-  const packageManager = options.packageManager ?? detectPackageManager(projectDir);
+  const packageManager =
+    options.packageManager ?? detectPackageManager(projectDir);
   const results: StepResult[] = [];
 
   if (!options.skipInstall) {
@@ -269,6 +275,7 @@ function maybeRenderSummary(
       paymentProvider: answers.paymentProvider,
       aiProvider: answers.aiProvider,
       emailProvider: answers.emailProvider,
+      backgroundJobsProvider: answers.backgroundJobsProvider,
       orgsEnabled: answers.orgsEnabled,
       voiceEnabled: answers.voiceEnabled,
     }),

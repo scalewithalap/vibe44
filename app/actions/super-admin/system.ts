@@ -10,6 +10,10 @@ import { getTranslations } from "next-intl/server";
 import { config } from "@/lib/config";
 import type { ActionResult } from "@/lib/types/action-result";
 import { requireAdmin } from "./_shared";
+import {
+  getBackgroundJobsProviderType,
+  isBackgroundJobsEnabled,
+} from "@/lib/jobs";
 
 /** QStash API endpoint for message publishing. */
 const QSTASH_PUBLISH_URL = "https://qstash.upstash.io/v2/publish";
@@ -31,7 +35,7 @@ export async function getSystemHealthAction(): Promise<
       database: { status: string; latencyMs?: number; message?: string };
       redis: { status: string; latencyMs?: number; message?: string };
       paymentProvider: { status: string; message?: string };
-      qstash: { status: string; message?: string };
+      backgroundJobs: { status: string; message?: string };
     };
   }>
 > {
@@ -58,7 +62,8 @@ export async function getSystemHealthAction(): Promise<
 // =============================================================================
 
 /**
- * Manually trigger credit usage reset via QStash.
+ * Manually trigger credit usage reset via the active background jobs provider.
+ * Supports QStash (HTTP publish) and Trigger.dev (direct handler call).
  * Useful for testing or emergency resets.
  */
 export async function triggerUsageResetAction(): Promise<
@@ -71,48 +76,67 @@ export async function triggerUsageResetAction(): Promise<
       return adminCheck;
     }
 
-    // Check if QStash is configured
-    if (!process.env.QSTASH_TOKEN) {
+    const provider = getBackgroundJobsProviderType();
+
+    // Check if background jobs are configured
+    if (!isBackgroundJobsEnabled()) {
       return {
         success: false,
         error: t("qstashNotConfigured"),
       };
     }
 
-    // Publish message to QStash
-    const response = await fetch(QSTASH_PUBLISH_URL, {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${process.env.QSTASH_TOKEN}`,
-        "Content-Type": "application/json",
-        "Upstash-Forward-Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        url: `${config.app.url}/api/qstash`,
-        body: JSON.stringify({ type: "reset-usage" }),
-      }),
-    });
+    if (provider === "qstash") {
+      // Publish message to QStash
+      const response = await fetch(QSTASH_PUBLISH_URL, {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${process.env.QSTASH_TOKEN}`,
+          "Content-Type": "application/json",
+          "Upstash-Forward-Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          url: `${config.app.url}/api/qstash`,
+          body: JSON.stringify({ type: "reset-usage" }),
+        }),
+      });
 
-    if (!response.ok) {
-      const errorText = await response.text();
-      console.error("[triggerUsageResetAction] QStash error:", errorText);
-      return {
-        success: false,
-        error: t("qstashError", { status: response.status }),
-      };
+      if (!response.ok) {
+        const errorText = await response.text();
+        console.error("[triggerUsageResetAction] QStash error:", errorText);
+        return {
+          success: false,
+          error: t("qstashError", { status: response.status }),
+        };
+      }
+
+      const result = await response.json();
+
+      await logActivity({
+        userId: adminCheck.userId,
+        action: "usage_reset_triggered",
+        description: "Manually triggered credit usage reset via QStash",
+        metadata: { messageId: result.messageId, provider },
+      });
+
+      return { success: true, data: { messageId: result.messageId } };
     }
 
-    const result = await response.json();
+    // For Trigger.dev: directly call the shared handler
+    const { handleResetUsage } = await import("@/lib/jobs/handlers/reset-usage");
+    const result = await handleResetUsage({ type: "reset-usage" });
 
-    // Log activity
     await logActivity({
       userId: adminCheck.userId,
       action: "usage_reset_triggered",
-      description: "Manually triggered credit usage reset",
-      metadata: { messageId: result.messageId },
+      description: "Manually triggered credit usage reset via Trigger.dev",
+      metadata: { result: result.message, provider },
     });
 
-    return { success: true, data: { messageId: result.messageId } };
+    return {
+      success: true,
+      data: { messageId: `direct-${Date.now()}` },
+    };
   } catch (error) {
     console.error("[triggerUsageResetAction] Error:", error);
     return { success: false, error: t("resetUsageError") };

@@ -1,21 +1,15 @@
 /**
  * =============================================================================
- * TRIGGER.DEV — CLEANUP SESSIONS
+ * TRIGGER.DEV WRAPPER — CLEANUP SESSIONS
  * =============================================================================
  *
- * Daily scheduled task that cleans up stale data:
- * - Deletes activity logs older than 90 days
- * - Revokes expired API keys
- *
- * Mirrors: lib/qstash/handlers/cleanup-sessions.ts
+ * Thin Trigger.dev-specific wrapper. Business logic lives in lib/jobs/handlers/.
  * Schedule: Daily at midnight UTC
  * =============================================================================
  */
 
 import { schedules, logger } from "@trigger.dev/sdk";
-import { db } from "@/lib/db";
-import { activityLogs, apiKeys } from "@/lib/db/schema";
-import { lt, and, eq } from "drizzle-orm";
+import { handleCleanupSessions } from "@/lib/jobs/handlers/cleanup-sessions";
 
 /**
  * Cleanup Sessions Task.
@@ -28,33 +22,8 @@ export const cleanupSessionsTask = schedules.task({
     maxAttempts: 2,
   },
   run: async () => {
-    const logRetentionDays = 90;
-    const stats = { logsDeleted: 0, keysRevoked: 0 };
-
-    // Calculate cutoff dates
-    const logCutoff = new Date();
-    logCutoff.setDate(logCutoff.getDate() - logRetentionDays);
-    const now = new Date();
-
-    // Delete old activity logs
-    const deletedLogs = await db
-      .delete(activityLogs)
-      .where(lt(activityLogs.createdAt, logCutoff))
-      .returning({ id: activityLogs.id });
-
-    stats.logsDeleted = deletedLogs.length;
-
-    // Revoke expired API keys
-    const revokedKeys = await db
-      .update(apiKeys)
-      .set({ isActive: false })
-      .where(and(eq(apiKeys.isActive, true), lt(apiKeys.expiresAt, now)))
-      .returning({ id: apiKeys.id });
-
-    stats.keysRevoked = revokedKeys.length;
-
-    logger.info("Cleanup complete", stats);
-
-    return stats;
+    const result = await handleCleanupSessions({ type: "cleanup-sessions" });
+    logger.info("Cleanup complete", { message: result.message });
+    return result;
   },
 });

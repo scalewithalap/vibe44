@@ -432,24 +432,25 @@ while (attempts < 3) {
 }
 ```
 
-## 📋 Background Jobs
+## 📋 Background Jobs (Universal Adapter)
 
-### Trigger.dev
+Vibe44 features a Universal Background Jobs Adapter that decouples background job handlers and cron triggers from the specific runtime/queue transport provider. The active provider is determined by the `BACKGROUND_JOBS_PROVIDER` environment variable (`qstash` or `trigger`).
 
-```
-trigger/
-├── trial-expiring.ts         # 3-day pre-expiry notification
-├── subscription-reminder.ts  # Renewal reminder
-└── email-digest.ts           # Weekly digest
-```
+### Shared Job Handler Layer
 
-### QStash (Alternative)
+All core business logic and background tasks are unified in `lib/jobs/`. Providers act strictly as transport delegates:
+- **`lib/jobs/`**: Central location for the actual background tasks (session cleanup, WebAuthn challenge purges, trial reminders, usage resets, weekly digests).
+- **No Business Logic Duplication**: Provider-specific folders (`lib/qstash/` and `lib/trigger/`) contain ONLY thin wrappers that invoke the unified `lib/jobs/` handlers.
 
-```
-app/api/qstash/route.ts       # Signed receiver and task router
-lib/qstash/receiver.ts        # Upstash Receiver signature verification
-lib/qstash/handlers/          # Trial, subscription, cleanup, digest handlers
-```
+### Transport Adapters
+
+1. **QStash (Upstash)**
+   - **Ingress Endpoint**: `/api/qstash/route.ts` - parses and verifies Upstash webhook signatures in production.
+   - **Dispatcher**: Enqueues and schedules jobs using the QStash HTTP client.
+
+2. **Trigger.dev (v4)**
+   - **Runner**: Runs tasks asynchronously via the Trigger.dev v4 framework.
+   - **Local Dev**: Connects using `npx trigger.dev dev` alongside your local Next.js development server.
 
 ### Safeguards
 

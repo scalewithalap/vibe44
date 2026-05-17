@@ -406,10 +406,11 @@ Every technology choice is strategic:
 | **Payments**    | Universal Adapter                                           | Strategy Pattern — 5 providers. Swap via env var.                                                                                                 |
 | **Email**       | Universal Adapter (SendGrid, Resend, Postmark, Brevo)       | Validated provider keys, SDK-backed adapters, configured-key fallback, and 13 i18n-ready React Email templates.                                   |
 | **AI**          | Universal Adapter (Gemini, OpenAI, Anthropic, DeepSeek)     | Validated `AI_PROVIDER` / `EMBEDDING_PROVIDER` factories. Streaming, intent, structured output, and provider-scoped key gates.                    |
+| **Background Jobs** | QStash / Trigger.dev Adapter                            | Swappable background jobs adapter (`BACKGROUND_JOBS_PROVIDER=qstash|trigger`). Run either provider without code changes.                              |
 | **Embeddings**  | `gemini-embedding-2-preview`                                | 3072-dim vectors in PostgreSQL. No separate vector DB. Cosine similarity.                                                                         |
 | **Voice**       | ElevenLabs + Murf AI + Web Audio API                        | High-quality TTS via both providers; STT requires ElevenLabs.                                                                                     |
 | **Queue**       | Upstash QStash + Trigger.dev                                | QStash verifies signed ingress at `/api/qstash`; Trigger.dev handles configured scheduled jobs and retries.                                       |
-| **Analytics**   | Universal Adapter (9 providers)                             | DataFast, GA4, Mixpanel, PostHog, Plausible, Pirsch, Umami, Vercel Analytics, and Vemetric run only after analytics consent and CSP allowlisting. |
+| **Analytics**   | Universal Adapter (9 providers)                             | Mixpanel (default), DataFast, GA4, PostHog, Plausible, Pirsch, Umami, Vercel Analytics, and Vemetric run only after consent.                      |
 | **Rate Limit**  | Upstash Redis                                               | Edge-compatible. Sub-ms latency. Sliding window. Circuit breaker.                                                                                 |
 | **i18n**        | next-intl (EN/ES/FR)                                        | Cookie-based locale switcher. 14 sub-modules. Global translation values via `i18n.ts`. Automated discrepancy detection.                           |
 | **Performance** | RSC boundaries + explicit projections + lazy client bundles | Stable Next.js config, parallel Promise.all() reads, bounded list queries, LazyMotion, hydration-stable ChartContainer, fixed image ratios.       |
@@ -438,7 +439,7 @@ Service accounts needed:
 | **Analytics**         | ⚡ For analytics | DataFast, GA4, PostHog, Mixpanel, Umami, or Vercel IDs            | ✅ Free tiers       |
 | **Upstash**           | ⚡ For speed     | `UPSTASH_REDIS_REST_URL` + `QSTASH_TOKEN`                         | ✅ Free (10K/day)   |
 | **Monitoring**        | ⚡ For errors    | `SENTRY_DSN`                                                      | ✅ Free (5K events) |
-| **Background Jobs**   | ⚡ For tasks     | `TRIGGER_SECRET_KEY`                                              | ✅ Free (Unlimited) |
+| **Background Jobs**   | ⚡ For tasks     | QStash keys or Trigger.dev credentials                            | ✅ Free tiers       |
 
 > 💡 Only Supabase is required to start. Everything else degrades gracefully — features simply disable without credentials.
 
@@ -454,14 +455,6 @@ The wizard runs a source-controlled execution flow: preflight checks, project-sc
 
 - `.env.local` — your fully configured environment (with security secrets and `DATABASE_URL`)
 - `.env.example` — a reference copy with placeholder instructions
-
-**Skip the interactive flow with presets:**
-
-```bash
-npm run setup-wizard -- --preset indie          # Solo founder stack
-npm run setup-wizard -- --preset eu             # EU-optimized (Polar + Brevo)
-npm run setup-wizard -- --preset agency         # Full-featured (OpenAI + voice)
-```
 
 **Import keys from an existing environment:**
 
@@ -666,7 +659,7 @@ Edit this file → entire app updates. Header logo to email footer. No search-an
 | **i18n (Internationalization)** | ✅ 3 locales + 14 modules                                       | ❌ N/A            | ✅ Built-in              | ❌ N/A     |
 | **OWASP Top 10 Compliance**     | ✅ Full (2025 edition)                                          | ❌ N/A            | ❌ N/A                   | ❌ N/A     |
 | **Newsletter System**           | ✅ Built-in + source tracking                                   | ❌ N/A            | ❌ N/A                   | ❌ N/A     |
-| **Background Jobs**             | ✅ QStash + Trigger.dev                                         | ❌ N/A            | ✅ trigger.dev           | ❌ N/A     |
+| **Background Jobs**             | ✅ Swappable (QStash / Trigger.dev)                             | ❌ N/A            | ✅ trigger.dev           | ❌ N/A     |
 | **In-App Notifications**        | ⚠️ Coming Soon                                                  | ❌ N/A            | ✅ Built-in              | ❌ N/A     |
 
 > [!NOTE]

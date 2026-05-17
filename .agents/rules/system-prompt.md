@@ -66,7 +66,7 @@ Never speculate about code you have not opened.
 - NEVER pass `defaultTranslationValues` to `NextIntlClientProvider`; use `i18n.ts` `getRequestConfig()`.
 - NEVER read `config.features.*` directly in app code; use `is[Feature]Enabled()` helpers.
 - NEVER use bare Drizzle `.select()`; project explicit columns.
-- NEVER import AI, email, payment, or voice provider SDKs directly; use factories.
+- NEVER import AI, email, payment, voice, or background-job provider SDKs directly; use factories (`lib/jobs/` for background jobs).
 - NEVER pass user-provided external redirect URLs to payment providers; use same-origin allowlisted paths.
 - NEVER trust caller-provided support `conversationId` until resolved for the effective user.
 - NEVER fetch provider-returned media URLs until they pass `sanitizeUrl()` / SSRF checks.
@@ -133,7 +133,7 @@ Security-specific routes:
 - Signed upload URLs must validate bucket/MIME/size and derive extensions from validated MIME, not filenames.
 - `impersonation-context` cookies must be HMAC-signed, expire after 1 hour, and be revalidated against current admin/target profiles before setting `x-impersonating-*`.
 - Provider media URLs, including Murf `audioFile`, must pass `sanitizeUrl()` before server fetches.
-- QStash ingress must verify Upstash signatures before task dispatch and validate the verified payload with a loose Zod object that requires `type`; extra fields belong to the individual handler.
+- QStash ingress must verify Upstash signatures before task dispatch and validate the verified payload with a loose Zod object that requires `type`; extra fields belong to the individual handler. (Applies only when `BACKGROUND_JOBS_PROVIDER=qstash`.)
 - Legal document storage uses `privacy_policy`, `terms_of_service`, `cookie_policy`, and `refund_policy`, with uniqueness on `type + locale + version`.
 
 Adapters:
@@ -143,6 +143,7 @@ Adapters:
 - Use `getAnalyticsAdapter()` and `lib/analytics/consent.ts`; never import analytics SDKs or mount analytics scripts outside `components/providers/analytics-provider.tsx`. Scripts must use `next/script`, respect `isAnalyticsEnabled()`, and wait for `hasAnalyticsConsent()`. DataFast requires both `NEXT_PUBLIC_DATAFAST_WEBSITE_ID` and `NEXT_PUBLIC_DATAFAST_DOMAIN`.
 - Use `getVoiceProvider()`; never import voice SDKs directly.
 - Murf uses `MURFAI_API_KEY`; do not introduce a second Murf key name unless the adapter and setup wizard are changed together.
+- Background jobs: use `lib/jobs/` for shared handler logic. `lib/qstash/handlers/` and `lib/trigger/handlers/` are transport-only delegates. `BACKGROUND_JOBS_PROVIDER` selects `qstash` (default) or `trigger`. Never duplicate business logic across transport layers.
 
 ## Performance Constraints
 

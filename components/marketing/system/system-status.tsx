@@ -52,7 +52,7 @@ interface HealthResponse {
     database: DependencyStatus;
     redis: DependencyStatus;
     paymentProvider: DependencyStatus;
-    qstash: DependencyStatus;
+    backgroundJobs: DependencyStatus;
   };
 }
 
@@ -254,8 +254,8 @@ export function SystemStatus() {
           icon={<Clock className="w-5 h-5" />}
           title={t("services.queue")}
           description={t("services.queueDesc")}
-          status={data?.dependencies?.qstash.status}
-          latency={data?.dependencies?.qstash.latencyMs}
+          status={data?.dependencies?.backgroundJobs.status}
+          latency={data?.dependencies?.backgroundJobs.latencyMs}
           variants={item}
           tMetrics={{
             daysAgo: t("metrics.daysAgo"),

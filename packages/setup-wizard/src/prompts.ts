@@ -25,6 +25,7 @@ import type {
   EmailProvider,
   VoiceProvider,
   AnalyticsProvider,
+  BackgroundJobsProvider,
 } from "./types.js";
 import { CancelError } from "./errors.js";
 import { validateApiKeys } from "./validator.js";
@@ -50,10 +51,13 @@ import {
   VOICE_PROVIDER_MSG,
   VOICE_PROVIDERS,
   VOICE_ENABLED_NOTE,
+  BACKGROUND_JOBS_PROVIDER_MSG,
+  BACKGROUND_JOBS_PROVIDERS,
   API_KEY_SKIP_HINT,
   VALIDATION_PASS,
   VALIDATION_WARN,
   apiKeyLabel,
+  apiKeyOptionalLabel,
   stepHeader,
   keyProgress,
 } from "./messages.js";
@@ -68,6 +72,7 @@ export type {
   EmailProvider,
   VoiceProvider,
   AnalyticsProvider,
+  BackgroundJobsProvider,
 };
 
 // =============================================================================
@@ -84,7 +89,8 @@ const DEFAULTS: SetupAnswers = {
   orgsEnabled: true,
   voiceEnabled: false,
   voiceProvider: "elevenlabs",
-  analyticsProvider: "google",
+  analyticsProvider: "mixpanel",
+  backgroundJobsProvider: "qstash",
   apiKeys: {},
 };
 
@@ -145,6 +151,8 @@ function onCancel(): never {
 interface ApiKeyField {
   key: string;
   label: string;
+  /** If true, use p.text() instead of p.password() so the user can see the value */
+  visible?: boolean;
 }
 
 function getRequiredApiKeys(
@@ -154,6 +162,7 @@ function getRequiredApiKeys(
   voice: boolean,
   voiceProvider: VoiceProvider,
   analytics: AnalyticsProvider,
+  backgroundJobs: BackgroundJobsProvider,
 ): ApiKeyField[] {
   const fields: ApiKeyField[] = [];
 
@@ -162,6 +171,7 @@ function getRequiredApiKeys(
     {
       key: "NEXT_PUBLIC_SUPABASE_URL",
       label: apiKeyLabel("NEXT_PUBLIC_SUPABASE_URL"),
+      visible: true,
     },
     {
       key: "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY",
@@ -172,7 +182,7 @@ function getRequiredApiKeys(
 
   // Always: Database
   fields.push(
-    { key: "DATABASE_URL", label: apiKeyLabel("DATABASE_URL") },
+    { key: "DATABASE_URL", label: apiKeyLabel("DATABASE_URL"), visible: true },
   );
 
   // Conditional: Payment
@@ -359,20 +369,36 @@ function getRequiredApiKeys(
       break;
   }
 
-  // Optional: Trigger.dev
-  fields.push(
-    { key: "TRIGGER_SECRET_KEY", label: apiKeyLabel("TRIGGER_SECRET_KEY") },
-  );
+  // Conditional: Background Jobs Provider
+  if (backgroundJobs === "qstash") {
+    fields.push(
+      { key: "QSTASH_TOKEN", label: apiKeyLabel("QSTASH_TOKEN") },
+      {
+        key: "QSTASH_CURRENT_SIGNING_KEY",
+        label: apiKeyLabel("QSTASH_CURRENT_SIGNING_KEY"),
+      },
+      {
+        key: "QSTASH_NEXT_SIGNING_KEY",
+        label: apiKeyLabel("QSTASH_NEXT_SIGNING_KEY"),
+      },
+    );
+  } else if (backgroundJobs === "trigger") {
+    fields.push(
+      { key: "TRIGGER_SECRET_KEY", label: apiKeyLabel("TRIGGER_SECRET_KEY") },
+      { key: "TRIGGER_PROJECT_ID", label: apiKeyLabel("TRIGGER_PROJECT_ID"), visible: true },
+    );
+  }
 
-  // Always: Upstash
+  // Optional: Upstash Redis (for rate limiting — independent of BG jobs choice)
   fields.push(
     {
       key: "UPSTASH_REDIS_REST_URL",
-      label: apiKeyLabel("UPSTASH_REDIS_REST_URL"),
+      label: apiKeyOptionalLabel("UPSTASH_REDIS_REST_URL"),
+      visible: true,
     },
     {
       key: "UPSTASH_REDIS_REST_TOKEN",
-      label: apiKeyLabel("UPSTASH_REDIS_REST_TOKEN"),
+      label: apiKeyOptionalLabel("UPSTASH_REDIS_REST_TOKEN"),
     },
   );
 
@@ -476,6 +502,7 @@ export async function runPrompts(
     orgsEnabled: boolean;
     voiceEnabled: boolean;
     voiceProvider: VoiceProvider;
+    backgroundJobsProvider: BackgroundJobsProvider;
   };
 
   if (resumeGroups >= 2 && resumeFrom) {
@@ -488,6 +515,7 @@ export async function runPrompts(
       orgsEnabled: resumeFrom.orgsEnabled ?? DEFAULTS.orgsEnabled,
       voiceEnabled: resumeFrom.voiceEnabled ?? DEFAULTS.voiceEnabled,
       voiceProvider: resumeFrom.voiceProvider ?? DEFAULTS.voiceProvider,
+      backgroundJobsProvider: resumeFrom.backgroundJobsProvider ?? DEFAULTS.backgroundJobsProvider,
     };
     p.log.info(
       `Restored: ${infraResult.paymentProvider} / ${infraResult.aiProvider} / ${infraResult.emailProvider}`,
@@ -519,7 +547,7 @@ export async function runPrompts(
           p.select({
             message: ANALYTICS_PROVIDER_MSG,
             options: [...ANALYTICS_PROVIDERS],
-            initialValue: "google" as AnalyticsProvider,
+            initialValue: "mixpanel" as AnalyticsProvider,
           }),
         orgsEnabled: () =>
           p.confirm({
@@ -539,6 +567,12 @@ export async function runPrompts(
                 initialValue: "elevenlabs" as VoiceProvider,
               })
             : Promise.resolve("elevenlabs" as VoiceProvider),
+        backgroundJobsProvider: () =>
+          p.select({
+            message: BACKGROUND_JOBS_PROVIDER_MSG,
+            options: [...BACKGROUND_JOBS_PROVIDERS],
+            initialValue: "qstash" as BackgroundJobsProvider,
+          }),
       },
       { onCancel },
     );
@@ -551,6 +585,7 @@ export async function runPrompts(
       orgsEnabled: infra.orgsEnabled as boolean,
       voiceEnabled: infra.voiceEnabled as boolean,
       voiceProvider: infra.voiceProvider as VoiceProvider,
+      backgroundJobsProvider: infra.backgroundJobsProvider as BackgroundJobsProvider,
     };
 
     // Show contextual notes
@@ -576,6 +611,7 @@ export async function runPrompts(
     infraResult.voiceEnabled,
     infraResult.voiceProvider,
     infraResult.analyticsProvider,
+    infraResult.backgroundJobsProvider,
   );
 
   p.log.info(`Enter your API keys. ${API_KEY_SKIP_HINT}`);
@@ -585,10 +621,19 @@ export async function runPrompts(
 
   for (let i = 0; i < requiredKeys.length; i++) {
     const field = requiredKeys[i];
-    const value = await p.password({
-      message: keyProgress(i + 1, totalKeys, field.label),
-      mask: "*",
-    });
+
+    // Use p.text() for visible (non-secret) fields so the user can see what
+    // they type — prevents terminal buffer leaks from prior prompts.
+    const value = field.visible
+      ? await p.text({
+          message: keyProgress(i + 1, totalKeys, field.label),
+          placeholder: "Press Enter to skip",
+          defaultValue: "",
+        })
+      : await p.password({
+          message: keyProgress(i + 1, totalKeys, field.label),
+          mask: "*",
+        });
 
     if (p.isCancel(value)) {
       throw new CancelError();
@@ -629,6 +674,7 @@ export async function runPrompts(
     orgsEnabled: infraResult.orgsEnabled,
     voiceEnabled: infraResult.voiceEnabled,
     voiceProvider: infraResult.voiceProvider,
+    backgroundJobsProvider: infraResult.backgroundJobsProvider,
     apiKeys,
   };
 }

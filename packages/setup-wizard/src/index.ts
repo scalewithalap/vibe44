@@ -21,7 +21,6 @@ import {
   ENV_CONFLICT_MSG,
   ENV_CONFLICT_OPTIONS,
   RESUME_CLEARED,
-  RESUME_FOUND_MSG,
 } from "./messages.js";
 import type { ConflictAction } from "./messages.js";
 import { runPrompts } from "./prompts.js";
@@ -35,7 +34,6 @@ import {
 import { runPostSetup } from "./installer.js";
 import { CancelError, SetupWizardError } from "./errors.js";
 import { clearCheckpoint, hasCheckpoint, loadCheckpoint, saveCheckpoint } from "./state.js";
-import { applyPreset, formatPresetHelp, getPreset, getPresetNames } from "./presets.js";
 import { parseEnvFile } from "./env-parser.js";
 import { ensureGeneratedSecrets } from "./secrets.js";
 import { runPreflight } from "./preflight.js";
@@ -63,9 +61,7 @@ program
   .option("--resume", "Resume from a previous interrupted session")
   .option("--reset", "Clear saved setup state for this project before starting")
   .option("--debug", "Show extra command diagnostics")
-  .option("--preset <name>", `Use a preset configuration (${getPresetNames().join(", ")})`)
   .option("--from-env <path>", "Import API keys from an existing .env file")
-  .addHelpText("after", `\nAvailable presets:\n${formatPresetHelp()}`)
   .action(
     async (
       projectNameArg: string | undefined,
@@ -80,7 +76,6 @@ program
         resume?: boolean;
         reset?: boolean;
         debug?: boolean;
-        preset?: string;
         fromEnv?: string;
       },
     ) => {
@@ -95,7 +90,6 @@ program
           p.log.info(RESUME_CLEARED);
         }
 
-        validatePresetOption(options.preset);
         const importedKeys = loadImportedKeys(options.fromEnv);
 
         const preflight = runPreflight(projectDir, {
@@ -170,7 +164,8 @@ program
             failures,
           });
           renderFailures(failures);
-          process.exitCode = 1;
+          // Don't set process.exitCode = 1 here — env files were written
+          // successfully. Install can be retried manually with `npm install`.
           return;
         }
 
@@ -196,17 +191,6 @@ program
   );
 
 program.parse();
-
-function validatePresetOption(presetName: string | undefined): void {
-  if (!presetName) return;
-  if (getPreset(presetName)) return;
-
-  throw new SetupWizardError(
-    `Unknown preset "${presetName}".`,
-    "UNKNOWN_PRESET",
-    `Available presets: ${getPresetNames().join(", ")}`,
-  );
-}
 
 function loadImportedKeys(fromEnv: string | undefined): Record<string, string> {
   if (!fromEnv) return {};
@@ -236,6 +220,15 @@ async function resolveResumeState(
 }> {
   if (!hasCheckpoint(projectDir)) return { resumeGroups: 0 };
 
+  // Only offer resume when the user explicitly asks for it with --resume.
+  // Auto-clear stale checkpoints to prevent old session data from leaking
+  // into fresh wizard runs.
+  if (!resumeRequested && !assumeYes) {
+    clearCheckpoint(projectDir);
+    p.log.info(RESUME_CLEARED);
+    return { resumeGroups: 0 };
+  }
+
   const checkpoint = loadCheckpoint(projectDir);
   if (!checkpoint) return { resumeGroups: 0 };
 
@@ -249,21 +242,8 @@ async function resolveResumeState(
     };
   }
 
-  const shouldResume = await p.confirm({
-    message: RESUME_FOUND_MSG,
-    initialValue: true,
-  });
-
-  if (p.isCancel(shouldResume)) throw new CancelError();
-  if (shouldResume) {
-    return {
-      resumeFrom: checkpoint.partialAnswers,
-      resumeGroups: checkpoint.completedGroups,
-    };
-  }
-
+  // Unreachable due to early return above, but kept for safety.
   clearCheckpoint(projectDir);
-  p.log.info(RESUME_CLEARED);
   return { resumeGroups: 0 };
 }
 
@@ -273,28 +253,12 @@ async function collectAnswers(
   options: {
     yes?: boolean;
     skipValidation?: boolean;
-    preset?: string;
   },
   resume: {
     resumeFrom?: Partial<SetupAnswers>;
     resumeGroups: number;
   },
 ): Promise<SetupAnswers> {
-  if (options.preset) {
-    const preset = getPreset(options.preset)!;
-    const projectName = projectNameArg ?? "my-saas";
-    const displayName = projectName
-      .split("-")
-      .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-      .join(" ");
-
-    p.log.info(
-      `Using preset: ${preset.label} (${preset.paymentProvider}/${preset.aiProvider}/${preset.emailProvider})`,
-    );
-
-    return applyPreset(preset, projectName, displayName, "support@example.com");
-  }
-
   return runPrompts(projectNameArg, {
     useDefaults: options.yes,
     skipValidation: options.skipValidation,

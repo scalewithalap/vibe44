@@ -34,7 +34,7 @@ const DetailedHealthResponseSchema = PublicHealthResponseSchema.extend({
     database: DependencyStatusSchema,
     redis: DependencyStatusSchema,
     paymentProvider: DependencyStatusSchema,
-    qstash: DependencyStatusSchema,
+    backgroundJobs: DependencyStatusSchema,
   }),
 });
 

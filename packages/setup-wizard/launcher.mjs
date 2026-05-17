@@ -18,7 +18,6 @@ const BOOLEAN_NPM_FLAGS = new Map([
 ]);
 
 const VALUE_NPM_FLAGS = new Map([
-  ["npm_config_preset", "--preset"],
   ["npm_config_from_env", "--from-env"],
 ]);
 

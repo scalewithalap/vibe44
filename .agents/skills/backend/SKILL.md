@@ -92,8 +92,7 @@ residual_risk: unverified provider/dashboard/network behavior
 | Email      | Universal Adapter       | 4 providers (strategy pattern)                   |
 | AI         | Universal Adapter       | 4 providers: Gemini, OpenAI, Anthropic, DeepSeek |
 | Voice      | Universal Adapter       | TTS via ElevenLabs/Murf; STT requires ElevenLabs |
-| Queue      | Upstash QStash          | Background jobs, scheduled tasks                 |
-| Tasks      | Trigger.dev v4          | Cron jobs, retries, observability                |
+| Background | Universal Adapter       | Swappable background jobs (QStash or Trigger.dev) |
 | Rate Limit | Upstash Redis           | Edge rate limiting, circuit breaker              |
 | Monitoring | Sentry                  | Error tracking, APM, session replay              |
 | Analytics  | Universal Adapter       | 9 providers (strategy pattern)                   |
@@ -183,8 +182,9 @@ lib/
 ├── invoices/             # PDF generation & invoice logic
 ├── legal-generator/      # AI legal docs
 ├── payments/             # index.ts (factory), types.ts, db-sync.ts, utils.ts, providers/
-├── qstash/               # QStash background jobs
-├── trigger/              # Trigger.dev background jobs
+├── jobs/                 # Universal Background Jobs (shared business logic)
+├── qstash/               # QStash background jobs adapter
+├── trigger/              # Trigger.dev background jobs adapter
 ├── ratelimit/            # Tier-based limits + circuit breaker
 ├── realtime/             # broadcast.ts (Supabase Realtime)
 ├── rpc/                  # oRPC server, router, client, routers/
@@ -518,7 +518,7 @@ const TIER_LIMITS = {
 
 ## Analytics (Universal Adapter)
 
-**9 Providers:** DataFast, GA4, Mixpanel, PostHog, Plausible, Pirsch, Umami, Vercel, Vemetric
+**9 Providers:** DataFast, GA4, Mixpanel (default), PostHog, Plausible, Pirsch, Umami, Vercel, Vemetric
 
 **Switch:** `NEXT_EXTERNAL_ANALYTICS_PROVIDER` env var. `getAnalyticsAdapter()` stays SSR-safe and consent-aware; client SDKs/scripts run only after `isAnalyticsEnabled()` and `hasAnalyticsConsent()` both pass.
 
@@ -692,7 +692,7 @@ NEXT_PUBLIC_APP_URL
 #     EMBEDDING_PROVIDER="gemini"|"openai" (required for Anthropic/DeepSeek)
 # Voice: ELEVENLABS_API_KEY
 # Rate Limiting: UPSTASH_REDIS_REST_URL, UPSTASH_REDIS_REST_TOKEN
-# Background Jobs: QSTASH_TOKEN + signing keys
+# Background Jobs: BACKGROUND_JOBS_PROVIDER="qstash"|"trigger", QSTASH_TOKEN/keys or TRIGGER_PROJECT_ID/SECRET_KEY
 # Monitoring: SENTRY_DSN, NEXT_PUBLIC_SENTRY_DSN
 # Analytics: NEXT_EXTERNAL_ANALYTICS_PROVIDER, provider-specific public keys
 #            DataFast requires NEXT_PUBLIC_DATAFAST_WEBSITE_ID + NEXT_PUBLIC_DATAFAST_DOMAIN

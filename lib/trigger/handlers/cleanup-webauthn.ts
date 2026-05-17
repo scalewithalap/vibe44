@@ -1,19 +1,15 @@
 /**
  * =============================================================================
- * TRIGGER.DEV — CLEANUP WEBAUTHN CHALLENGES
+ * TRIGGER.DEV WRAPPER — CLEANUP WEBAUTHN CHALLENGES
  * =============================================================================
  *
- * Hourly scheduled task that cleans up expired WebAuthn challenges.
- * Challenges have a 5-minute TTL and become inert after expiry.
- *
- * Mirrors: lib/qstash/handlers/cleanup-webauthn.ts
+ * Thin Trigger.dev-specific wrapper. Business logic lives in lib/jobs/handlers/.
  * Schedule: Hourly at minute 0
  * =============================================================================
  */
 
 import { schedules, logger } from "@trigger.dev/sdk";
-import { db } from "@/lib/db";
-import { sql } from "drizzle-orm";
+import { handleCleanupWebauthn } from "@/lib/jobs/handlers/cleanup-webauthn";
 
 /**
  * Cleanup WebAuthn Challenges Task.
@@ -26,10 +22,8 @@ export const cleanupWebauthnTask = schedules.task({
     maxAttempts: 2,
   },
   run: async () => {
-    await db.execute(sql`SELECT cleanup_expired_webauthn_challenges()`);
-
+    const result = await handleCleanupWebauthn();
     logger.info("Expired WebAuthn challenges cleaned up");
-
-    return { success: true };
+    return result;
   },
 });

@@ -18,6 +18,7 @@
 import { db } from "@/lib/db";
 import { sql } from "drizzle-orm";
 import { getPaymentProviderReadiness } from "@/lib/payments/readiness";
+import { getBackgroundJobsProviderType } from "@/lib/jobs";
 
 // =============================================================================
 // TYPES
@@ -49,7 +50,7 @@ export interface SystemHealth {
     database: DependencyStatus;
     redis: DependencyStatus;
     paymentProvider: DependencyStatus;
-    qstash: DependencyStatus;
+    backgroundJobs: DependencyStatus;
   };
 }
 
@@ -152,28 +153,53 @@ export async function checkPaymentProvider(): Promise<DependencyStatus> {
 }
 
 /**
- * Check QStash configuration.
+ * Check background jobs provider configuration.
+ * Checks the active provider (QStash or Trigger.dev) based on BACKGROUND_JOBS_PROVIDER.
  */
-export async function checkQStash(): Promise<DependencyStatus> {
-  if (!process.env.QSTASH_TOKEN) {
+export async function checkBackgroundJobs(): Promise<DependencyStatus> {
+  const provider = getBackgroundJobsProviderType();
+
+  if (provider === "qstash") {
+    if (!process.env.QSTASH_TOKEN) {
+      return {
+        status: "degraded",
+        message: "QStash not configured (background jobs disabled)",
+      };
+    }
+
+    if (
+      !process.env.QSTASH_CURRENT_SIGNING_KEY ||
+      !process.env.QSTASH_NEXT_SIGNING_KEY
+    ) {
+      return {
+        status: "degraded",
+        message: "QStash signing keys not configured",
+      };
+    }
+
     return {
-      status: "degraded",
-      message: "QStash not configured (cron jobs disabled)",
+      status: "healthy",
+      message: "Provider: QStash",
     };
   }
 
-  if (
-    !process.env.QSTASH_CURRENT_SIGNING_KEY ||
-    !process.env.QSTASH_NEXT_SIGNING_KEY
-  ) {
+  if (provider === "trigger") {
+    if (!process.env.TRIGGER_SECRET_KEY) {
+      return {
+        status: "degraded",
+        message: "Trigger.dev not configured (background jobs disabled)",
+      };
+    }
+
     return {
-      status: "degraded",
-      message: "QStash signing keys not configured",
+      status: "healthy",
+      message: "Provider: Trigger.dev",
     };
   }
 
   return {
-    status: "healthy",
+    status: "degraded",
+    message: `Unknown background jobs provider: ${provider}`,
   };
 }
 
@@ -193,14 +219,14 @@ export async function getSystemHealth(): Promise<SystemHealth> {
   }
 
   // Run all checks in parallel
-  const [database, redis, paymentProvider, qstash] = await Promise.all([
+  const [database, redis, paymentProvider, backgroundJobs] = await Promise.all([
     checkDatabase(),
     checkRedis(),
     checkPaymentProvider(),
-    checkQStash(),
+    checkBackgroundJobs(),
   ]);
 
-  const dependencies = { database, redis, paymentProvider, qstash };
+  const dependencies = { database, redis, paymentProvider, backgroundJobs };
 
   // Determine overall status
   const statuses = Object.values(dependencies).map((d) => d.status);

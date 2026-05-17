@@ -25,8 +25,8 @@ The wizard runs a preflight-first prompt flow powered by [@clack/prompts](https:
 
 1. **Preflight** - verify project writability, Node.js `>=20`, package-manager detection, `.env.local` conflict status, and Supabase config presence.
 2. **Project Identity** - project slug, display name, and support email.
-3. **Infrastructure** - payment provider (5), AI provider (4), email provider (4), organization toggle, voice toggle, and voice provider when voice is enabled.
-4. **API Keys** - only the Supabase, provider, voice, and Upstash Redis keys required by your previous choices. Keys are validated locally against provider-specific patterns.
+3. **Infrastructure** - payment provider (5), AI provider (4), email provider (4), background jobs provider (2 - QStash/Trigger.dev), organization toggle, voice toggle, and voice provider when voice is enabled.
+4. **API Keys** - only the Supabase, provider, voice, background jobs provider (QStash/Trigger.dev), and Upstash Redis keys required by your previous choices. Keys are validated locally against provider-specific patterns.
 5. **Generated Secrets** - inject `CSRF_SECRET` and `NEXT_AUTH_SECRET` when they are absent. Impersonation cookie signing can use those secrets unless `IMPERSONATION_COOKIE_SECRET` is configured separately.
 6. **Write Plan** - preview or write `.env.local`, `.env.example`, and the optional organization feature patch.
 
@@ -39,13 +39,6 @@ The wizard generates two files:
 > **Pro Tip**
 > The wizard runs in-place — no `cd` navigation is required.
 
-**Skip the interactive flow with presets:**
-
-```bash
-npm run setup-wizard -- --preset indie       # Solo founder (Stripe + Gemini + Resend)
-npm run setup-wizard -- --preset eu          # EU-optimized (Polar + Gemini + Brevo)
-npm run setup-wizard -- --preset agency      # Full-featured (Stripe + OpenAI + SendGrid + voice)
-```
 
 **Import keys from an existing environment:**
 
@@ -85,6 +78,7 @@ Everything beyond Supabase is optional. The app gracefully degrades — payments
 | AI Chat       | `AI_PROVIDER` + provider key                                     | [AI_AND_VOICE.md](../ai/AI_AND_VOICE.md)                           |
 | Voice         | `VOICE_PROVIDER` + provider key                                  | [AI_AND_VOICE.md](../ai/AI_AND_VOICE.md)                           |
 | Email         | `EMAIL_PROVIDER` + provider key                                  | [EMAIL.md](../architecture/EMAIL.md)                               |
+| Background    | `BACKGROUND_JOBS_PROVIDER` + provider key (QStash or Trigger.dev) | [BACKEND.md](../architecture/BACKEND.md)                           |
 | Rate Limiting | `UPSTASH_REDIS_REST_URL` + token                                 | [console.upstash.com](https://console.upstash.com/redis)           |
 | Analytics     | `NEXT_EXTERNAL_ANALYTICS_PROVIDER` + provider env vars + consent | [CUSTOMIZATION.md](./CUSTOMIZATION.md#analytics-universal-adapter) |
 | Errors        | `SENTRY_DSN`                                                     | [sentry.io](https://sentry.io)                                     |

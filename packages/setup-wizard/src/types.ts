@@ -26,6 +26,8 @@ export type EmailProvider = "resend" | "postmark" | "sendgrid" | "brevo";
 
 export type VoiceProvider = "elevenlabs" | "murf";
 
+export type BackgroundJobsProvider = "qstash" | "trigger";
+
 export type AnalyticsProvider =
   | "datafast"
   | "google"
@@ -96,6 +98,7 @@ export interface SetupAnswers {
   voiceEnabled: boolean;
   voiceProvider: VoiceProvider;
   analyticsProvider: AnalyticsProvider;
+  backgroundJobsProvider: BackgroundJobsProvider;
   apiKeys: Record<string, string>;
 }
 

@@ -161,6 +161,7 @@ ngrok http 3000  # All others
 | Problem              | Fix                                                                                        |
 | :------------------- | :----------------------------------------------------------------------------------------- |
 | Not loading          | Verify `NEXT_EXTERNAL_ANALYTICS_PROVIDER`, provider env vars, and stored analytics consent |
+| Mixpanel not tracking| Ensure `NEXT_PUBLIC_MIXPANEL_TOKEN` is set correctly and consent is granted                |
 | PostHog not tracking | Host URL must start with `https:`                                                          |
 | GA4 ID rejected      | Only `G-` prefix (not `UA-`)                                                               |
 | DataFast not loading | Set both `NEXT_PUBLIC_DATAFAST_WEBSITE_ID` and `NEXT_PUBLIC_DATAFAST_DOMAIN`               |
@@ -206,12 +207,14 @@ ngrok http 3000  # All others
 
 ## 📋 Background Jobs
 
-| Problem          | Fix                                           |
-| :--------------- | :-------------------------------------------- |
-| Not executing    | Add `TRIGGER_SECRET_KEY`                      |
-| Not registered   | Export from `trigger/` directory              |
-| Dev disconnected | `npx trigger.dev dev` alongside `npm run dev` |
-| Failing silently | Trigger.dev dashboard → Runs                  |
+| Problem          | Fix                                                                                                                |
+| :--------------- | :----------------------------------------------------------------------------------------------------------------- |
+| Not executing    | Ensure `BACKGROUND_JOBS_PROVIDER` is set (`qstash` or `trigger`) and correct keys are provided in `.env.local`.    |
+| QStash failures  | Verify `QSTASH_TOKEN`, current/next signing keys, and ensure webhook signature verification passes in production.  |
+| Trigger.dev fail | Verify `TRIGGER_SECRET_KEY` and `TRIGGER_PROJECT_ID` are set.                                                     |
+| Dev disconnected | For Trigger.dev: run `npx trigger.dev dev` alongside `npm run dev`. For QStash: use a local tunnel (e.g., ngrok).   |
+| Failing silently | Check your active provider's dashboard (Upstash QStash schedule history or Trigger.dev Run logs).                  |
+
 
 ---
 

@@ -75,7 +75,15 @@ export function runCommand(
     // always receive a RunResult instead of an uncaught exception.
     let proc;
     try {
-      proc = spawn(commandToRun, args, {
+      // When shell mode is required (Windows .cmd scripts), join command + args
+      // into a single string to avoid Node ≥ 24 DEP0190 deprecation warning
+      // ("Passing args to a child process with shell option true…").
+      const spawnCmd = useShell
+        ? [commandToRun, ...args].join(" ")
+        : commandToRun;
+      const spawnArgs = useShell ? [] : args;
+
+      proc = spawn(spawnCmd, spawnArgs, {
         cwd: options.cwd,
         stdio: "pipe",
         shell: useShell,

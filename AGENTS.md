@@ -21,7 +21,7 @@ Key paths:
 - `docs/architecture/` and `docs/security/` - architecture and security baselines.
 - `lib/config.ts` and `lib/config/` - app config, feature flags, pricing, products, and provider settings.
 - `lib/db/schema.ts`, `lib/db/schema/`, and `supabase/schema.sql` - Drizzle and full SQL schema truth.
-- `lib/payments/`, `lib/ai/`, `lib/email/`, `lib/voice/` - provider interfaces, factories, and implementations.
+- `lib/payments/`, `lib/ai/`, `lib/email/`, `lib/voice/`, `lib/jobs/` - provider interfaces, factories, and implementations.
 - `locales/frontend/` - user-facing translations.
 - `packages/setup-wizard/` - setup wizard package and CLI.
 - `.agents/` - project-specific agent rules, skills, workflows, and references.
@@ -89,7 +89,7 @@ node dist/index.js --dry-run --yes --skip-install --skip-db
 - Never use TypeScript `any`.
 - Never use bare Drizzle `.select()`; project explicit columns.
 - Never read `config.features.*` directly in app code; use `is[Feature]Enabled()` helpers from `lib/config/app.ts`.
-- Never import provider SDKs directly in app code. Use the factory layer: `getPaymentProvider()`, `getAIProvider()`, `getEmbeddingProvider()`, `getEmailProvider()`, and `getVoiceProvider()`.
+- Never import provider SDKs directly in app code. Use the factory layer: `getPaymentProvider()`, `getAIProvider()`, `getEmbeddingProvider()`, `getEmailProvider()`, `getVoiceProvider()`, and `getBackgroundJobsProviderType()` / `isBackgroundJobsEnabled()`.
 - Never pass user-provided external redirect URLs to payment providers. Use same-origin allowlisted return paths.
 - Never read forwarded IP headers directly. Use `getClientIp()`.
 - Never hardcode user-facing UI strings. Use `next-intl` translation keys.
@@ -104,6 +104,7 @@ node dist/index.js --dry-run --yes --skip-install --skip-db
 - Payment webhooks must claim `webhook_logs(provider, event_id)` before mutation and respect unique provider subscription/payment IDs.
 - Account deletion must go through `performAccountDeletion` from `@/lib/services/account-deletion`.
 - Provider-returned media URLs must pass SSRF checks before server-side fetches.
+- Background jobs: use `lib/jobs/` for shared business logic. `lib/qstash/` and `lib/trigger/` are transport-only wrappers. Never duplicate handler logic across providers.
 - Super-Admin aggregate logic (e.g. merging subscriptions and one-time purchases) must reside in dedicated actions (e.g., `app/actions/super-admin/transactions.ts`) guarded by `requireAdmin()`.
 
 ## Frontend Patterns

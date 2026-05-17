@@ -18,7 +18,7 @@
 | Email           | Universal Adapter (4 providers)         | Validated SendGrid, Resend, Postmark, Brevo adapters    |
 | Analytics       | Universal Adapter (9 providers)         | Consent-gated scripts/events with CSP allowlisting      |
 | Rate Limiting   | Upstash Redis                           | Edge middleware, circuit breaker                        |
-| Background      | Trigger.dev / QStash                    | Scheduled tasks, email jobs                             |
+| Background      | Universal Adapter (QStash / Trigger.dev)| Strategy pattern, swappable background jobs             |
 | Knowledge Graph | Graphify                                | AST parsed, 71.5x token reduction for AI Assistants     |
 | Styling         | Tailwind CSS v4 + shadcn/ui (57)        | OKLCH, Glassmorphism 2.0                                |
 | Motion          | `motion/react` (LazyMotion)             | Spring physics, ~15KB vs ~100KB                         |
@@ -121,8 +121,9 @@ lib/
 ├── email/                # Universal Email Adapter, templates, i18n content
 ├── invoices/             # PDF Invoice generation service
 ├── payments/             # Universal Payment Adapter (5 providers), types, utils
-├── qstash/               # Background task handlers (QStash)
-├── trigger/              # Background task handlers (Trigger.dev)
+├── jobs/                 # Universal Background Jobs (shared business logic)
+├── qstash/               # QStash transport adapter for background jobs
+├── trigger/              # Trigger.dev transport adapter for background jobs
 ├── realtime/             # Supabase Realtime broadcasting utilities
 ├── security/             # SSRF (ssrf.ts), crypto (crypto.ts), security alerts
 ├── seo/                  # Metadata generators, JSON-LD schemas

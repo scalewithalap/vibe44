@@ -247,7 +247,7 @@ export default async function AdminSystemPage() {
         <DependencyCard
           title={t("dependencies.backgroundJobs")}
           icon={Clock}
-          dependency={health.dependencies.qstash}
+          dependency={health.dependencies.backgroundJobs}
         />
       </div>
 
