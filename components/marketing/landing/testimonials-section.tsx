@@ -50,7 +50,7 @@ export function TestimonialsGrid() {
   return (
     <section
       id="testimonials"
-      className="py-24 bg-background dark:bg-destructive/10 max-w-7xl mx-auto"
+      className="py-24 bg-background max-w-7xl mx-auto"
     >
       <div className="container mx-auto px-4 md:px-8 max-w-7xl">
         <SectionHeader

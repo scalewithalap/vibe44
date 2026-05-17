@@ -6,7 +6,7 @@
  * OpenAI implementation of the AIProvider interface.
  *
  * Models:
- * - Chat: gpt-5-nano-2025-08-07 (default), overridable via OPENAI_MODEL env var
+ * - Chat: gpt-5-mini-2025-08-07 (default), overridable via OPENAI_MODEL env var
  * - Embeddings: text-embedding-3-large (3072 dimensions for pgvector compat)
  *
  * @module lib/ai/providers/openai
@@ -28,7 +28,7 @@ import { log } from "@/lib/system/logger";
 // CONFIGURATION
 // -----------------------------------------------------------------------------
 
-const DEFAULT_CHAT_MODEL = "gpt-5-nano-2025-08-07";
+const DEFAULT_CHAT_MODEL = "gpt-5-mini-2025-08-07";
 const EMBEDDING_MODEL = "text-embedding-3-large";
 const EMBEDDING_DIMENSIONS = 3072;
 

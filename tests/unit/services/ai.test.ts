@@ -483,7 +483,7 @@ describe("AI Services", () => {
         expect(result.finishReason).toBe("stop");
         expect(mockOpenAIChatCreate).toHaveBeenCalledWith(
           expect.objectContaining({
-            model: "deepseek-v4-pro",
+            model: "deepseek-v4-flash",
             max_tokens: 4096,
           }),
         );

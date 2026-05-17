@@ -32,12 +32,12 @@ Response → chat widget (Web Audio API)
 
 The AI system uses a **factory pattern** — `getAIProvider()` reads the `AI_PROVIDER` env var and returns the configured provider. All providers implement the same `AIProvider` interface: `streamChat()`, `classifyIntent()`, `generateStructuredOutput()`.
 
-| Provider  | SDK                         | Models                                                 | Embeddings           |
-| :-------- | :-------------------------- | :----------------------------------------------------- | :------------------- |
-| Gemini    | `@google/genai` v1.51.0     | `gemini-3.1-flash-lite-preview` (default)              | ✅ Built-in          |
-| OpenAI    | `openai` v6.35.0            | `gpt-4.1-nano` (default), uses `max_completion_tokens` | ✅ Built-in          |
-| Anthropic | `@anthropic-ai/sdk` v0.91.1 | `claude-sonnet-4-6` (default)                          | ❌ Requires fallback |
-| DeepSeek  | `openai` v6.35.0            | `deepseek-v4-pro` (default), uses `max_tokens`         | ❌ Requires fallback |
+| Provider  | SDK                 | Models                                                          | Embeddings           |
+| :-------- | :------------------ | :-------------------------------------------------------------- | :------------------- |
+| Gemini    | `@google/genai`     | `gemini-3.1-flash-lite-preview` (default)                       | ✅ Built-in          |
+| OpenAI    | `openai`            | `gpt-5-mini-2025-08-07` (default), uses `max_completion_tokens` | ✅ Built-in          |
+| Anthropic | `@anthropic-ai/sdk` | `claude-sonnet-4-6` (default)                                   | ❌ Requires fallback |
+| DeepSeek  | `openai`            | `deepseek-v4-flash` (default), uses `max_tokens`                | ❌ Requires fallback |
 
 > DeepSeek reuses the OpenAI SDK with `baseURL: "https://api.deepseek.com"` — zero additional dependencies.
 

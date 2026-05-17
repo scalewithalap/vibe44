@@ -81,23 +81,23 @@ residual_risk: unverified provider/dashboard/network behavior
 
 ## Core Stack
 
-| Layer      | Technology              | Purpose                                          |
-| :--------- | :---------------------- | :----------------------------------------------- |
-| Framework  | Next.js 16 (App Router) | Server Actions, RSC, Edge Runtime                |
-| Language   | Typescript 6+ (Strict)  | Zero `any`, full type coverage                   |
-| Database   | PostgreSQL (Supabase)   | RLS, Realtime, pgvector                          |
-| ORM        | Drizzle ORM             | Type-safe SQL, migrations                        |
-| Auth       | Supabase Auth           | OAuth, Magic Link, Passkeys, MFA                 |
-| Payments   | Universal Adapter       | 5 providers (strategy pattern)                   |
-| Email      | Universal Adapter       | 4 providers (strategy pattern)                   |
-| AI         | Universal Adapter       | 4 providers: Gemini, OpenAI, Anthropic, DeepSeek |
-| Voice      | Universal Adapter       | TTS via ElevenLabs/Murf; STT requires ElevenLabs |
+| Layer      | Technology              | Purpose                                           |
+| :--------- | :---------------------- | :------------------------------------------------ |
+| Framework  | Next.js 16 (App Router) | Server Actions, RSC, Edge Runtime                 |
+| Language   | Typescript 6+ (Strict)  | Zero `any`, full type coverage                    |
+| Database   | PostgreSQL (Supabase)   | RLS, Realtime, pgvector                           |
+| ORM        | Drizzle ORM             | Type-safe SQL, migrations                         |
+| Auth       | Supabase Auth           | OAuth, Magic Link, Passkeys, MFA                  |
+| Payments   | Universal Adapter       | 5 providers (strategy pattern)                    |
+| Email      | Universal Adapter       | 4 providers (strategy pattern)                    |
+| AI         | Universal Adapter       | 4 providers: Gemini, OpenAI, Anthropic, DeepSeek  |
+| Voice      | Universal Adapter       | TTS via ElevenLabs/Murf; STT requires ElevenLabs  |
 | Background | Universal Adapter       | Swappable background jobs (QStash or Trigger.dev) |
-| Rate Limit | Upstash Redis           | Edge rate limiting, circuit breaker              |
-| Monitoring | Sentry                  | Error tracking, APM, session replay              |
-| Analytics  | Universal Adapter       | 9 providers (strategy pattern)                   |
-| API Layer  | oRPC                    | Type-safe RPC (~12 endpoints)                    |
-| Validation | Zod                     | Runtime schema validation                        |
+| Rate Limit | Upstash Redis           | Edge rate limiting, circuit breaker               |
+| Monitoring | Sentry                  | Error tracking, APM, session replay               |
+| Analytics  | Universal Adapter       | 9 providers (strategy pattern)                    |
+| API Layer  | oRPC                    | Type-safe RPC (~12 endpoints)                     |
+| Validation | Zod                     | Runtime schema validation                         |
 
 ---
 
@@ -470,9 +470,9 @@ const TIER_LIMITS = {
 | Provider  | SDK                         | Default Model                   | Embeddings           |
 | :-------- | :-------------------------- | :------------------------------ | :------------------- |
 | Gemini    | `@google/genai` v1.51.0     | `gemini-3.1-flash-lite-preview` | ✅ Built-in          |
-| OpenAI    | `openai` v6.35.0            | `gpt-4.1-nano`                  | ✅ Built-in          |
+| OpenAI    | `openai` v6.35.0            | `gpt-5-mini-2025-08-07`         | ✅ Built-in          |
 | Anthropic | `@anthropic-ai/sdk` v0.91.1 | `claude-sonnet-4-6`             | ❌ Requires fallback |
-| DeepSeek  | `openai` v6.35.0            | `deepseek-v4-pro`               | ❌ Requires fallback |
+| DeepSeek  | `openai` v6.35.0            | `deepseek-v4-flash`             | ❌ Requires fallback |
 
 **Factory:** `getAIProvider()` validates `AI_PROVIDER` before SDK construction. `getEmbeddingProvider()` validates `EMBEDDING_PROVIDER` and defaults to `AI_PROVIDER` only when that provider supports embeddings. `isAIEnabled()` checks the selected provider key and returns `false` for unknown provider names.
 

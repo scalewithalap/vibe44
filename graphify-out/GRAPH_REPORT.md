@@ -1,7 +1,7 @@
 # Graph Report - vibe44-dev  (2026-05-17)
 
 ## Corpus Check
-- 680 files · ~508,872 words
+- 680 files · ~509,513 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary

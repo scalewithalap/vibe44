@@ -7,7 +7,7 @@
  * Uses the OpenAI SDK with a custom baseURL (DeepSeek API is OpenAI-compatible).
  *
  * Models:
- * - Chat: deepseek-v4-pro (default), overridable via DEEPSEEK_MODEL env var
+ * - Chat: deepseek-v4-flash (default), overridable via DEEPSEEK_MODEL env var
  * - Embeddings: NOT SUPPORTED — throws descriptive error
  *
  * NOTE: DeepSeek does not provide embedding models. Set EMBEDDING_PROVIDER
@@ -33,7 +33,7 @@ import { log } from "@/lib/system/logger";
 // -----------------------------------------------------------------------------
 
 const DEEPSEEK_BASE_URL = "https://api.deepseek.com";
-const DEFAULT_CHAT_MODEL = "deepseek-v4-pro";
+const DEFAULT_CHAT_MODEL = "deepseek-v4-flash";
 const MAX_TOKENS_DEFAULT = 4096;
 
 // -----------------------------------------------------------------------------
@@ -173,8 +173,7 @@ export class DeepSeekProvider implements AIProvider {
                   },
                   language: {
                     type: "string",
-                    description:
-                      "ISO 639-1 language code of the input message",
+                    description: "ISO 639-1 language code of the input message",
                   },
                 },
                 required: ["intent", "confidence", "language"],
@@ -189,7 +188,11 @@ export class DeepSeekProvider implements AIProvider {
       });
 
       const toolCall = response.choices[0]?.message?.tool_calls?.[0];
-      if (!toolCall || toolCall.type !== "function" || !toolCall.function?.arguments)
+      if (
+        !toolCall ||
+        toolCall.type !== "function" ||
+        !toolCall.function?.arguments
+      )
         return defaultResult;
 
       const parsed = JSON.parse(toolCall.function.arguments) as Record<
@@ -263,7 +266,11 @@ export class DeepSeekProvider implements AIProvider {
     });
 
     const toolCall = response.choices[0]?.message?.tool_calls?.[0];
-    if (!toolCall || toolCall.type !== "function" || !toolCall.function?.arguments) {
+    if (
+      !toolCall ||
+      toolCall.type !== "function" ||
+      !toolCall.function?.arguments
+    ) {
       throw new Error(
         "[DeepSeekProvider] No tool call in structured output response",
       );

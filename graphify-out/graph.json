@@ -5919,9 +5919,9 @@
     {
       "label": "testimonials-section.tsx",
       "file_type": "code",
-      "source_file": "C:\\Users\\alapp\\Desktop\\agentnative-dev\\components\\marketing\\landing\\testimonials-section.tsx",
+      "source_file": "components\\marketing\\landing\\testimonials-section.tsx",
       "source_location": "L1",
-      "id": "c_users_alapp_desktop_agentnative_dev_components_marketing_landing_testimonials_section_tsx",
+      "id": "components_marketing_landing_testimonials_section_tsx",
       "community": 215,
       "norm_label": "testimonials-section.tsx"
     },
@@ -9384,16 +9384,16 @@
     {
       "label": "deepseek.ts",
       "file_type": "code",
-      "source_file": "C:\\Users\\alapp\\Desktop\\agentnative-dev\\lib\\ai\\providers\\deepseek.ts",
+      "source_file": "lib\\ai\\providers\\deepseek.ts",
       "source_location": "L1",
-      "id": "c_users_alapp_desktop_agentnative_dev_lib_ai_providers_deepseek_ts",
+      "id": "lib_ai_providers_deepseek_ts",
       "community": 19,
       "norm_label": "deepseek.ts"
     },
     {
       "label": "DeepSeekProvider",
       "file_type": "code",
-      "source_file": "C:\\Users\\alapp\\Desktop\\agentnative-dev\\lib\\ai\\providers\\deepseek.ts",
+      "source_file": "lib\\ai\\providers\\deepseek.ts",
       "source_location": "L60",
       "id": "providers_deepseek_deepseekprovider",
       "community": 19,
@@ -9402,7 +9402,7 @@
     {
       "label": ".constructor()",
       "file_type": "code",
-      "source_file": "C:\\Users\\alapp\\Desktop\\agentnative-dev\\lib\\ai\\providers\\deepseek.ts",
+      "source_file": "lib\\ai\\providers\\deepseek.ts",
       "source_location": "L66",
       "id": "providers_deepseek_deepseekprovider_constructor",
       "community": 19,
@@ -9411,7 +9411,7 @@
     {
       "label": ".chat()",
       "file_type": "code",
-      "source_file": "C:\\Users\\alapp\\Desktop\\agentnative-dev\\lib\\ai\\providers\\deepseek.ts",
+      "source_file": "lib\\ai\\providers\\deepseek.ts",
       "source_location": "L84",
       "id": "providers_deepseek_deepseekprovider_chat",
       "community": 19,
@@ -9420,7 +9420,7 @@
     {
       "label": ".streamChat()",
       "file_type": "code",
-      "source_file": "C:\\Users\\alapp\\Desktop\\agentnative-dev\\lib\\ai\\providers\\deepseek.ts",
+      "source_file": "lib\\ai\\providers\\deepseek.ts",
       "source_location": "L109",
       "id": "providers_deepseek_deepseekprovider_streamchat",
       "community": 19,
@@ -9429,7 +9429,7 @@
     {
       "label": ".classifyIntent()",
       "file_type": "code",
-      "source_file": "C:\\Users\\alapp\\Desktop\\agentnative-dev\\lib\\ai\\providers\\deepseek.ts",
+      "source_file": "lib\\ai\\providers\\deepseek.ts",
       "source_location": "L135",
       "id": "providers_deepseek_deepseekprovider_classifyintent",
       "community": 19,
@@ -9438,8 +9438,8 @@
     {
       "label": ".generateEmbedding()",
       "file_type": "code",
-      "source_file": "C:\\Users\\alapp\\Desktop\\agentnative-dev\\lib\\ai\\providers\\deepseek.ts",
-      "source_location": "L227",
+      "source_file": "lib\\ai\\providers\\deepseek.ts",
+      "source_location": "L230",
       "id": "providers_deepseek_deepseekprovider_generateembedding",
       "community": 19,
       "norm_label": ".generateembedding()"
@@ -9447,8 +9447,8 @@
     {
       "label": ".generateStructuredOutput()",
       "file_type": "code",
-      "source_file": "C:\\Users\\alapp\\Desktop\\agentnative-dev\\lib\\ai\\providers\\deepseek.ts",
-      "source_location": "L237",
+      "source_file": "lib\\ai\\providers\\deepseek.ts",
+      "source_location": "L240",
       "id": "providers_deepseek_deepseekprovider_generatestructuredoutput",
       "community": 19,
       "norm_label": ".generatestructuredoutput()"
@@ -9456,8 +9456,8 @@
     {
       "label": ".isAvailable()",
       "file_type": "code",
-      "source_file": "C:\\Users\\alapp\\Desktop\\agentnative-dev\\lib\\ai\\providers\\deepseek.ts",
-      "source_location": "L279",
+      "source_file": "lib\\ai\\providers\\deepseek.ts",
+      "source_location": "L286",
       "id": "providers_deepseek_deepseekprovider_isavailable",
       "community": 19,
       "norm_label": ".isavailable()"
@@ -9465,8 +9465,8 @@
     {
       "label": ".convertMessages()",
       "file_type": "code",
-      "source_file": "C:\\Users\\alapp\\Desktop\\agentnative-dev\\lib\\ai\\providers\\deepseek.ts",
-      "source_location": "L291",
+      "source_file": "lib\\ai\\providers\\deepseek.ts",
+      "source_location": "L298",
       "id": "providers_deepseek_deepseekprovider_convertmessages",
       "community": 19,
       "norm_label": ".convertmessages()"
@@ -9564,16 +9564,16 @@
     {
       "label": "openai.ts",
       "file_type": "code",
-      "source_file": "C:\\Users\\alapp\\Desktop\\agentnative-dev\\lib\\ai\\providers\\openai.ts",
+      "source_file": "lib\\ai\\providers\\openai.ts",
       "source_location": "L1",
-      "id": "c_users_alapp_desktop_agentnative_dev_lib_ai_providers_openai_ts",
+      "id": "lib_ai_providers_openai_ts",
       "community": 8,
       "norm_label": "openai.ts"
     },
     {
       "label": "OpenAIProvider",
       "file_type": "code",
-      "source_file": "C:\\Users\\alapp\\Desktop\\agentnative-dev\\lib\\ai\\providers\\openai.ts",
+      "source_file": "lib\\ai\\providers\\openai.ts",
       "source_location": "L63",
       "id": "providers_openai_openaiprovider",
       "community": 8,
@@ -9582,7 +9582,7 @@
     {
       "label": ".constructor()",
       "file_type": "code",
-      "source_file": "C:\\Users\\alapp\\Desktop\\agentnative-dev\\lib\\ai\\providers\\openai.ts",
+      "source_file": "lib\\ai\\providers\\openai.ts",
       "source_location": "L69",
       "id": "providers_openai_openaiprovider_constructor",
       "community": 8,
@@ -9591,7 +9591,7 @@
     {
       "label": ".chat()",
       "file_type": "code",
-      "source_file": "C:\\Users\\alapp\\Desktop\\agentnative-dev\\lib\\ai\\providers\\openai.ts",
+      "source_file": "lib\\ai\\providers\\openai.ts",
       "source_location": "L84",
       "id": "providers_openai_openaiprovider_chat",
       "community": 8,
@@ -9600,7 +9600,7 @@
     {
       "label": ".streamChat()",
       "file_type": "code",
-      "source_file": "C:\\Users\\alapp\\Desktop\\agentnative-dev\\lib\\ai\\providers\\openai.ts",
+      "source_file": "lib\\ai\\providers\\openai.ts",
       "source_location": "L109",
       "id": "providers_openai_openaiprovider_streamchat",
       "community": 8,
@@ -9609,7 +9609,7 @@
     {
       "label": ".classifyIntent()",
       "file_type": "code",
-      "source_file": "C:\\Users\\alapp\\Desktop\\agentnative-dev\\lib\\ai\\providers\\openai.ts",
+      "source_file": "lib\\ai\\providers\\openai.ts",
       "source_location": "L135",
       "id": "providers_openai_openaiprovider_classifyintent",
       "community": 8,
@@ -9618,7 +9618,7 @@
     {
       "label": ".generateEmbedding()",
       "file_type": "code",
-      "source_file": "C:\\Users\\alapp\\Desktop\\agentnative-dev\\lib\\ai\\providers\\openai.ts",
+      "source_file": "lib\\ai\\providers\\openai.ts",
       "source_location": "L213",
       "id": "providers_openai_openaiprovider_generateembedding",
       "community": 2,
@@ -9627,7 +9627,7 @@
     {
       "label": ".generateStructuredOutput()",
       "file_type": "code",
-      "source_file": "C:\\Users\\alapp\\Desktop\\agentnative-dev\\lib\\ai\\providers\\openai.ts",
+      "source_file": "lib\\ai\\providers\\openai.ts",
       "source_location": "L235",
       "id": "providers_openai_openaiprovider_generatestructuredoutput",
       "community": 8,
@@ -9636,7 +9636,7 @@
     {
       "label": ".isAvailable()",
       "file_type": "code",
-      "source_file": "C:\\Users\\alapp\\Desktop\\agentnative-dev\\lib\\ai\\providers\\openai.ts",
+      "source_file": "lib\\ai\\providers\\openai.ts",
       "source_location": "L267",
       "id": "providers_openai_openaiprovider_isavailable",
       "community": 8,
@@ -9645,7 +9645,7 @@
     {
       "label": ".convertMessages()",
       "file_type": "code",
-      "source_file": "C:\\Users\\alapp\\Desktop\\agentnative-dev\\lib\\ai\\providers\\openai.ts",
+      "source_file": "lib\\ai\\providers\\openai.ts",
       "source_location": "L279",
       "id": "providers_openai_openaiprovider_convertmessages",
       "community": 8,
@@ -18375,9 +18375,9 @@
     {
       "label": "ai.test.ts",
       "file_type": "code",
-      "source_file": "C:\\Users\\alapp\\Desktop\\agentnative-dev\\tests\\unit\\services\\ai.test.ts",
+      "source_file": "tests\\unit\\services\\ai.test.ts",
       "source_location": "L1",
-      "id": "c_users_alapp_desktop_agentnative_dev_tests_unit_services_ai_test_ts",
+      "id": "tests_unit_services_ai_test_ts",
       "community": 385,
       "norm_label": "ai.test.ts"
     },
@@ -46166,19 +46166,19 @@
     {
       "relation": "contains",
       "confidence": "EXTRACTED",
-      "source_file": "C:\\Users\\alapp\\Desktop\\agentnative-dev\\lib\\ai\\providers\\deepseek.ts",
+      "source_file": "lib\\ai\\providers\\deepseek.ts",
       "source_location": "L60",
       "weight": 1.0,
-      "_src": "c_users_alapp_desktop_agentnative_dev_lib_ai_providers_deepseek_ts",
+      "_src": "lib_ai_providers_deepseek_ts",
       "_tgt": "providers_deepseek_deepseekprovider",
-      "source": "c_users_alapp_desktop_agentnative_dev_lib_ai_providers_deepseek_ts",
+      "source": "lib_ai_providers_deepseek_ts",
       "target": "providers_deepseek_deepseekprovider",
       "confidence_score": 1.0
     },
     {
       "relation": "method",
       "confidence": "EXTRACTED",
-      "source_file": "C:\\Users\\alapp\\Desktop\\agentnative-dev\\lib\\ai\\providers\\deepseek.ts",
+      "source_file": "lib\\ai\\providers\\deepseek.ts",
       "source_location": "L66",
       "weight": 1.0,
       "_src": "providers_deepseek_deepseekprovider",
@@ -46190,7 +46190,7 @@
     {
       "relation": "method",
       "confidence": "EXTRACTED",
-      "source_file": "C:\\Users\\alapp\\Desktop\\agentnative-dev\\lib\\ai\\providers\\deepseek.ts",
+      "source_file": "lib\\ai\\providers\\deepseek.ts",
       "source_location": "L84",
       "weight": 1.0,
       "_src": "providers_deepseek_deepseekprovider",
@@ -46202,7 +46202,7 @@
     {
       "relation": "method",
       "confidence": "EXTRACTED",
-      "source_file": "C:\\Users\\alapp\\Desktop\\agentnative-dev\\lib\\ai\\providers\\deepseek.ts",
+      "source_file": "lib\\ai\\providers\\deepseek.ts",
       "source_location": "L109",
       "weight": 1.0,
       "_src": "providers_deepseek_deepseekprovider",
@@ -46214,7 +46214,7 @@
     {
       "relation": "method",
       "confidence": "EXTRACTED",
-      "source_file": "C:\\Users\\alapp\\Desktop\\agentnative-dev\\lib\\ai\\providers\\deepseek.ts",
+      "source_file": "lib\\ai\\providers\\deepseek.ts",
       "source_location": "L135",
       "weight": 1.0,
       "_src": "providers_deepseek_deepseekprovider",
@@ -46226,8 +46226,8 @@
     {
       "relation": "method",
       "confidence": "EXTRACTED",
-      "source_file": "C:\\Users\\alapp\\Desktop\\agentnative-dev\\lib\\ai\\providers\\deepseek.ts",
-      "source_location": "L227",
+      "source_file": "lib\\ai\\providers\\deepseek.ts",
+      "source_location": "L230",
       "weight": 1.0,
       "_src": "providers_deepseek_deepseekprovider",
       "_tgt": "providers_deepseek_deepseekprovider_generateembedding",
@@ -46238,8 +46238,8 @@
     {
       "relation": "method",
       "confidence": "EXTRACTED",
-      "source_file": "C:\\Users\\alapp\\Desktop\\agentnative-dev\\lib\\ai\\providers\\deepseek.ts",
-      "source_location": "L237",
+      "source_file": "lib\\ai\\providers\\deepseek.ts",
+      "source_location": "L240",
       "weight": 1.0,
       "_src": "providers_deepseek_deepseekprovider",
       "_tgt": "providers_deepseek_deepseekprovider_generatestructuredoutput",
@@ -46250,8 +46250,8 @@
     {
       "relation": "method",
       "confidence": "EXTRACTED",
-      "source_file": "C:\\Users\\alapp\\Desktop\\agentnative-dev\\lib\\ai\\providers\\deepseek.ts",
-      "source_location": "L279",
+      "source_file": "lib\\ai\\providers\\deepseek.ts",
+      "source_location": "L286",
       "weight": 1.0,
       "_src": "providers_deepseek_deepseekprovider",
       "_tgt": "providers_deepseek_deepseekprovider_isavailable",
@@ -46262,8 +46262,8 @@
     {
       "relation": "method",
       "confidence": "EXTRACTED",
-      "source_file": "C:\\Users\\alapp\\Desktop\\agentnative-dev\\lib\\ai\\providers\\deepseek.ts",
-      "source_location": "L291",
+      "source_file": "lib\\ai\\providers\\deepseek.ts",
+      "source_location": "L298",
       "weight": 1.0,
       "_src": "providers_deepseek_deepseekprovider",
       "_tgt": "providers_deepseek_deepseekprovider_convertmessages",
@@ -46274,7 +46274,7 @@
     {
       "relation": "calls",
       "confidence": "EXTRACTED",
-      "source_file": "C:\\Users\\alapp\\Desktop\\agentnative-dev\\lib\\ai\\providers\\deepseek.ts",
+      "source_file": "lib\\ai\\providers\\deepseek.ts",
       "source_location": "L88",
       "weight": 1.0,
       "_src": "providers_deepseek_deepseekprovider_chat",
@@ -46286,7 +46286,7 @@
     {
       "relation": "calls",
       "confidence": "EXTRACTED",
-      "source_file": "C:\\Users\\alapp\\Desktop\\agentnative-dev\\lib\\ai\\providers\\deepseek.ts",
+      "source_file": "lib\\ai\\providers\\deepseek.ts",
       "source_location": "L113",
       "weight": 1.0,
       "_src": "providers_deepseek_deepseekprovider_streamchat",
@@ -46430,19 +46430,19 @@
     {
       "relation": "contains",
       "confidence": "EXTRACTED",
-      "source_file": "C:\\Users\\alapp\\Desktop\\agentnative-dev\\lib\\ai\\providers\\openai.ts",
+      "source_file": "lib\\ai\\providers\\openai.ts",
       "source_location": "L63",
       "weight": 1.0,
-      "_src": "c_users_alapp_desktop_agentnative_dev_lib_ai_providers_openai_ts",
+      "_src": "lib_ai_providers_openai_ts",
       "_tgt": "providers_openai_openaiprovider",
-      "source": "c_users_alapp_desktop_agentnative_dev_lib_ai_providers_openai_ts",
+      "source": "lib_ai_providers_openai_ts",
       "target": "providers_openai_openaiprovider",
       "confidence_score": 1.0
     },
     {
       "relation": "method",
       "confidence": "EXTRACTED",
-      "source_file": "C:\\Users\\alapp\\Desktop\\agentnative-dev\\lib\\ai\\providers\\openai.ts",
+      "source_file": "lib\\ai\\providers\\openai.ts",
       "source_location": "L69",
       "weight": 1.0,
       "_src": "providers_openai_openaiprovider",
@@ -46454,7 +46454,7 @@
     {
       "relation": "method",
       "confidence": "EXTRACTED",
-      "source_file": "C:\\Users\\alapp\\Desktop\\agentnative-dev\\lib\\ai\\providers\\openai.ts",
+      "source_file": "lib\\ai\\providers\\openai.ts",
       "source_location": "L84",
       "weight": 1.0,
       "_src": "providers_openai_openaiprovider",
@@ -46466,7 +46466,7 @@
     {
       "relation": "method",
       "confidence": "EXTRACTED",
-      "source_file": "C:\\Users\\alapp\\Desktop\\agentnative-dev\\lib\\ai\\providers\\openai.ts",
+      "source_file": "lib\\ai\\providers\\openai.ts",
       "source_location": "L109",
       "weight": 1.0,
       "_src": "providers_openai_openaiprovider",
@@ -46478,7 +46478,7 @@
     {
       "relation": "method",
       "confidence": "EXTRACTED",
-      "source_file": "C:\\Users\\alapp\\Desktop\\agentnative-dev\\lib\\ai\\providers\\openai.ts",
+      "source_file": "lib\\ai\\providers\\openai.ts",
       "source_location": "L135",
       "weight": 1.0,
       "_src": "providers_openai_openaiprovider",
@@ -46490,7 +46490,7 @@
     {
       "relation": "method",
       "confidence": "EXTRACTED",
-      "source_file": "C:\\Users\\alapp\\Desktop\\agentnative-dev\\lib\\ai\\providers\\openai.ts",
+      "source_file": "lib\\ai\\providers\\openai.ts",
       "source_location": "L213",
       "weight": 1.0,
       "_src": "providers_openai_openaiprovider",
@@ -46502,7 +46502,7 @@
     {
       "relation": "method",
       "confidence": "EXTRACTED",
-      "source_file": "C:\\Users\\alapp\\Desktop\\agentnative-dev\\lib\\ai\\providers\\openai.ts",
+      "source_file": "lib\\ai\\providers\\openai.ts",
       "source_location": "L235",
       "weight": 1.0,
       "_src": "providers_openai_openaiprovider",
@@ -46514,7 +46514,7 @@
     {
       "relation": "method",
       "confidence": "EXTRACTED",
-      "source_file": "C:\\Users\\alapp\\Desktop\\agentnative-dev\\lib\\ai\\providers\\openai.ts",
+      "source_file": "lib\\ai\\providers\\openai.ts",
       "source_location": "L267",
       "weight": 1.0,
       "_src": "providers_openai_openaiprovider",
@@ -46526,7 +46526,7 @@
     {
       "relation": "method",
       "confidence": "EXTRACTED",
-      "source_file": "C:\\Users\\alapp\\Desktop\\agentnative-dev\\lib\\ai\\providers\\openai.ts",
+      "source_file": "lib\\ai\\providers\\openai.ts",
       "source_location": "L279",
       "weight": 1.0,
       "_src": "providers_openai_openaiprovider",
@@ -46538,7 +46538,7 @@
     {
       "relation": "calls",
       "confidence": "EXTRACTED",
-      "source_file": "C:\\Users\\alapp\\Desktop\\agentnative-dev\\lib\\ai\\providers\\openai.ts",
+      "source_file": "lib\\ai\\providers\\openai.ts",
       "source_location": "L88",
       "weight": 1.0,
       "_src": "providers_openai_openaiprovider_chat",
@@ -46562,7 +46562,7 @@
     {
       "relation": "calls",
       "confidence": "EXTRACTED",
-      "source_file": "C:\\Users\\alapp\\Desktop\\agentnative-dev\\lib\\ai\\providers\\openai.ts",
+      "source_file": "lib\\ai\\providers\\openai.ts",
       "source_location": "L113",
       "weight": 1.0,
       "_src": "providers_openai_openaiprovider_streamchat",

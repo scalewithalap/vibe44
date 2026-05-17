@@ -122,7 +122,7 @@ export const AI_PROVIDERS = [
   {
     value: "openai" as const,
     label: "OpenAI",
-    hint: "GPT-4o-mini, requires separate embedding config",
+    hint: "GPT-5 mini, requires separate embedding config",
   },
   {
     value: "anthropic" as const,
