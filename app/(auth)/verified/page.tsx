@@ -30,17 +30,32 @@ export default function VerifiedPage() {
   const t = useTranslations("Auth");
 
   useEffect(() => {
+    let active = true;
+    let timerId: NodeJS.Timeout | undefined;
+
     async function signOutAndRedirect() {
       const supabase = createClient();
       await supabase.auth.signOut();
 
+      if (!active) return;
+
       // Add a slight delay so the user can read the success message briefly
       // before being abruptly redirected.
-      setTimeout(() => {
-        router.replace("/login");
+      timerId = setTimeout(() => {
+        if (active) {
+          router.replace("/login");
+        }
       }, 2500);
     }
+
     signOutAndRedirect();
+
+    return () => {
+      active = false;
+      if (timerId) {
+        clearTimeout(timerId);
+      }
+    };
   }, [router]);
 
   return (

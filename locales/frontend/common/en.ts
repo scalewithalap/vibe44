@@ -101,6 +101,9 @@ const messages = {
     otherInfo: "Other Info",
     refresh: "Refresh",
     unknownUser: "Unknown User",
+    exportCSV: "Export to CSV",
+    noDataToExport: "No data to export",
+    exportSuccess: "CSV export started",
     actions: {
       back: "Back",
       openMenu: "Open menu",
