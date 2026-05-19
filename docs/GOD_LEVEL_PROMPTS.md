@@ -1,6 +1,6 @@
 # ⚡ God-Level Prompts
 
-> Copy-paste prompts for AI coding assistants. Each injects exact architectural context to produce correct, pattern-consistent code. Zero prompt engineering required — context injection is built in.
+> Copy-paste prompts for AI coding agents. Each injects exact architectural context to produce correct, pattern-consistent code. Zero prompt engineering required — context injection is built in.
 
 ## 🔧 How to Use
 

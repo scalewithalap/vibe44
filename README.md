@@ -319,7 +319,7 @@ One-time purchase. No monthly fees. No per-seat SaaS tax. Pay once, own forever,
 
 ### 🤖 Agent-Native Architecture (100/100 Machine Readability)
 
-Designed from the ground up for AI-assisted development. Your AI coding assistant (Cursor, Trae, Copilot, Windsurf, Gemini CLI, Claude Code, Antigravity, Codex, Jules) reads `.agents/` and immediately understands your entire architecture:
+Designed from the ground up for AI-assisted development. Your AI coding agent (Cursor, Trae, Copilot, Windsurf, Gemini CLI, Claude Code, Antigravity, Codex, Jules) reads `.agents/` and immediately understands your entire architecture:
 
 ```
 AGENTS.md                               # Root agent instruction contract
@@ -635,7 +635,7 @@ Edit this file → entire app updates. Header logo to email footer. No search-an
 | [LLM_SECURITY.md](docs/security/LLM_SECURITY.md)                   | Prompt injection audit, SSRF protections  |
 | [SUPPLY_CHAIN_SECURITY.md](docs/security/SUPPLY_CHAIN_SECURITY.md) | SBOM, Dependabot, CI audit pipeline       |
 | [WORKFLOWS.md](docs/operations/WORKFLOWS.md)                       | `.agents/workflows` system guide          |
-| [GOD_LEVEL_PROMPTS.md](docs/GOD_LEVEL_PROMPTS.md)                  | AI assistant prompt library               |
+| [GOD_LEVEL_PROMPTS.md](docs/GOD_LEVEL_PROMPTS.md)                  | AI agent's prompt library                 |
 
 ### 🚀 Deployment & Operations
 

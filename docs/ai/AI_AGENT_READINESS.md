@@ -1,10 +1,10 @@
 # 🤖 AI Agent Readiness
 
-> How this codebase makes every AI coding assistant — Cursor, Windsurf, Trae, Gemini CLI, Claude Code, GitHub Copilot, Google Antigravity, OpenAI Codex, Jules — produce correct, pattern-consistent code on the first generation. Zero hallucination. Zero guesswork. Zero debugging AI output.
+> How this codebase makes every AI coding agent — Cursor, Windsurf, Trae, Gemini CLI, Claude Code, GitHub Copilot, Google Antigravity, OpenAI Codex, Jules — produce correct, pattern-consistent code on the first generation. Zero hallucination. Zero guesswork. Zero debugging AI output.
 
 ## 🎯 The Problem
 
-AI coding assistants fail in most codebases because they lack architectural intent. They read files, guess conventions, and generate code that _looks_ right but violates established patterns. Result: hours debugging AI output, inconsistent abstractions, wrong table names, invented imports, and a codebase that drifts with every prompt.
+AI coding agents fail in most codebases because they lack architectural intent. They read files, guess conventions, and generate code that _looks_ right but violates established patterns. Result: hours debugging AI output, inconsistent abstractions, wrong table names, invented imports, and a codebase that drifts with every prompt.
 
 **Root cause:** Information asymmetry. A typical codebase gives AI ~20,000 tokens of noise to parse before a non-trivial edit. Signal-to-noise ratio makes hallucination inevitable.
 
@@ -224,7 +224,7 @@ Each property reinforces the others:
 - **Knowledge graph** → AI navigates architecture by structure, not keyword matching (71.5× fewer tokens)
 - **CI gating** → type/lint violations rejected before deploy
 
-The result: AI assistants are _structurally prevented_ from producing incorrect output. Not by hope. By architecture.
+The result: AI agents are _structurally prevented_ from producing incorrect output. Not by hope. By architecture.
 
 ---
 

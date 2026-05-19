@@ -1,12 +1,12 @@
-# 🕸️ Graphify — Knowledge Graph for AI Coding Assistants
+# 🕸️ Graphify — Knowledge Graph for AI Coding Agents
 
-> Turn your entire codebase — code, docs, papers, images, and videos — into a queryable knowledge graph that makes every AI coding assistant dramatically smarter. Your AI stops guessing and starts navigating.
+> Turn your entire codebase — code, docs, papers, images, and videos — into a queryable knowledge graph that makes every AI coding agent dramatically smarter. Your AI stops guessing and starts navigating.
 
 ## 🎯 What Is Graphify?
 
-[Graphify](https://github.com/safishamsi/graphify) is a popular open-source AI coding assistant skill (MIT license) that reads your files, builds a knowledge graph, and gives you back structure you didn't know was there. Instead of your AI assistant grepping through hundreds of files to answer architecture questions, it navigates a pre-built map of your codebase's concepts, relationships, and design decisions.
+[Graphify](https://github.com/safishamsi/graphify) is a popular open-source AI coding agent skill (MIT license) that reads your files, builds a knowledge graph, and gives you back structure you didn't know was there. Instead of your AI agent grepping through hundreds of files to answer architecture questions, it navigates a pre-built map of your codebase's concepts, relationships, and design decisions.
 
-**The core insight:** AI assistants fail because they lack architectural context. They read files, guess conventions, and generate code that _looks_ right but violates established patterns. Graphify eliminates this by giving your AI a structured map of your entire codebase — reducing token usage by up to **71.5×** per query compared to reading raw files.
+**The core insight:** AI agents fail because they lack architectural context. They read files, guess conventions, and generate code that _looks_ right but violates established patterns. Graphify eliminates this by giving your AI a structured map of your entire codebase — reducing token usage by up to **71.5×** per query compared to reading raw files.
 
 ### How It Works
 
@@ -42,75 +42,11 @@ graphify-out/
 | **Confidence Scores**      | Every relationship tagged `EXTRACTED` (found in source), `INFERRED` (model-reasoned, with 0.0–1.0 confidence), or `AMBIGUOUS` (flagged for review) |
 | **Communities**            | Auto-detected clusters of related concepts (e.g., "Email Adapters", "Payment Providers", "Auth Flow")                                              |
 
-### This Codebase's Graph Stats
-
-When Graphify is run on this project, it produces:
-
-- **2,092 nodes** — functions, classes, modules, concepts
-- **3,808 edges** — calls, imports, semantic connections
-- **398 communities** — auto-detected architectural clusters in the current `GRAPH_REPORT.md`
-- **Top God Nodes:** `captureError()`, `t()`, `createClient()`, `getUser()`, `json()`
-
 ---
 
 ## 🚀 Setup Guide
 
-### Prerequisites
-
-- **Python 3.10+** — [Download Python](https://www.python.org/downloads/)
-- **An AI coding assistant** — Cursor, Google Antigravity, Claude Code, Gemini CLI, VS Code Copilot Chat, Codex, Aider, Trae, Kiro, or any supported platform
-
-### Step 1: Install Graphify
-
-```bash
-pip install graphifyy
-```
-
-> **Important:** The PyPI package is `graphifyy` (double-y). Other packages named `graphify*` on PyPI are not affiliated. The CLI command is still `graphify`.
-
-> **Windows PATH issue?** If you get `graphify: command not found`, pip user scripts land in `%APPDATA%\Python\PythonXY\Scripts`. Add that to your PATH, or use `python -m graphify` instead.
-
-### Step 2: Install for Your IDE
-
-Run the appropriate install command for your AI coding assistant:
-
-| Platform                    | Install Command                        |
-| :-------------------------- | :------------------------------------- |
-| **Google Antigravity**      | `graphify antigravity install`         |
-| **Cursor**                  | `graphify cursor install`              |
-| **Claude Code (Linux/Mac)** | `graphify install`                     |
-| **Claude Code (Windows)**   | `graphify install --platform windows`  |
-| **VS Code Copilot Chat**    | `graphify vscode install`              |
-| **Gemini CLI**              | `graphify install --platform gemini`   |
-| **Codex**                   | `graphify install --platform codex`    |
-| **Aider**                   | `graphify install --platform aider`    |
-| **Trae**                    | `graphify install --platform trae`     |
-| **Kiro IDE/CLI**            | `graphify kiro install`                |
-| **GitHub Copilot CLI**      | `graphify install --platform copilot`  |
-| **OpenCode**                | `graphify install --platform opencode` |
-| **OpenClaw**                | `graphify install --platform claw`     |
-| **Factory Droid**           | `graphify install --platform droid`    |
-| **Hermes**                  | `graphify install --platform hermes`   |
-
-### Step 3: Build the Knowledge Graph
-
-Open your AI coding assistant and type:
-
-```
-/graphify .
-```
-
-> **Note:** Codex uses `$` instead of `/`, so type `$graphify .` instead.
-
-That's it. Graphify scans your codebase, builds the graph, and produces the output files in `graphify-out/`.
-
-### Step 4: Verify It Works
-
-After the graph is built, you should see:
-
-- `graphify-out/GRAPH_REPORT.md` — Open this to see god nodes and community structure
-- `graphify-out/graph.html` — Open in a browser for the interactive visualization
-- `graphify-out/graph.json` — The persistent graph data
+To install and configure Graphify, please refer to the official [Graphify GitHub repository](https://github.com/safishamsi/graphify) for the complete, up-to-date setup instructions.
 
 ---
 
@@ -124,13 +60,13 @@ Instead of spending hours reading through 600+ files, open `GRAPH_REPORT.md` and
 - **Surprising cross-module connections** you didn't know existed
 - **Community clusters** showing how your code naturally groups itself
 
-### 2. AI Assistants Navigate, Not Grep
+### 2. AI Agents Navigate, Not Grep
 
-Without Graphify, your AI assistant searches your entire codebase with `grep` or `glob` for every question — loading ~20,000 tokens of noise. With Graphify, it reads a compact graph (~1,000 tokens) and navigates directly to the relevant code. **25× less noise = dramatically fewer hallucinations.**
+Without Graphify, your AI agent searches your entire codebase with `grep` or `glob` for every question — loading ~20,000 tokens of noise. With Graphify, it reads a compact graph (~1,000 tokens) and navigates directly to the relevant code. **25× less noise = dramatically fewer hallucinations.**
 
 ### 3. Always-On Context
 
-After running the install command, your AI assistant automatically reads `GRAPH_REPORT.md` before answering architecture questions. No manual setup per conversation. The graph context is injected into every session:
+After running the install command, your AI agent automatically reads `GRAPH_REPORT.md` before answering architecture questions. No manual setup per conversation. The graph context is injected into every session:
 
 | Platform                   | Always-On Mechanism                                   |
 | :------------------------- | :---------------------------------------------------- |
@@ -169,7 +105,7 @@ If your IDE supports Model Context Protocol (MCP), Graphify can expose the graph
 python -m graphify.serve graphify-out/graph.json
 ```
 
-This gives your AI assistant tools like `query_graph`, `get_node`, `get_neighbors`, and `shortest_path` for structured, hop-by-hop graph navigation.
+This gives your AI agent tools like `query_graph`, `get_node`, `get_neighbors`, and `shortest_path` for structured, hop-by-hop graph navigation.
 
 ### 6. Interactive Browser Visualization
 
@@ -238,7 +174,7 @@ Commit the graph outputs (`graph.json`, `GRAPH_REPORT.md`, `graph.html`). Exclud
 ### Shared Setup
 
 1. **One person** runs `/graphify .` to build the initial graph and commits `graphify-out/`
-2. **Everyone else** pulls — their AI assistant reads `GRAPH_REPORT.md` immediately with no extra steps
+2. **Everyone else** pulls — their AI agent reads `GRAPH_REPORT.md` immediately with no extra steps
 3. **Install git hooks** (`graphify hook install`) so the graph rebuilds automatically after code changes
 4. **For doc changes**, whoever edits the files runs `/graphify --update` to refresh semantic nodes
 
@@ -246,13 +182,13 @@ Commit the graph outputs (`graph.json`, `GRAPH_REPORT.md`, `graph.html`). Exclud
 
 ## 🔒 Privacy & Security
 
-| Concern                  | How Graphify Handles It                                                                 |
-| :----------------------- | :-------------------------------------------------------------------------------------- |
-| **Code files**           | Processed**locally** via tree-sitter AST — no file contents leave your machine          |
-| **Docs, papers, images** | Sent to your AI assistant's model API (Anthropic, OpenAI, etc.) for semantic extraction |
-| **Video / Audio**        | Transcribed**locally** with faster-whisper — audio never leaves your machine            |
-| **Telemetry**            | None. No usage tracking, no analytics of any kind                                       |
-| **Network calls**        | Only to your platform's model API during semantic extraction, using your own API key    |
+| Concern                  | How Graphify Handles It                                                              |
+| :----------------------- | :----------------------------------------------------------------------------------- |
+| **Code files**           | Processed**locally** via tree-sitter AST — no file contents leave your machine       |
+| **Docs, papers, images** | Sent to your AI agent's model API (Anthropic, OpenAI, etc.) for semantic extraction  |
+| **Video / Audio**        | Transcribed**locally** with faster-whisper — audio never leaves your machine         |
+| **Telemetry**            | None. No usage tracking, no analytics of any kind                                    |
+| **Network calls**        | Only to your platform's model API during semantic extraction, using your own API key |
 
 ---
 
@@ -290,7 +226,7 @@ Graphify supports **25 programming languages** via tree-sitter AST:
 ### General
 
 **Q: Is Graphify free?**
-A: Yes. Graphify is open-source under the MIT license. The AST extraction (code files) is completely free and runs locally. The semantic extraction (docs, papers, images) uses your AI assistant's API, which may have its own costs.
+A: Yes. Graphify is open-source under the MIT license. The AST extraction (code files) is completely free and runs locally. The semantic extraction (docs, papers, images) uses your AI agent's API, which may have its own costs.
 
 **Q: Does Graphify modify my code?**
 A: No. Graphify is read-only. It scans your files and produces output in the `graphify-out/` directory. It never modifies your source code.
@@ -303,7 +239,7 @@ A: No. The graph is persistent in `graph.json`. Only rebuild when you want to ca
 
 ### Setup & Compatibility
 
-**Q: Which AI coding assistants does Graphify work with?**
+**Q: Which AI coding agents does Graphify work with?**
 A: Graphify supports 15+ platforms: Claude Code, Codex, OpenCode, Cursor, Gemini CLI, GitHub Copilot CLI, VS Code Copilot Chat, Aider, OpenClaw, Factory Droid, Trae, Hermes, Kiro, and Google Antigravity.
 
 **Q: I'm getting `graphify: command not found` on Windows. What do I do?**
@@ -340,7 +276,7 @@ A: Empty communities can result from the graph clustering algorithm when edge-on
 ### Advanced Usage
 
 **Q: What is the MCP server and when should I use it?**
-A: The MCP (Model Context Protocol) server exposes your knowledge graph as a set of structured tools (`query_graph`, `get_node`, `get_neighbors`, `shortest_path`) that your AI assistant can call directly. Use it when you want your AI to perform precise, hop-by-hop graph navigation rather than just reading the report summary.
+A: The MCP (Model Context Protocol) server exposes your knowledge graph as a set of structured tools (`query_graph`, `get_node`, `get_neighbors`, `shortest_path`) that your AI agent can call directly. Use it when you want your AI to perform precise, hop-by-hop graph navigation rather than just reading the report summary.
 
 **Q: Can I export the graph to other tools?**
 A: Yes. Graphify supports multiple export formats:

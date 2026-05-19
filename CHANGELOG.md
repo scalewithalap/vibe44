@@ -4,7 +4,7 @@
 
 ---
 
-## [1.0.0] - 18th May, 2026
+## [1.0.0] - 20th May, 2026
 
 ### 🚀 Core Architecture & Developer Experience
 

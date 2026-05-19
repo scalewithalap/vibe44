@@ -4,28 +4,28 @@
 
 ## ⚙️ Technology Stack
 
-| Layer           | Technology                              | Purpose                                                 |
-| :-------------- | :-------------------------------------- | :------------------------------------------------------ |
-| Framework       | Next.js 16 (App Router)                 | RSC, Server Actions, edge middleware                    |
-| Language        | TypeScript 6 (Strict)                   | Zero `any`, compile-time safety                         |
-| Database        | PostgreSQL 15 (Supabase)                | 32 tables, RLS on every table                           |
-| ORM             | Drizzle ORM                             | Type-safe SQL, schema-driven                            |
-| Auth            | Supabase Auth                           | PKCE, OAuth, MFA, passkeys                              |
-| Payments        | Universal Adapter (5 providers)         | Strategy pattern, env var swap                          |
-| AI              | Universal Adapter (4 providers)         | Validated Gemini, OpenAI, Anthropic, DeepSeek factories |
-| Embeddings      | `gemini-embedding-2-preview` + pgvector | 3072-dim, cosine similarity RAG                         |
-| Voice           | Universal Adapter (2 providers)         | ElevenLabs/Murf TTS; STT requires ElevenLabs            |
-| Email           | Universal Adapter (4 providers)         | Validated SendGrid, Resend, Postmark, Brevo adapters    |
-| Analytics       | Universal Adapter (9 providers)         | Consent-gated scripts/events with CSP allowlisting      |
-| Rate Limiting   | Upstash Redis                           | Edge middleware, circuit breaker                        |
-| Background      | Universal Adapter (QStash / Trigger.dev)| Strategy pattern, swappable background jobs             |
-| Knowledge Graph | Graphify                                | AST parsed, 71.5x token reduction for AI Assistants     |
-| Styling         | Tailwind CSS v4 + shadcn/ui (57)        | OKLCH, Glassmorphism 2.0                                |
-| Motion          | `motion/react` (LazyMotion)             | Spring physics, ~15KB vs ~100KB                         |
-| i18n            | next-intl                               | 3 languages, 14 sub-modules                             |
-| Testing         | Vitest + Playwright                     | 890 tests across 84 unit test files + E2E coverage      |
-| API             | oRPC + OpenAPI 3.0.3 + Scalar           | Type-safe RPC, interactive docs                         |
-| Error Tracking  | Sentry                                  | PII and replay opt-in, GDPR-safe default                |
+| Layer           | Technology                               | Purpose                                                 |
+| :-------------- | :--------------------------------------- | :------------------------------------------------------ |
+| Framework       | Next.js 16 (App Router)                  | RSC, Server Actions, edge middleware                    |
+| Language        | TypeScript 6 (Strict)                    | Zero `any`, compile-time safety                         |
+| Database        | PostgreSQL 15 (Supabase)                 | 32 tables, RLS on every table                           |
+| ORM             | Drizzle ORM                              | Type-safe SQL, schema-driven                            |
+| Auth            | Supabase Auth                            | PKCE, OAuth, MFA, passkeys                              |
+| Payments        | Universal Adapter (5 providers)          | Strategy pattern, env var swap                          |
+| AI              | Universal Adapter (4 providers)          | Validated Gemini, OpenAI, Anthropic, DeepSeek factories |
+| Embeddings      | `gemini-embedding-2-preview` + pgvector  | 3072-dim, cosine similarity RAG                         |
+| Voice           | Universal Adapter (2 providers)          | ElevenLabs/Murf TTS; STT requires ElevenLabs            |
+| Email           | Universal Adapter (4 providers)          | Validated SendGrid, Resend, Postmark, Brevo adapters    |
+| Analytics       | Universal Adapter (9 providers)          | Consent-gated scripts/events with CSP allowlisting      |
+| Rate Limiting   | Upstash Redis                            | Edge middleware, circuit breaker                        |
+| Background      | Universal Adapter (QStash / Trigger.dev) | Strategy pattern, swappable background jobs             |
+| Knowledge Graph | Graphify                                 | AST parsed, 71.5x token reduction for AI Agents         |
+| Styling         | Tailwind CSS v4 + shadcn/ui (57)         | OKLCH, Glassmorphism 2.0                                |
+| Motion          | `motion/react` (LazyMotion)              | Spring physics, ~15KB vs ~100KB                         |
+| i18n            | next-intl                                | 3 languages, 14 sub-modules                             |
+| Testing         | Vitest + Playwright                      | 890 tests across 84 unit test files + E2E coverage      |
+| API             | oRPC + OpenAPI 3.0.3 + Scalar            | Type-safe RPC, interactive docs                         |
+| Error Tracking  | Sentry                                   | PII and replay opt-in, GDPR-safe default                |
 
 ---
 

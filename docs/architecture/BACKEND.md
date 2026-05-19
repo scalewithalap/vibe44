@@ -199,13 +199,13 @@ untrusted forwarding headers.
 
 ### Route Classification
 
-| Group       | Pattern                          | Behavior                           |
-| :---------- | :------------------------------- | :--------------------------------- |
-| Public      | `/`, `/pricing`, `/blog/*`       | No auth, rate limited              |
-| Auth        | `/login`, `/signup`, `/forgot-*` | Redirect to dashboard if logged in |
+| Group       | Pattern                              | Behavior                           |
+| :---------- | :----------------------------------- | :--------------------------------- |
+| Public      | `/`, `/pricing`, `/blog/*`           | No auth, rate limited              |
+| Auth        | `/login`, `/signup`, `/forgot-*`     | Redirect to dashboard if logged in |
 | Protected   | `/dashboard/*`, `/dashboard/billing` | Redirect to login if not authed    |
-| Super-Admin | `/super-admin/*`                 | Require `super-admin` role         |
-| API         | `/api/*`                         | Rate limiting, Same-origin only    |
+| Super-Admin | `/super-admin/*`                     | Require `super-admin` role         |
+| API         | `/api/*`                             | Rate limiting, Same-origin only    |
 
 ---
 
@@ -256,7 +256,7 @@ failure copy to callers.
 
 User-facing support chat routes treat `conversationId` as an untrusted reference.
 Authenticated requests resolve it with `getConversationForUser()` and the
-effective user ID before loading message history, appending user/assistant
+effective user ID before loading message history, appending user/agent
 messages, broadcasting updates, changing conversation status, or creating
 escalation tickets.
 
@@ -439,6 +439,7 @@ Vibe44 features a Universal Background Jobs Adapter that decouples background jo
 ### Shared Job Handler Layer
 
 All core business logic and background tasks are unified in `lib/jobs/`. Providers act strictly as transport delegates:
+
 - **`lib/jobs/`**: Central location for the actual background tasks (session cleanup, WebAuthn challenge purges, trial reminders, usage resets, weekly digests).
 - **No Business Logic Duplication**: Provider-specific folders (`lib/qstash/` and `lib/trigger/`) contain ONLY thin wrappers that invoke the unified `lib/jobs/` handlers.
 

@@ -493,7 +493,7 @@ const messages = {
           "Yes, a massive amount. It includes Gemini 3.1 Flash-Lite Preview for multi-turn chat, a pgvector-powered RAG pipeline for knowledge bases, and built-in ElevenLabs real-time TTS/STT voice chat.",
       },
       "3": {
-        question: "Is the codebase optimized for AI coding assistants?",
+        question: "Is the codebase optimized for AI coding agents?",
         answer:
           "It's designed from the ground up to be 'Agent-Native' with a 100/100 machine readability score. You get authoritative SKILL.md docs and 13 proven step-by-step workflow playbooks for Cursor, Trae, Copilot, etc., to read and execute without hallucinating.",
       },

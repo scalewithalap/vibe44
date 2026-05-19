@@ -41,50 +41,6 @@ The wizard generates:
 > **Pro Tip**
 > The wizard runs in-place — no `cd` navigation is required.
 
-
-**Import keys from an existing environment:**
-
-```bash
-npm run setup-wizard -- --from-env .env.production
-```
-
-For CI/automated environments:
-
-```bash
-npm run setup-wizard -- --yes --overwrite --skip-install
-```
-
-`--yes` accepts defaults. `--overwrite` forces file replacement. Existing `.env.local` files merge by default when `--yes` is used without `--overwrite`. `--skip-install` skips dependency installation.
-
-Preview the generated files without writing or running installs:
-
-```bash
-npm run setup-wizard -- --dry-run
-```
-
-The root launcher also bridges npm-consumed flags, so `npm run setup-wizard --dry-run` works as the same preview command.
-
-Dry-run output redacts sensitive values by default. Add `--show-secrets` only when the terminal output is safe to expose.
-
-> [!NOTE]
-> **Resuming Progress**
-> If interrupted, resume with `npm run setup-wizard -- --resume`. Progress is checkpointed per project at `~/.vibe44/setup-wizard/{projectHash}.json` (API keys are never persisted).
-
-Everything beyond Supabase is optional. The app gracefully degrades — payments, AI, email, analytics, voice features activate only when configured.
-
-### Optional Services
-
-| Service       | Env Var                                                          | Setup                                                              |
-| :------------ | :--------------------------------------------------------------- | :----------------------------------------------------------------- |
-| Payments      | `PAYMENT_PROVIDER` + keys                                        | [PAYMENTS.md](../architecture/PAYMENTS.md)                         |
-| AI Chat       | `AI_PROVIDER` + provider key                                     | [AI_AND_VOICE.md](../ai/AI_AND_VOICE.md)                           |
-| Voice         | `VOICE_PROVIDER` + provider key                                  | [AI_AND_VOICE.md](../ai/AI_AND_VOICE.md)                           |
-| Email         | `EMAIL_PROVIDER` + provider key                                  | [EMAIL.md](../architecture/EMAIL.md)                               |
-| Background    | `BACKGROUND_JOBS_PROVIDER` + provider key (QStash or Trigger.dev) | [BACKEND.md](../architecture/BACKEND.md)                           |
-| Rate Limiting | `UPSTASH_REDIS_REST_URL` + token                                 | [console.upstash.com](https://console.upstash.com/redis)           |
-| Analytics     | `NEXT_EXTERNAL_ANALYTICS_PROVIDER` + provider env vars + consent | [CUSTOMIZATION.md](./CUSTOMIZATION.md#analytics-universal-adapter) |
-| Errors        | `SENTRY_DSN`                                                     | [sentry.io](https://sentry.io)                                     |
-
 ## 3. Database Schema Setup
 
 To ensure 100% build stability and eliminate complex CLI database dependencies, database schema application is a user-driven process:
@@ -140,17 +96,17 @@ npm run dev
 
 ### Key URLs
 
-| URL               | Purpose                |
-| :---------------- | :--------------------- |
-| `/`               | Landing page           |
-| `/login`          | Sign in                |
-| `/signup`         | Create account         |
-| `/dashboard`      | Dashboard              |
+| URL                  | Purpose                |
+| :------------------- | :--------------------- |
+| `/`                  | Landing page           |
+| `/login`             | Sign in                |
+| `/signup`            | Create account         |
+| `/dashboard`         | Dashboard              |
 | `/dashboard/billing` | Subscriptions          |
-| `/super-admin`    | Admin panel            |
-| `/system`         | System status          |
-| `/docs`           | Docs (Fumadocs)        |
-| `/api-references` | API reference (Scalar) |
+| `/super-admin`       | Admin panel            |
+| `/system`            | System status          |
+| `/docs`              | Docs (Fumadocs)        |
+| `/api-references`    | API reference (Scalar) |
 
 ## 7. Commands
 
@@ -166,7 +122,7 @@ npm run db:push      # Push schema
 npm run db:generate  # Migration SQL
 npm run db:studio    # Drizzle Studio
 
-# AI Assistants
+# AI Agents
 python -m graphify update . # Refresh Graphify AST
 
 # Testing

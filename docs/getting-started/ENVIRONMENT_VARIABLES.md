@@ -12,8 +12,9 @@ Vibe44 uses environment variables to configure integrations, security, analytics
 Base URLs and fundamental Next.js application variables.
 
 - **`NEXT_PUBLIC_APP_URL`**: The base URL of your application. Set this to `http://localhost:3000` for local development, and your production domain for deployment.
+- **`NEXT_PUBLIC_APP_NAME`**: The name of your application, displayed in emails, headers, and UI elements.
 
-*(Note: App name, description, tagline, version, and support email are configured directly in `lib/config.ts`, not environment variables).*
+*(Note: Description, tagline, version, and default support email are configured directly in `lib/config.ts`, not environment variables).*
 
 ## 2. Security
 
