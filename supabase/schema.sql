@@ -8,6 +8,9 @@
 -- For incremental updates, use individual migration files in /supabase/migrations
 -- =============================================================================
 
+-- Configure search path to include extensions so operators like <=> for pgvector resolve without explicit qualification
+ALTER DATABASE postgres SET search_path TO "$user", public, extensions;
+
 -- =============================================================================
 -- PROFILES TABLE
 -- =============================================================================
