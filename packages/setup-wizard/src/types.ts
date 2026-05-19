@@ -87,6 +87,8 @@ export interface SideEffect {
 export interface SetupAnswers {
   projectName: string;
   displayName: string;
+  emailFrom: string;
+  emailReplyTo: string;
   digitalProductsEnabled: boolean;
   paymentProvider: PaymentProvider;
   aiProvider: AiProvider;

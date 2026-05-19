@@ -52,7 +52,7 @@ const BRUTE_FORCE_WINDOW_MS = 15 * 60 * 1000;
  * Configure via SECURITY_ALERT_EMAIL env var.
  */
 function getAlertRecipient(): string | undefined {
-  return process.env.SECURITY_ALERT_EMAIL;
+  return process.env.SECURITY_ALERT_EMAIL || process.env.EMAIL_REPLY_TO;
 }
 
 // =============================================================================

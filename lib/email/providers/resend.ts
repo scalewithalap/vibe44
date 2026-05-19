@@ -36,8 +36,8 @@ function getEmailConfig(): EmailConfig {
 
   return {
     apiKey,
-    fromEmail: process.env.EMAIL_FROM || "noreply@example.com",
-    fromName: process.env.EMAIL_FROM_NAME || "Your App",
+    fromEmail: process.env.EMAIL_FROM!,
+    fromName: process.env.EMAIL_FROM_NAME!,
     replyToEmail: process.env.EMAIL_REPLY_TO,
   };
 }

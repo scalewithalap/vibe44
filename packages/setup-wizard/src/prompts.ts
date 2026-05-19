@@ -80,6 +80,8 @@ export type {
 const DEFAULTS: SetupAnswers = {
   projectName: "my-saas",
   displayName: "My SaaS",
+  emailFrom: "noreply@example.com",
+  emailReplyTo: "support@example.com",
   digitalProductsEnabled: false,
   paymentProvider: "stripe",
   aiProvider: "gemini",
@@ -294,6 +296,12 @@ function getRequiredApiKeys(
 
   // Conditional: Analytics
   switch (analytics) {
+    case "mixpanel":
+      fields.push({
+        key: "NEXT_PUBLIC_MIXPANEL_TOKEN",
+        label: apiKeyLabel("NEXT_PUBLIC_MIXPANEL_TOKEN"),
+      });
+      break;
     case "google":
       fields.push({
         key: "NEXT_PUBLIC_GA_MEASUREMENT_ID",
@@ -311,12 +319,6 @@ function getRequiredApiKeys(
           label: apiKeyLabel("NEXT_PUBLIC_DATAFAST_DOMAIN"),
         },
       );
-      break;
-    case "mixpanel":
-      fields.push({
-        key: "NEXT_PUBLIC_MIXPANEL_TOKEN",
-        label: apiKeyLabel("NEXT_PUBLIC_MIXPANEL_TOKEN"),
-      });
       break;
     case "posthog":
       fields.push(
@@ -455,6 +457,8 @@ export async function runPrompts(
   let identityResult: {
     projectName: string;
     displayName: string;
+    emailFrom: string;
+    emailReplyTo: string;
   };
 
   if (resumeGroups >= 1 && resumeFrom) {
@@ -462,6 +466,8 @@ export async function runPrompts(
     identityResult = {
       projectName: resumeFrom.projectName ?? DEFAULTS.projectName,
       displayName: resumeFrom.displayName ?? DEFAULTS.displayName,
+      emailFrom: resumeFrom.emailFrom ?? DEFAULTS.emailFrom,
+      emailReplyTo: resumeFrom.emailReplyTo ?? DEFAULTS.emailReplyTo,
     };
     p.log.info(`Restored: Project "${identityResult.projectName}"`);
   } else {
@@ -484,6 +490,18 @@ export async function runPrompts(
             ),
             placeholder: DISPLAY_NAME_HINT,
           }),
+        emailFrom: () =>
+          p.text({
+            message: "Sender email address (EMAIL_FROM):",
+            placeholder: "noreply@yourdomain.com",
+            defaultValue: "",
+          }),
+        emailReplyTo: () =>
+          p.text({
+            message: "Reply-to / support email (EMAIL_REPLY_TO):",
+            placeholder: "support@yourdomain.com",
+            defaultValue: "",
+          }),
       },
       { onCancel },
     );
@@ -491,6 +509,8 @@ export async function runPrompts(
     identityResult = {
       projectName: identity.projectName as string,
       displayName: identity.displayName as string,
+      emailFrom: identity.emailFrom as string,
+      emailReplyTo: identity.emailReplyTo as string,
     };
 
     // Checkpoint after Group 1
@@ -733,6 +753,8 @@ export async function runPrompts(
   return {
     projectName: identityResult.projectName,
     displayName: identityResult.displayName,
+    emailFrom: identityResult.emailFrom,
+    emailReplyTo: identityResult.emailReplyTo,
     digitalProductsEnabled: infraResult.digitalProductsEnabled,
     paymentProvider: infraResult.paymentProvider,
     aiProvider: infraResult.aiProvider,

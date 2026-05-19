@@ -38,8 +38,8 @@ function getEmailConfig(): EmailConfig {
 
   return {
     apiKey,
-    fromEmail: process.env.EMAIL_FROM || "noreply@example.com",
-    fromName: process.env.EMAIL_FROM_NAME || "Your App",
+    fromEmail: process.env.EMAIL_FROM!,
+    fromName: process.env.EMAIL_FROM_NAME!,
     replyToEmail: process.env.EMAIL_REPLY_TO,
   };
 }
@@ -54,14 +54,18 @@ function getPostmarkClient(): ServerClient {
   return postmarkClient;
 }
 
-function formatAddresses(addresses: string | string[] | undefined): string | undefined {
+function formatAddresses(
+  addresses: string | string[] | undefined,
+): string | undefined {
   if (!addresses) {
     return undefined;
   }
   return Array.isArray(addresses) ? addresses.join(",") : addresses;
 }
 
-function buildHeaders(headers: Record<string, string> | undefined): Header[] | undefined {
+function buildHeaders(
+  headers: Record<string, string> | undefined,
+): Header[] | undefined {
   if (!headers) {
     return undefined;
   }
@@ -205,8 +209,7 @@ export class PostmarkProvider implements EmailProvider {
           RENDER_CONCURRENCY,
           async (options) => {
             const htmlContent =
-              options.html ||
-              (await this.renderReactToHtml(options.react));
+              options.html || (await this.renderReactToHtml(options.react));
 
             return this.buildMessage(options, config, htmlContent);
           },

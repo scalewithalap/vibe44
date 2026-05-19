@@ -8,6 +8,8 @@ function answers(apiKeys: Record<string, string> = {}): SetupAnswers {
   return {
     projectName: "demo",
     displayName: "Demo",
+    emailFrom: "noreply@example.com",
+    emailReplyTo: "support@example.com",
     paymentProvider: "stripe",
     aiProvider: "gemini",
     emailProvider: "resend",

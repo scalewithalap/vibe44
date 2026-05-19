@@ -36,6 +36,8 @@ function makeAnswers(overrides: Partial<SetupAnswers> = {}): SetupAnswers {
   return {
     projectName: "test-project",
     displayName: "Test Project",
+    emailFrom: "noreply@test.com",
+    emailReplyTo: "support@test.com",
     digitalProductsEnabled: false,
     paymentProvider: "stripe",
     aiProvider: "gemini",

@@ -7,13 +7,19 @@ function answers(apiKeys: Record<string, string> = {}): SetupAnswers {
   return {
     projectName: "demo",
     displayName: "Demo",
-    supportEmail: "support@example.com",
+    emailFrom: "noreply@example.com",
+    emailReplyTo: "support@example.com",
+    digitalProductsEnabled: false,
     paymentProvider: "stripe",
     aiProvider: "gemini",
     emailProvider: "resend",
     orgsEnabled: true,
     voiceEnabled: false,
     voiceProvider: "elevenlabs",
+    analyticsProvider: "mixpanel",
+    backgroundJobsProvider: "qstash",
+    sentryEnabled: false,
+    mockDataEnabled: false,
     apiKeys,
   };
 }

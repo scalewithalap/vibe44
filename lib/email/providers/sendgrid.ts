@@ -38,8 +38,8 @@ function getEmailConfig(): EmailConfig {
 
   return {
     apiKey,
-    fromEmail: process.env.EMAIL_FROM || "noreply@example.com",
-    fromName: process.env.EMAIL_FROM_NAME || "Your App",
+    fromEmail: process.env.EMAIL_FROM!,
+    fromName: process.env.EMAIL_FROM_NAME!,
     replyToEmail: process.env.EMAIL_REPLY_TO,
   };
 }
@@ -110,10 +110,10 @@ export class SendGridProvider implements EmailProvider {
     return {
       to: Array.isArray(options.to) ? options.to : [options.to],
       from: {
-        email: options.from || config.fromEmail,
-        name: config.fromName,
+        email: options.from || config.fromEmail!,
+        name: config.fromName!,
       },
-      replyTo: options.replyTo || config.replyToEmail || undefined,
+      replyTo: options.replyTo || config.replyToEmail,
       subject: options.subject,
       html: htmlContent,
       text: options.text,

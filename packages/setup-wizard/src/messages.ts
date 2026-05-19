@@ -168,6 +168,11 @@ export const EMAIL_PROVIDERS = [
 export const ANALYTICS_PROVIDER_MSG = "Analytics provider";
 export const ANALYTICS_PROVIDERS = [
   {
+    value: "mixpanel" as const,
+    label: "Mixpanel",
+    hint: "Advanced product analytics and funnels",
+  },
+  {
     value: "google" as const,
     label: "Google Analytics 4",
     hint: "Industry standard, highly robust",
@@ -176,11 +181,6 @@ export const ANALYTICS_PROVIDERS = [
     value: "datafast" as const,
     label: "DataFast",
     hint: "Privacy-first, fast and minimal",
-  },
-  {
-    value: "mixpanel" as const,
-    label: "Mixpanel",
-    hint: "Advanced product analytics and funnels",
   },
   {
     value: "posthog" as const,

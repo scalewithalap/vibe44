@@ -19,18 +19,18 @@ export const config = {
     /** Full application name */
     name: "Vibe44 Next.js Boilerplate",
     /** Short name for UI elements */
-    shortName: "Vibe44",
+    shortName: process.env.NEXT_PUBLIC_APP_NAME!,
     /** Application description for SEO */
     description:
-      "The high-leverage Next.js boilerplate for founders & agencies. Ship your first SaaS and hit $10K/month fast.",
+      "The ultimate Next.js starter kit to launch your AI SaaS or Startup or any other web app, and hit your first revenue milestone really faster. Just build, ship & monetize.",
     /** Marketing tagline */
-    tagline: "Ship your SaaS in days, not months.",
+    tagline: "Ship your AI SaaS in days, not months.",
     /** Current version */
     version: "1.0.0",
     /** Base URL (keep as env var for deployment flexibility) */
-    url: process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000",
+    url: process.env.NEXT_PUBLIC_APP_URL!,
     /** Support email */
-    supportEmail: "hi@scalewithalap.com",
+    supportEmail: process.env.PUBLIC_SUPPORT_EMAIL!,
 
     /** Author/Creator information */
     author: {

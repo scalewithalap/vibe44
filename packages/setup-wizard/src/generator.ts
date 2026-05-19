@@ -79,7 +79,7 @@ function buildEnvLines(answers: SetupAnswers): EnvLine[] {
     comment:
       " Trust proxy headers only when ingress strips untrusted client IPs.",
   });
-  lines.push({ key: "TRUST_PROXY_HEADERS", value: "" });
+  lines.push({ key: "TRUST_PROXY_HEADERS", value: k("TRUST_PROXY_HEADERS") });
   lines.push({ blank: true });
 
   // ─── ENVIRONMENT ──────────────────────────────────────────────────────
@@ -152,7 +152,6 @@ function buildEnvLines(answers: SetupAnswers): EnvLine[] {
       "==============================================================================",
   });
   lines.push({ key: "PAYMENT_PROVIDER", value: answers.paymentProvider });
-  lines.push({ blank: true });
 
   switch (answers.paymentProvider) {
     case "stripe":
@@ -305,13 +304,13 @@ function buildEnvLines(answers: SetupAnswers): EnvLine[] {
     key: emailKeyMap[answers.emailProvider],
     value: k(emailKeyMap[answers.emailProvider]),
   });
-  lines.push({ key: "EMAIL_FROM", value: "" });
   lines.push({
     key: "EMAIL_FROM_NAME",
     value: answers.displayName,
   });
-  lines.push({ key: "EMAIL_REPLY_TO", value: "" });
-  lines.push({ key: "PUBLIC_SUPPORT_EMAIL", value: "" });
+  lines.push({ key: "EMAIL_FROM", value: answers.emailFrom });
+  lines.push({ key: "EMAIL_REPLY_TO", value: answers.emailReplyTo });
+  lines.push({ key: "PUBLIC_SUPPORT_EMAIL", value: answers.emailReplyTo });
   lines.push({ key: "SECURITY_ALERT_EMAIL", value: "" });
   lines.push({ blank: true });
 
@@ -330,6 +329,8 @@ function buildEnvLines(answers: SetupAnswers): EnvLine[] {
   // Embedding provider: anthropic/deepseek need a separate embedding provider
   if (answers.aiProvider === "anthropic" || answers.aiProvider === "deepseek") {
     lines.push({ key: "EMBEDDING_PROVIDER", value: "gemini" });
+  } else {
+    lines.push({ key: "EMBEDDING_PROVIDER", value: answers.aiProvider });
   }
 
   const aiKeyMap: Record<AiProvider, string> = {
@@ -342,6 +343,14 @@ function buildEnvLines(answers: SetupAnswers): EnvLine[] {
     key: aiKeyMap[answers.aiProvider],
     value: k(aiKeyMap[answers.aiProvider]),
   });
+
+  if (answers.aiProvider === "openai") {
+    lines.push({ key: "OPENAI_MODEL", value: "gpt-5-mini-2025-08-07" });
+  } else if (answers.aiProvider === "anthropic") {
+    lines.push({ key: "ANTHROPIC_MODEL", value: "claude-sonnet-4-6" });
+  } else if (answers.aiProvider === "deepseek") {
+    lines.push({ key: "DEEPSEEK_MODEL", value: "deepseek-v4-flash" });
+  }
 
   if (answers.voiceEnabled) {
     lines.push({ blank: true });
