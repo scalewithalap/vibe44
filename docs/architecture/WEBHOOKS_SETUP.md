@@ -18,14 +18,14 @@ Replace `<YOUR_DOMAIN>` with your production domain. For local dev, use ngrok or
 
 ## Billing Portal Return Sync
 
-When a user opens the customer portal from `/billing`, the application now sets
+When a user opens the customer portal from `/dashboard/billing`, the application now sets
 the provider return URL to:
 
 ```text
-https://<YOUR_DOMAIN>/billing?portal_return=1
+https://<YOUR_DOMAIN>/dashboard/billing?portal_return=1
 ```
 
-On return, `/billing` performs an authenticated provider reconciliation by
+On return, `/dashboard/billing` performs an authenticated provider reconciliation by
 calling `PaymentProvider.getSubscription()` for the user's current
 `profiles.subscription_id`, then routes the normalized result through
 `syncSubscriptionToDb()`. This closes the common race where the customer returns
@@ -36,7 +36,7 @@ fast, user-scoped read repair. Successful webhook or reconciliation syncs
 invalidate the `billing`, `dashboard`, and `user` cache tags.
 
 Provider dashboard change: make sure your portal/customer-dashboard settings
-allow `<YOUR_DOMAIN>/billing` as a return URL or allowed redirect domain.
+allow `<YOUR_DOMAIN>/dashboard/billing` as a return URL or allowed redirect domain.
 
 ---
 
@@ -194,11 +194,11 @@ missing.
 ## ✅ Universal Checklist
 
 1. **URL** - Must end with correct provider name: `stripe`, `polar`, `lemon-squeezy`, `dodo`, or `creem`
-2. **Events** - Include the listed subscription update/cancel events. They are the real-time source for `/billing` state.
+2. **Events** - Include the listed subscription update/cancel events. They are the real-time source for `/dashboard/billing` state.
 3. **Secret** - Signing secret must be in `.env.local` with the correct var name
 4. **Access** - Server must be internet-accessible (ngrok for local)
 5. **Headers** - Polar and Dodo require `webhook-id`, `webhook-timestamp`, `webhook-signature` for HMAC. Handler passes full headers automatically
-6. **Return URL** - Allow `https://<YOUR_DOMAIN>/billing` in the provider portal settings if the provider restricts portal redirects.
+6. **Return URL** - Allow `https://<YOUR_DOMAIN>/dashboard/billing` in the provider portal settings if the provider restricts portal redirects.
 7. **Idempotency** - Confirm duplicate success events skip, active processing rows skip, failed/stale processing events retry, and duplicate provider subscription/payment IDs do not create duplicate billing rows.
 8. **Creem Event IDs** - Confirm Creem sandbox webhooks include durable `event.id` values before enabling production webhooks.
 

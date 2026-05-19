@@ -75,7 +75,7 @@ For setup wizard behavior changes, run from `packages/setup-wizard/`:
 .\node_modules\.bin\vitest.cmd run
 .\node_modules\.bin\tsc.cmd --noEmit
 .\node_modules\.bin\tsup.cmd src/index.ts --format esm --clean
-node dist/index.js --dry-run --yes --skip-install --skip-db
+node dist/index.js --dry-run --yes --skip-install
 ```
 
 ## Hard Rules

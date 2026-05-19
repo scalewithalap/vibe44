@@ -493,7 +493,7 @@ export function BillingContent() {
         }
 
         if (!cancelled) {
-          router.replace("/billing", { scroll: false });
+          router.replace("/dashboard/billing", { scroll: false });
         }
       }
     };

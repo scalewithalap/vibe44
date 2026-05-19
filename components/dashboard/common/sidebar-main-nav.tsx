@@ -160,12 +160,12 @@ export function NavMain({ isAdmin }: { isAdmin?: boolean }) {
         <SidebarMenuItem>
           <SidebarMenuButton
             tooltip={tCommon("billing")}
-            isActive={pathname?.startsWith("/billing")}
+            isActive={pathname?.startsWith("/dashboard/billing")}
             variant="glass"
             asChild
             className="group-data-[collapsible=icon]:justify-center! group-data-[collapsible=icon]:p-0!"
           >
-            <Link href="/billing">
+            <Link href="/dashboard/billing">
               <CreditCard className="size-4 text-foreground transition-transform duration-300" />
               <span className="font-medium text-foreground group-data-[collapsible=icon]:hidden">
                 {tCommon("billing")}

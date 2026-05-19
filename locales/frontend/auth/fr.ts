@@ -80,6 +80,15 @@ const messages = {
     verifiedDesc:
       "Votre e-mail a été vérifié avec succès. Bienvenue sur notre plateforme !",
     verifiedRedirecting: "Redirection vers la page de connexion...",
+
+    /** Confirm email intermediate page */
+    confirmTitle: "Confirmez votre E-mail",
+    confirmDesc: "Cliquez sur le bouton ci-dessous pour vérifier votre adresse e-mail.",
+    confirmButton: "Confirmer l'E-mail",
+    confirmVerifying: "Vérification en cours...",
+    confirmSuccess: "E-mail Vérifié !",
+    confirmExpired: "Ce lien de vérification a expiré ou est invalide. Veuillez vous inscrire à nouveau.",
+    confirmResend: "Retour à l'inscription",
     backToLogin: "Retour à la connexion",
     enterVerifiedEmail:
       "Saisissez votre e-mail vérifié pour recevoir un lien de récupération sécurisé.",
@@ -221,6 +230,8 @@ const messages = {
         "L'accès a été refusé ! Veuillez essayer de vous connecter à nouveau.",
       auth_code_error:
         "L'authentification a échoué ! Veuillez essayer de vous connecter à nouveau.",
+      email_not_verified:
+        "Votre e-mail n'est pas vérifié. Veuillez vérifier votre boîte de réception et confirmer votre e-mail.",
       waitlist_not_approved:
         "Vous êtes sur la liste d'attente ! Nous vous informerons dès que vous serez approuvé.",
     },

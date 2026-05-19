@@ -7,27 +7,27 @@ describe("buildSameOriginUrl", () => {
   it("builds the fallback URL when no input is provided", () => {
     const result = buildSameOriginUrl(undefined, {
       baseUrl,
-      fallbackPath: "/billing",
-      allowedPathPrefixes: ["/billing"],
+      fallbackPath: "/dashboard/billing",
+      allowedPathPrefixes: ["/dashboard/billing"],
     });
 
-    expect(result).toEqual("https://app.example.com/billing");
+    expect(result).toEqual("https://app.example.com/dashboard/billing");
   });
 
   it("accepts same-origin absolute URLs on allowed paths", () => {
-    const result = buildSameOriginUrl("https://app.example.com/billing?tab=plan", {
+    const result = buildSameOriginUrl("https://app.example.com/dashboard/billing?tab=plan", {
       baseUrl,
-      fallbackPath: "/billing",
-      allowedPathPrefixes: ["/billing"],
+      fallbackPath: "/dashboard/billing",
+      allowedPathPrefixes: ["/dashboard/billing"],
     });
 
-    expect(result).toEqual("https://app.example.com/billing?tab=plan");
+    expect(result).toEqual("https://app.example.com/dashboard/billing?tab=plan");
   });
 
   it("accepts relative URLs on allowed paths", () => {
     const result = buildSameOriginUrl("/checkout/success?plan=pro", {
       baseUrl,
-      fallbackPath: "/billing",
+      fallbackPath: "/dashboard/billing",
       allowedPathPrefixes: ["/checkout/success"],
     });
 
@@ -35,10 +35,10 @@ describe("buildSameOriginUrl", () => {
   });
 
   it("rejects external origins", () => {
-    const result = buildSameOriginUrl("https://evil.example/billing", {
+    const result = buildSameOriginUrl("https://evil.example/dashboard/billing", {
       baseUrl,
-      fallbackPath: "/billing",
-      allowedPathPrefixes: ["/billing"],
+      fallbackPath: "/dashboard/billing",
+      allowedPathPrefixes: ["/dashboard/billing"],
     });
 
     expect(result).toBeNull();
@@ -47,8 +47,8 @@ describe("buildSameOriginUrl", () => {
   it("rejects same-origin paths outside the allowlist", () => {
     const result = buildSameOriginUrl("https://app.example.com/admin", {
       baseUrl,
-      fallbackPath: "/billing",
-      allowedPathPrefixes: ["/billing"],
+      fallbackPath: "/dashboard/billing",
+      allowedPathPrefixes: ["/dashboard/billing"],
     });
 
     expect(result).toBeNull();

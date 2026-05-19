@@ -44,7 +44,7 @@ const PortalInputSchema = z.object({
 const CHECKOUT_SUCCESS_PATHS = ["/checkout/success", "/dashboard"] as const;
 const CHECKOUT_CANCEL_PATHS = ["/pricing"] as const;
 const PORTAL_RETURN_PATHS = [
-  "/billing",
+  "/dashboard/billing",
   "/dashboard/organization/settings",
 ] as const;
 

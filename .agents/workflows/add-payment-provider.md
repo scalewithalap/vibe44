@@ -169,5 +169,5 @@ trackPurchase({ product_id: "prod_123", price: "29", order_id: "ord_456" });
 - [ ] `isOrganizationsEnabled()` wrapper used for seat sync
 - [ ] Checkout and portal return URLs are same-origin and allowlisted before provider calls
 - [ ] Analytics tracking for checkout/purchase events
-- [ ] Customer portal handles return URLs properly (e.g., passing `?portal_return=1` back to `/billing` to trigger `syncBillingFromProvider()` reconciliation)
+- [ ] Customer portal handles return URLs properly (e.g., passing `?portal_return=1` back to `/dashboard/billing` to trigger `syncBillingFromProvider()` reconciliation)
 - [ ] Documentation updated

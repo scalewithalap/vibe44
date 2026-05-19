@@ -3,8 +3,7 @@
 Production-grade interactive CLI for configuring a Vibe44 checkout in minutes.
 
 The wizard collects project metadata, provider choices, API keys, generated app
-secrets, writes `.env.local` / `.env.example`, and can run dependency
-installation plus Supabase migration push with resumable state.
+secrets, writes `.env.local`, and runs dependency installation with resumable state.
 
 ## Quick Start
 
@@ -31,7 +30,7 @@ npm run setup-wizard -- --from-env .env.production
 Noninteractive run:
 
 ```bash
-npm run setup-wizard -- --yes --overwrite --skip-install --skip-db
+npm run setup-wizard -- --yes --overwrite --skip-install
 ```
 
 ## Execution Flow
@@ -46,8 +45,8 @@ The CLI entrypoint is `src/index.ts`. It executes the setup run in this order:
    - project directory exists and is readable/writable;
    - Node.js major version is `>=20`;
    - package manager is detected from `package.json#packageManager`, then lockfiles, then npm;
-   - `.env.local` conflict is reported as a warning;
-   - `supabase/config.toml` absence is reported as a warning only when database checks are relevant. `--dry-run` and `--skip-db` suppress this check because no database mutation can run.
+    - `.env.local` conflict is reported as a warning;
+    - `--dry-run` suppresses preflight checks.
 6. Resolve resume state for the current project hash:
    - `--resume` loads the project checkpoint automatically;
    - interactive mode asks before resuming;
@@ -59,9 +58,9 @@ The CLI entrypoint is `src/index.ts`. It executes the setup run in this order:
    - checkpoints are saved after groups 1 and 2 only. API keys are never persisted to checkpoint state.
 8. Merge imported env keys over collected answers. Imported keys override prompted/default `apiKeys` values only.
 9. Generate `CSRF_SECRET` and `NEXT_AUTH_SECRET` when missing. Existing imported or prompted values are preserved. The wizard does not generate `IMPERSONATION_COOKIE_SECRET`; production impersonation signing can use `NEXT_AUTH_SECRET` or `CSRF_SECRET` unless a separate key is configured.
-10. If `--dry-run` is set:
+10: If `--dry-run` is set:
     - build the env write plan;
-    - print `.env.local` and `.env.example`;
+    - print `.env.local`;
     - redact sensitive values unless `--show-secrets` is set;
     - clear the checkpoint and exit without writing files or running installs.
 11. Resolve `.env.local` conflict behavior:
@@ -69,17 +68,13 @@ The CLI entrypoint is `src/index.ts`. It executes the setup run in this order:
     - `--overwrite`: overwrite;
     - `--yes`: merge;
     - interactive mode: prompt for merge, backup-and-overwrite, overwrite, or abort.
-12. Write env artifacts:
+12: Write env artifacts:
     - `.env.local`;
-    - `.env.example`;
     - optional `lib/config/app.ts.patch` when organizations are disabled.
     - generated analytics comments include both `NEXT_PUBLIC_DATAFAST_WEBSITE_ID` and `NEXT_PUBLIC_DATAFAST_DOMAIN` for the DataFast adapter contract.
-13. Run post-setup steps unless skipped:
-    - install project dependencies with the detected package manager;
-    - install `supabase@latest` as a dev dependency;
-    - run `supabase db push --dry-run`;
-    - run `supabase db push` only if the dry-run succeeds.
-14. Convert every operational step to a `StepResult`. Failed post-setup results keep the checkpoint, set exit code `1`, and print remediation. A fully clean run clears the checkpoint.
+13: Run post-setup steps unless skipped:
+    - install project dependencies with the detected package manager.
+14: Convert every operational step to a `StepResult`. Failed post-setup results keep the checkpoint, set exit code `1`, and print remediation. A fully clean run clears the checkpoint.
 
 This sequence is the source-code flow, not a marketing summary. Update this
 section whenever `src/index.ts`, `src/prompts.ts`, `src/generator.ts`,

@@ -9,7 +9,7 @@ import { test, expect } from "@playwright/test";
 
 test.describe("Billing Flow", () => {
   test("billing page redirects unauthenticated users", async ({ page }) => {
-    await page.goto("/billing");
+    await page.goto("/dashboard/billing");
 
     await expect(page).toHaveURL(/login/);
   });

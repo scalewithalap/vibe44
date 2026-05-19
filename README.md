@@ -275,6 +275,7 @@ Security isn't a feature you add later. It's in every layer:
 | **Input Validation**     | Zod i18n-aware factories for bodies, params, and query strings                                                                                                                                                                  | SQLi, XSS, malformed data                                |
 | **Error Containment**    | Generic translated API/action failures; no Zod `flatten()` payloads or raw provider errors                                                                                                                                      | Schema disclosure, noisy UX, support escalations         |
 | **Session Management**   | Supabase Auth with auto-refresh                                                                                                                                                                                                 | Session hijacking, token expiry                          |
+| **Email Verification**   | Intermediate confirmation page (`/confirm-email`), server-side PKCE verification, and fail-closed middleware enforcement                                                                                                        | Email scanner/prefetcher OTP consumption                 |
 | **QStash Security**      | Triple-guard bypass constraints (`QSTASH_ALLOW_DEV_BYPASS`)                                                                                                                                                                     | Unauthorized background job execution                    |
 | **Step-Up Auth**         | Server-side password re-verification via `FormData` for high-risk actions (MFA disablement) to prevent log leakage                                                                                                              | Account takeover, log-exposure of secrets                |
 | **AAL Enforcement**      | Middleware blocks `/dashboard` until TOTP done; administrative bypassing restricted to secure server actions                                                                                                                    | MFA bypass                                               |
@@ -396,24 +397,24 @@ Built-in team/org system with role-based access:
 
 Every technology choice is strategic:
 
-| Layer           | Technology                                                  | Why                                                                                                                                               |
-| :-------------- | :---------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Framework**   | Next.js 16 (App Router)                                     | Server Actions eliminate API boilerplate. RSC reduces client bundle. Edge middleware for CDN-level security.                                      |
-| **Styling**     | Tailwind v4 + shadcn/ui                                     | Native CSS approach. Component ownership (no npm dependency).                                                                                     |
-| **Language**    | TypeScript 6 (Strict) + Zod                                 | Strict = compile-time safety. Zod = runtime boundaries. Zero-gap type coverage.                                                                   |
-| **Database**    | Supabase (PostgreSQL 15)                                    | RLS. Realtime. pgvector. Auth. One provider.                                                                                                      |
-| **ORM**         | Drizzle ORM                                                 | Type-safe. SQL-like syntax. `drizzle-kit push` for instant updates.                                                                               |
-| **Payments**    | Universal Adapter                                           | Strategy Pattern — 5 providers. Swap via env var.                                                                                                 |
-| **Email**       | Universal Adapter (SendGrid, Resend, Postmark, Brevo)       | Validated provider keys, SDK-backed adapters, configured-key fallback, and 13 i18n-ready React Email templates.                                   |
-| **AI**          | Universal Adapter (Gemini, OpenAI, Anthropic, DeepSeek)     | Validated `AI_PROVIDER` / `EMBEDDING_PROVIDER` factories. Streaming, intent, structured output, and provider-scoped key gates.                    |
-| **Background Jobs** | QStash / Trigger.dev Adapter                            | Swappable background jobs adapter (`BACKGROUND_JOBS_PROVIDER=qstash|trigger`). Run either provider without code changes.                              |
-| **Embeddings**  | `gemini-embedding-2-preview`                                | 3072-dim vectors in PostgreSQL. No separate vector DB. Cosine similarity.                                                                         |
-| **Voice**       | ElevenLabs + Murf AI + Web Audio API                        | High-quality TTS via both providers; STT requires ElevenLabs.                                                                                     |
-| **Queue**       | Upstash QStash + Trigger.dev                                | QStash verifies signed ingress at `/api/qstash`; Trigger.dev handles configured scheduled jobs and retries.                                       |
-| **Analytics**   | Universal Adapter (9 providers)                             | Mixpanel (default), DataFast, GA4, PostHog, Plausible, Pirsch, Umami, Vercel Analytics, and Vemetric run only after consent.                      |
-| **Rate Limit**  | Upstash Redis                                               | Edge-compatible. Sub-ms latency. Sliding window. Circuit breaker.                                                                                 |
-| **i18n**        | next-intl (EN/ES/FR)                                        | Cookie-based locale switcher. 14 sub-modules. Global translation values via `i18n.ts`. Automated discrepancy detection.                           |
-| **Performance** | RSC boundaries + explicit projections + lazy client bundles | Stable Next.js config, parallel Promise.all() reads, bounded list queries, LazyMotion, hydration-stable ChartContainer, fixed image ratios.       |
+| Layer               | Technology                                                  | Why                                                                                                                                         |
+| :------------------ | :---------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------- |
+| **Framework**       | Next.js 16 (App Router)                                     | Server Actions eliminate API boilerplate. RSC reduces client bundle. Edge middleware for CDN-level security.                                |
+| **Styling**         | Tailwind v4 + shadcn/ui                                     | Native CSS approach. Component ownership (no npm dependency).                                                                               |
+| **Language**        | TypeScript 6 (Strict) + Zod                                 | Strict = compile-time safety. Zod = runtime boundaries. Zero-gap type coverage.                                                             |
+| **Database**        | Supabase (PostgreSQL 15)                                    | RLS. Realtime. pgvector. Auth. One provider.                                                                                                |
+| **ORM**             | Drizzle ORM                                                 | Type-safe. SQL-like syntax. `drizzle-kit push` for instant updates.                                                                         |
+| **Payments**        | Universal Adapter                                           | Strategy Pattern — 5 providers. Swap via env var.                                                                                           |
+| **Email**           | Universal Adapter (SendGrid, Resend, Postmark, Brevo)       | Validated provider keys, SDK-backed adapters, configured-key fallback, and 13 i18n-ready React Email templates.                             |
+| **AI**              | Universal Adapter (Gemini, OpenAI, Anthropic, DeepSeek)     | Validated `AI_PROVIDER` / `EMBEDDING_PROVIDER` factories. Streaming, intent, structured output, and provider-scoped key gates.              |
+| **Background Jobs** | QStash / Trigger.dev Adapter                                | Swappable background jobs adapter (`BACKGROUND_JOBS_PROVIDER=qstash                                                                         | trigger`). Run either provider without code changes. |
+| **Embeddings**      | `gemini-embedding-2-preview`                                | 3072-dim vectors in PostgreSQL. No separate vector DB. Cosine similarity.                                                                   |
+| **Voice**           | ElevenLabs + Murf AI + Web Audio API                        | High-quality TTS via both providers; STT requires ElevenLabs.                                                                               |
+| **Queue**           | Upstash QStash + Trigger.dev                                | QStash verifies signed ingress at `/api/qstash`; Trigger.dev handles configured scheduled jobs and retries.                                 |
+| **Analytics**       | Universal Adapter (9 providers)                             | Mixpanel (default), DataFast, GA4, PostHog, Plausible, Pirsch, Umami, Vercel Analytics, and Vemetric run only after consent.                |
+| **Rate Limit**      | Upstash Redis                                               | Edge-compatible. Sub-ms latency. Sliding window. Circuit breaker.                                                                           |
+| **i18n**            | next-intl (EN/ES/FR)                                        | Cookie-based locale switcher. 14 sub-modules. Global translation values via `i18n.ts`. Automated discrepancy detection.                     |
+| **Performance**     | RSC boundaries + explicit projections + lazy client bundles | Stable Next.js config, parallel Promise.all() reads, bounded list queries, LazyMotion, hydration-stable ChartContainer, fixed image ratios. |
 
 ---
 
@@ -473,20 +474,31 @@ The root launcher also accepts npm-consumed flags, so `npm run setup-wizard --dr
 For CI/automated environments (not recommended for beginners):
 
 ```bash
-npm run setup-wizard -- --yes --overwrite --skip-install --skip-db
+npm run setup-wizard -- --yes --overwrite --skip-install
 ```
 
 `--yes` accepts defaults. Existing `.env.local` files are merged unless `--overwrite` is passed. `--dry-run` prints redacted env previews and writes nothing unless `--show-secrets` is also passed.
 
 > 💡 If the wizard is interrupted, resume with `npm run setup-wizard -- --resume`. Progress is checkpointed per project at `~/.vibe44/setup-wizard/{projectHash}.json` (API keys are never persisted). See [packages/setup-wizard/README.md](packages/setup-wizard/README.md) for the exact execution flow.
 
-### Step 3: Push Database Schema
+### Step 3: Apply Database Schema
 
-```bash
-npm run db:push
-```
+To maximize reliability and compatibility across all platforms (including Windows and restricted sandboxes), apply the schema directly via Supabase:
 
-Drizzle Kit pushes the schema to Supabase from the current codebase. If you let the setup wizard push the database during its post-setup flow, it first installs Supabase CLI (`supabase@latest`) as a devDependency with the detected package manager, runs `supabase db push --dry-run`, then runs `supabase db push` only if the dry-run succeeds. The root setup wrapper runs these steps sequentially without shell chaining so it works in Windows PowerShell. Verify in Dashboard > Table Editor.
+1. **Option A: Supabase Web Dashboard SQL Editor (Recommended)**
+   - Open your project on the [Supabase Dashboard](https://supabase.com/dashboard).
+   - Go to the **SQL Editor** tab.
+   - Open a new query, paste the contents of `supabase/schema.sql`, and click **Run**. This bootstraps all 32 tables, indexes, custom functions, and Row-Level Security (RLS) policies.
+
+2. **Option B: Supabase MCP (AI Agent Native)**
+   - If using AI agents, leverage the Supabase Model Context Protocol (MCP) server to apply and manage database state seamlessly.
+   - Refer to: [Supabase MCP Integration](https://supabase.com/docs/guides/ai-tools/mcp).
+
+3. **Option C: Drizzle Kit (For subsequent schema changes)**
+   - To push schema updates from local code, run Drizzle Kit directly:
+     ```bash
+     npm run db:push
+     ```
 
 ### Step 4: Launch
 
@@ -548,7 +560,6 @@ Edit this file → entire app updates. Header logo to email footer. No search-an
   /(protected)             # 🛡️ Authenticated Routes
     /dashboard             #    Home, settings, projects, support
     /super-admin           # 🛡️ super-admin Panel Pages
-    /billing               #    Subscription management
     /onboarding            #    Multi-step setup wizard
 
 /components

@@ -75,7 +75,12 @@ import { WeeklyDigestEmail } from "@/lib/email/templates/weekly-digest";
  * Supported email providers.
  */
 type EmailProviderType = "postmark" | "resend" | "sendgrid" | "brevo";
-const EMAIL_PROVIDER_TYPES = ["sendgrid", "resend", "postmark", "brevo"] as const;
+const EMAIL_PROVIDER_TYPES = [
+  "sendgrid",
+  "resend",
+  "postmark",
+  "brevo",
+] as const;
 const EMAIL_PROVIDER_FALLBACK_ORDER: EmailProviderType[] = [
   "sendgrid",
   "resend",
@@ -103,9 +108,7 @@ function isProviderAvailable(provider: EmailProviderType): boolean {
   }
 }
 
-function normalizeEmailProvider(
-  value: string | undefined,
-): EmailProviderType {
+function normalizeEmailProvider(value: string | undefined): EmailProviderType {
   const provider = value?.trim().toLowerCase();
   if (!provider) {
     return "sendgrid";
@@ -123,7 +126,8 @@ async function loadEmailProvider(
 ): Promise<EmailProvider> {
   switch (provider) {
     case "postmark": {
-      const { postmarkProvider } = await import("@/lib/email/providers/postmark");
+      const { postmarkProvider } =
+        await import("@/lib/email/providers/postmark");
       return postmarkProvider;
     }
     case "resend": {
@@ -131,7 +135,8 @@ async function loadEmailProvider(
       return resendProvider;
     }
     case "sendgrid": {
-      const { sendgridProvider } = await import("@/lib/email/providers/sendgrid");
+      const { sendgridProvider } =
+        await import("@/lib/email/providers/sendgrid");
       return sendgridProvider;
     }
     case "brevo": {
@@ -151,7 +156,9 @@ async function loadEmailProvider(
  */
 async function getEmailProvider(): Promise<EmailProvider> {
   if (!emailProvider) {
-    const requestedProvider = normalizeEmailProvider(process.env.EMAIL_PROVIDER);
+    const requestedProvider = normalizeEmailProvider(
+      process.env.EMAIL_PROVIDER,
+    );
 
     // Check if requested provider is available
     if (isProviderAvailable(requestedProvider)) {
@@ -367,7 +374,7 @@ interface SendSubscriptionConfirmedEmailParams extends SubscriptionConfirmedEmai
  *   amount: '$29',
  *   interval: 'month',
  *   nextBillingDate: 'February 15, 2024',
- *   manageUrl: 'https://app.example.com/billing',
+ *   manageUrl: 'https://app.example.com/dashboard/billing',
  *   locale: 'fr',
  * });
  * ```

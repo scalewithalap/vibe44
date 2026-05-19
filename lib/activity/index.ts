@@ -54,7 +54,8 @@ export type ActivityAction =
   | "affiliate_application_submitted"
   | "affiliate_payout_requested"
   | "affiliate_approved"
-  | "usage_reset_triggered";
+  | "usage_reset_triggered"
+  | "email_verified";
 
 interface LogActivityParams {
   userId: string;

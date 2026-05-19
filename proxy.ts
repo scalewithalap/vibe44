@@ -12,7 +12,7 @@
  * PROTECTED ROUTES:
  * - /dashboard/* - Main user dashboard
  * - /settings/* - User settings
- * - /billing/* - Subscription management
+ * - /dashboard/billing - Subscription management
  * - /api/protected/* - Protected API routes
  *
  * ADMIN ROUTES:
@@ -133,7 +133,7 @@ function negotiateLocale(
 const PROTECTED_ROUTES = [
   "/dashboard",
   "/dashboard/settings",
-  "/billing",
+  "/dashboard/billing",
   "/onboarding",
   "/super-admin",
   "/api/protected",
@@ -262,7 +262,45 @@ export async function proxy(request: NextRequest) {
   // ---------------------------------------------------------------------------
   const sessionResult = await updateSession(request);
   let supabaseResponse = sessionResult.supabaseResponse;
-  const { user, supabase } = sessionResult;
+  const { user } = sessionResult;
+  const { supabase } = sessionResult;
+
+  // ---------------------------------------------------------------------------
+  // 3a. Email Verification Gate — destroy premature sessions
+  // ---------------------------------------------------------------------------
+  // Supabase signUp() sets auth cookies BEFORE email confirmation. If a user
+  // signs up but never confirms (e.g., OTP expires), they still have a valid
+  // session and can bypass auth pages into protected routes.
+  //
+  // Fix: If the user has a session but email is NOT confirmed (email-based
+  // signups only), sign them out AND immediately redirect to /login with the
+  // signOut Set-Cookie headers so the browser clears its auth cookies.
+  // OAuth providers are excluded — they verify email on their end.
+  if (user && !user.email_confirmed_at) {
+    const provider = user.app_metadata?.provider;
+    const isEmailSignup = !provider || provider === "email";
+
+    if (isEmailSignup) {
+      // Revoke the session server-side
+      await supabase.auth.signOut();
+
+      // Build a redirect to /login with an error indicator
+      const loginUrl = new URL("/login", request.url);
+      loginUrl.searchParams.set("error", "email_not_verified");
+      const redirectResponse = NextResponse.redirect(loginUrl);
+
+      // CRITICAL: Copy the signOut Set-Cookie headers onto the redirect
+      // response. signOut() set cookie-clearing headers via the setAll
+      // callback on supabaseResponse. Without copying them, the browser
+      // retains stale auth cookies and can re-enter on the next request.
+      const signOutCookies = supabaseResponse.headers.getSetCookie();
+      signOutCookies.forEach((cookie) => {
+        redirectResponse.headers.append("Set-Cookie", cookie);
+      });
+
+      return redirectResponse;
+    }
+  }
 
   const isGuestSupportChatRequest = pathname === "/api/support/chat" && !user;
   const requiresCSRFValidation =
@@ -422,8 +460,7 @@ export async function proxy(request: NextRequest) {
   const needsProfileData =
     isAdminRoute ||
     pathname.startsWith("/dashboard") ||
-    pathname.startsWith("/settings") ||
-    pathname.startsWith("/billing");
+    pathname.startsWith("/settings");
 
   let profile: { role: string | null; active_org_id: string | null } | null =
     null;

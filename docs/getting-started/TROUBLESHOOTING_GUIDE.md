@@ -35,9 +35,7 @@ The setup wizard checkpoints each project under `~/.vibe44/setup-wizard/{project
 | Need to preview generated env files                      | `npm run setup-wizard --dry-run` or `npm run setup-wizard -- --dry-run`                       |
 | Dry-run prints redacted secrets                          | Add `--show-secrets` only in a private terminal                                               |
 | Existing `.env.local` conflict                           | Use merge, backup-and-overwrite, overwrite, or abort; `--yes` defaults to merge               |
-| Supabase config warning in preview                       | Expected only outside `--dry-run` / `--skip-db`; dry-run suppresses database preflight checks |
-| Supabase push skipped                                    | Provide Supabase env keys and avoid `--skip-db`                                               |
-| Supabase push fails                                      | Run `supabase db push --dry-run`, fix the migration/link error, then resume                   |
+| Database schema not applied                              | Paste the contents of `supabase/schema.sql` into the Supabase SQL Editor, or use Supabase MCP. |
 | Vitest or build tools fail with `spawn EPERM` on Windows | Re-run outside the sandbox or with worker spawning permitted                                  |
 
 ### Port in Use

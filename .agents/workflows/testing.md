@@ -87,10 +87,10 @@ Run from `packages/setup-wizard/` when setup-wizard source, tests, package scrip
 .\node_modules\.bin\vitest.cmd run
 .\node_modules\.bin\tsc.cmd --noEmit
 .\node_modules\.bin\tsup.cmd src/index.ts --format esm --clean
-node dist/index.js --dry-run --yes --skip-install --skip-db
+node dist/index.js --dry-run --yes --skip-install
 ```
 
-Expected evidence: tests pass, TypeScript exits 0, `dist/index.js` rebuilds, dry-run exits 0, secrets stay redacted, and no `.env.local` / `.env.example` files are written.
+Expected evidence: tests pass, TypeScript exits 0, `dist/index.js` rebuilds, dry-run exits 0, secrets stay redacted, and no `.env.local` file is written.
 
 ## Test Inventory
 

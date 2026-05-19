@@ -21,7 +21,7 @@ We use industry-standard authentication to keep your account safe:
 - **Magic Links** — Passwordless email login with single-use links.
 - **Passkeys (WebAuthn)** — Passwordless biometric login using fingerprint or face recognition.
 - **Multi-Factor Authentication (MFA)** — Optional TOTP-based second factor via authenticator apps. When enabled, MFA is **enforced universally** — across email login, social login, magic links, and passkeys.
-- **Email Verification** — New accounts require email verification before full access.
+- **Email Verification** — New accounts require email verification before full access. Verification links are protected by an intermediate confirmation step to prevent security scanners and email prefetchers from unintentionally consuming tokens.
 
 > **Note:** MFA cannot be bypassed regardless of your login method. This applies to all authentication vectors.
 

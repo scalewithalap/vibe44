@@ -389,7 +389,7 @@ export type CreateProjectInput = z.infer<SchemasReturn["create"]>;
 
 **Lifetime-First Entitlement:** The billing engine (`getBillingData` and `resolveEffectiveTier`) strictly prioritizes lifetime purchases over active recurring subscriptions. Once a user holds a lifetime tier, redundant checkout options for that tier (or downgrades) are locked in the UI.
 
-**Billing Portal Return Reconciliation:** When users exit a provider's customer portal, they are redirected back to `/billing?portal_return=1`. The frontend then invokes `syncBillingFromProvider()`, an authenticated server action that bypasses the webhook queue to fetch the latest subscription state directly from the provider. This eliminates race conditions where the user returns to the UI before webhook delivery has completed.
+**Billing Portal Return Reconciliation:** When users exit a provider's customer portal, they are redirected back to `/dashboard/billing?portal_return=1`. The frontend then invokes `syncBillingFromProvider()`, an authenticated server action that bypasses the webhook queue to fetch the latest subscription state directly from the provider. This eliminates race conditions where the user returns to the UI before webhook delivery has completed.
 
 **Same-Origin Provider Redirects:** Checkout success/cancel URLs and billing portal return URLs must be built with `buildSameOriginUrl()` from `@/lib/security/redirects`. Accept only same-origin paths on the approved allowlist; reject arbitrary external URLs before calling a provider.
 
@@ -411,11 +411,13 @@ export type CreateProjectInput = z.infer<SchemasReturn["create"]>;
 
 **Waitlist Authentication Gating:** When the waitlist is enabled, the authentication callback (`app/auth/callback/route.ts`) performs a real-time check against the `waitlist_subscribers` table. Unapproved users are automatically deleted from Supabase Auth and redirected to the signup page with a `waitlist_not_approved` error to prevent unauthorized account creation.
 
+**Email Verification Gating:** New accounts require email verification. To prevent enterprise security scanners from unintentionally consuming one-time password (OTP) tokens by prefetching links, email links point to an intermediate `/confirm-email` page instead of directly to the Supabase `/verify` endpoint. A user must manually click "Confirm Email" on this page, which triggers server-side verification. The middleware explicitly catches unverified sessions (using Supabase error code checking) and redirects them to login with an `email_not_verified` error code.
+
 **Onboarding Metadata Sync (Waitlist):** During the authentication callback (`auth/callback/route.ts`), the system automatically synchronizes the `fullName` from the `waitlist_subscribers` table to the `profiles` table. This ensures that users see their correct name immediately on the onboarding screen, maintaining immediate onboarding parity without manual entry.
 
 **CSRF Cookie Seeding Protocol:** To resolve Next.js Server Component limitations (which cannot set cookies), `proxy.ts` seeds or refreshes the `__csrf_token` cookie for authenticated users during page requests, including public marketing and invite routes. `app/layout.tsx` reads that cookie and wraps the full client tree in `CSRFProvider`, so public-page authenticated mutations can use `csrfFetch()` without route-local providers.
 
-**Protected Routes:** `/dashboard`, `/dashboard/settings`, `/billing`, `/onboarding`, `/super-admin`, `/api/protected`, `/api/user`, `/api/billing`, `/api/developer`, `/api/invoices` → require auth
+**Protected Routes:** `/dashboard`, `/dashboard/settings`, `/dashboard/billing`, `/onboarding`, `/super-admin`, `/api/protected`, `/api/user`, `/api/billing`, `/api/developer`, `/api/invoices` → require auth
 **Admin Routes:** `/super-admin/*`, `/api/super-admin/*` → require `role === 'super-admin'`
 
 **Auth Methods:** Email/password, magic links, OAuth (Google/GitHub enabled; Discord/Twitter/Apple/Facebook/LinkedIn scaffolded but commented), Passkeys (WebAuthn), MFA (TOTP)

@@ -269,7 +269,17 @@ export default function OnboardingPage() {
           alt={t("welcome.logoAlt", { app_name: config.app.name })}
           width={200}
           height={200}
-          className="w-32 object-contain"
+          className="w-32 object-contain dark:hidden"
+          loading="eager"
+          style={{ width: "auto", height: "auto" }}
+        />
+        <Image
+          src="/logo-light.png"
+          alt={t("welcome.logoAlt", { app_name: config.app.name })}
+          width={200}
+          height={200}
+          className="w-32 object-contain hidden dark:block"
+          loading="eager"
           style={{ width: "auto", height: "auto" }}
         />
       </header>

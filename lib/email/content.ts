@@ -182,8 +182,8 @@ export async function getEmailContent(
   const ctaHrefs: Record<string, { primary: string; secondary?: string }> = {
     welcome: { primary: "/dashboard" },
     passwordReset: { primary: "/reset-password" },
-    subscriptionConfirmed: { primary: "/dashboard/settings/billing" },
-    paymentReceipt: { primary: "/dashboard/settings/billing" },
+    subscriptionConfirmed: { primary: "/dashboard/billing" },
+    paymentReceipt: { primary: "/dashboard/billing" },
     trialExpiring: { primary: "/pricing", secondary: "/pricing" },
     contactNotification: { primary: "/super-admin" },
     purchaseConfirmation: { primary: "/checkout/success" },
@@ -191,7 +191,7 @@ export async function getEmailContent(
     onboardingDay3: { primary: "/docs/quickstart" },
     orgMemberJoined: { primary: "/dashboard/settings/team" },
     creditsLow: { primary: "/pricing" },
-    paymentFailed: { primary: "/dashboard/settings/billing" },
+    paymentFailed: { primary: "/dashboard/billing" },
     weeklyDigest: { primary: "/dashboard" },
   };
 

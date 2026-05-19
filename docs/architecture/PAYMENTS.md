@@ -193,8 +193,8 @@ createCheckoutSession({ tier: "pro", interval: "monthly" })
 getPaymentProvider().createCheckoutSession({
     priceId: resolved from PRICING_TIERS + env vars,
     customerId: profiles.stripe_customer_id,
-    successUrl: /billing?success=true,
-    cancelUrl: /billing?canceled=true,
+    successUrl: /dashboard/billing?success=true,
+    cancelUrl: /dashboard/billing?canceled=true,
     metadata: { userId, tier }
 })
     ↓
@@ -225,7 +225,7 @@ Allowed paths:
 
 - `/checkout/success`
 - `/pricing`
-- `/billing`
+- `/dashboard/billing`
 - `/dashboard/organization/settings`
 
 Server Actions, REST routes, and oRPC billing procedures reject malformed,
@@ -243,15 +243,15 @@ target the same effective account as the Server Actions.
 Customer portal changes are synchronized in two paths:
 
 1. **Webhook path (canonical):** provider webhook -> `handleWebhook()` -> `syncSubscriptionToDb()` -> profile/subscription tables -> cache tag invalidation.
-2. **Portal return path (read repair):** customer returns to `/billing?portal_return=1` -> `syncBillingFromProvider()` calls the active provider's `getSubscription()` -> `syncSubscriptionToDb()` -> `/billing` refetches.
+2. **Portal return path (read repair):** customer returns to `/dashboard/billing?portal_return=1` -> `syncBillingFromProvider()` calls the active provider's `getSubscription()` -> `syncSubscriptionToDb()` -> `/dashboard/billing` refetches.
 
 The return path makes plan changes, scheduled cancellations, and payment-method
 driven subscription status changes visible as soon as the user comes back to
-`/billing`, even if the webhook is still in flight. Webhooks still remain the
+`/dashboard/billing`, even if the webhook is still in flight. Webhooks still remain the
 source of truth because providers retry them and they cover changes made outside
 the current browser session.
 
-> **Provider-Specific Portal Constraints:** Some providers (e.g., Creem) do not support dynamic `return_url` values passed during portal session creation. For these providers, you must explicitly configure `https://<YOUR_DOMAIN>/billing` as the allowed return URL in their dashboard, and conditional UI guidance is rendered on the `/billing` page.
+> **Provider-Specific Portal Constraints:** Some providers (e.g., Creem) do not support dynamic `return_url` values passed during portal session creation. For these providers, you must explicitly configure `https://<YOUR_DOMAIN>/dashboard/billing` as the allowed return URL in their dashboard, and conditional UI guidance is rendered on the `/dashboard/billing` page.
 
 ### Guest Checkout
 

@@ -15,13 +15,13 @@ app/
 
 ## Layout Hierarchy
 
-| Layout                        | Provides                                 |
-| :---------------------------- | :--------------------------------------- |
-| `app/layout.tsx`              | Fonts, ThemeProvider, MotionProvider     |
-| `(marketing)/layout.tsx`      | Header, Footer                           |
-| `app/docs/layout.tsx`         | Fumadocs DocsLayout (sidebar, search, TOC) |
-| `(auth)/layout.tsx`           | Centered card layout                     |
-| `(protected)/layout.tsx`      | Sidebar, DashboardBackground, Auth check |
+| Layout                   | Provides                                   |
+| :----------------------- | :----------------------------------------- |
+| `app/layout.tsx`         | Fonts, ThemeProvider, MotionProvider       |
+| `(marketing)/layout.tsx` | Header, Footer                             |
+| `app/docs/layout.tsx`    | Fumadocs DocsLayout (sidebar, search, TOC) |
+| `(auth)/layout.tsx`      | Centered card layout                       |
+| `(protected)/layout.tsx` | Sidebar, DashboardBackground, Auth check   |
 
 ## Key Pages
 
@@ -49,10 +49,10 @@ app/
 - `/dashboard/projects` — Project CRUD
 - `/dashboard/settings` — Profile, security, notifications
 - `/dashboard/affiliate` — Affiliate dashboard
-- `/billing` — Subscription management
+- `/dashboard/billing` — Subscription management
 - `/onboarding` — Multi-step user onboarding
 - `/super-admin` — Super-admin panel
 
 Billing and checkout return URLs must stay same-origin. Approved return paths are
-`/checkout/success`, `/pricing`, `/billing`, `/dashboard/settings`, and
+`/checkout/success`, `/pricing`, `/dashboard/billing`, `/dashboard/settings`, and
 `/dashboard/organization/settings`.

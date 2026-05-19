@@ -195,6 +195,28 @@ When changing passwords from `Dashboard → Settings`:
 
 ---
 
+## ✉️ Email Verification (Scanner Mitigation)
+
+### The Threat
+Enterprise email gateways and security scanners (e.g., Proofpoint, Mimecast) aggressively prefetch links in incoming emails to detect phishing. When these scanners hit standard `href` links pointing to the Supabase `/verify` endpoint, they unintentionally consume the one-time password (OTP) token before the user can click the link, resulting in an "Email link is invalid or has expired" error for the actual user.
+
+### Secure Architecture
+
+To protect verification links from automated consumption, Vibe44 implements a secure, user-initiated verification flow:
+
+1. **Intermediate Page:** Verification emails point to an intermediate Next.js route (`/confirm-email?token_hash=xxx&type=signup`) rather than the direct Supabase API endpoint.
+2. **Scanner Mitigation:** Automated scanners will load the `/confirm-email` page but do not execute the client-side JavaScript required to click the "Confirm Email" button. The token remains unused.
+3. **User Action:** The human user opens the email, clicks the link, lands on the `/confirm-email` page, and explicitly clicks "Confirm Email".
+4. **Server-Side Verification:** The button triggers a Server Action or POST request to `/auth/confirm`, which calls `supabase.auth.verifyOtp()` server-side to validate the token and establish the session.
+5. **Audit Logging:** Upon successful verification, the system logs an `email_verified` action to the `activity_logs` table, recording the `email_verified_at` timestamp.
+
+> [!IMPORTANT]
+> **Supabase Configuration:** The "Confirm signup" email template in the Supabase Dashboard MUST be updated to use the intermediate route:
+> `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=signup`
+> Do not use the default `{{ .ConfirmationURL }}` variable, as it points directly to the vulnerable `/verify` endpoint.
+
+---
+
 ## 🔒 Session Management
 
 | Property          | Value                                                   |

@@ -1576,6 +1576,9 @@ CREATE INDEX IF NOT EXISTS knowledge_base_category_idx
 ON public.knowledge_base(category) 
 WHERE is_active = true;
 
+-- FK index for created_by (covers unindexed FK performance warning)
+CREATE INDEX IF NOT EXISTS idx_knowledge_base_created_by ON public.knowledge_base(created_by);
+
 -- Full text search index
 CREATE INDEX IF NOT EXISTS knowledge_base_content_search_idx 
 ON public.knowledge_base 
@@ -1750,18 +1753,27 @@ CREATE TABLE IF NOT EXISTS blog_categories (
 
 ALTER TABLE blog_categories ENABLE ROW LEVEL SECURITY;
 
--- Admin-only management
-CREATE POLICY "Admins can manage blog categories"
-ON blog_categories FOR ALL
-USING (
-  EXISTS (SELECT 1 FROM profiles WHERE id = (select auth.uid()) AND role = 'super-admin')
-)
+-- Admin CRUD operations (split from FOR ALL to avoid multiple permissive SELECT policies)
+CREATE POLICY "Admins can insert blog categories"
+ON blog_categories FOR INSERT
 WITH CHECK (
   EXISTS (SELECT 1 FROM profiles WHERE id = (select auth.uid()) AND role = 'super-admin')
 );
 
--- Authenticated users can read categories
-CREATE POLICY "Authenticated users can view blog categories"
+CREATE POLICY "Admins can update blog categories"
+ON blog_categories FOR UPDATE
+USING (
+  EXISTS (SELECT 1 FROM profiles WHERE id = (select auth.uid()) AND role = 'super-admin')
+);
+
+CREATE POLICY "Admins can delete blog categories"
+ON blog_categories FOR DELETE
+USING (
+  EXISTS (SELECT 1 FROM profiles WHERE id = (select auth.uid()) AND role = 'super-admin')
+);
+
+-- Consolidated SELECT: any authenticated user can view categories (covers admins too)
+CREATE POLICY "blog_categories_select_policy"
 ON blog_categories FOR SELECT
 USING ((select auth.uid()) IS NOT NULL);
 
@@ -1807,10 +1819,17 @@ ALTER TABLE posts ENABLE ROW LEVEL SECURITY;
 
 CREATE UNIQUE INDEX IF NOT EXISTS idx_posts_slug_locale ON posts(slug, locale);
 
--- Public can read published posts
-CREATE POLICY "Anyone can view published posts"
+-- FK indexes for posts (covers unindexed FK performance warning)
+CREATE INDEX IF NOT EXISTS idx_posts_author_id ON posts(author_id);
+CREATE INDEX IF NOT EXISTS idx_posts_category_id ON posts(category_id);
+
+-- Consolidated SELECT: published posts = public, admins = all (single policy avoids performance warning)
+CREATE POLICY "posts_select_policy"
 ON posts FOR SELECT
-USING (published = true);
+USING (
+  published = true
+  OR EXISTS (SELECT 1 FROM profiles WHERE id = (select auth.uid()) AND role = 'super-admin')
+);
 
 -- Authors can manage own posts (with admin override)
 CREATE POLICY "Authors can insert own posts"
@@ -1832,13 +1851,6 @@ ON posts FOR DELETE
 USING (
   (select auth.uid()) = author_id
   OR EXISTS (SELECT 1 FROM profiles WHERE id = (select auth.uid()) AND role = 'super-admin')
-);
-
--- Admins can view all posts (including drafts)
-CREATE POLICY "Admins can view all posts"
-ON posts FOR SELECT
-USING (
-  EXISTS (SELECT 1 FROM profiles WHERE id = (select auth.uid()) AND role = 'super-admin')
 );
 
 -- =============================================================================
@@ -1909,8 +1921,11 @@ CREATE TABLE IF NOT EXISTS webauthn_challenges (
 
 ALTER TABLE webauthn_challenges ENABLE ROW LEVEL SECURITY;
 
--- Service role only - no RLS policies for regular users
--- Challenges are managed entirely server-side via service role client
+-- Service role only — challenges are managed entirely server-side
+CREATE POLICY "Service role can manage webauthn challenges"
+ON webauthn_challenges FOR ALL
+USING ((SELECT auth.role()) = 'service_role')
+WITH CHECK ((SELECT auth.role()) = 'service_role');
 
 CREATE INDEX IF NOT EXISTS idx_webauthn_challenges_expires_at ON webauthn_challenges(expires_at);
 
@@ -2140,6 +2155,7 @@ REVOKE EXECUTE ON FUNCTION public.update_notification_preferences_updated_at() F
 REVOKE EXECUTE ON FUNCTION public.update_projects_updated_at() FROM PUBLIC, anon, authenticated;
 REVOKE EXECUTE ON FUNCTION public.update_support_tickets_updated_at() FROM PUBLIC, anon, authenticated;
 REVOKE EXECUTE ON FUNCTION public.update_updated_at_column() FROM PUBLIC, anon, authenticated;
+REVOKE EXECUTE ON FUNCTION public.update_generated_legal_docs_updated_at() FROM PUBLIC, anon, authenticated;
 
 GRANT EXECUTE ON FUNCTION public.cleanup_expired_webauthn_challenges() TO service_role;
 GRANT EXECUTE ON FUNCTION public.deduct_credits(UUID, INTEGER, TEXT) TO service_role;
@@ -2154,3 +2170,4 @@ GRANT EXECUTE ON FUNCTION public.update_notification_preferences_updated_at() TO
 GRANT EXECUTE ON FUNCTION public.update_projects_updated_at() TO service_role;
 GRANT EXECUTE ON FUNCTION public.update_support_tickets_updated_at() TO service_role;
 GRANT EXECUTE ON FUNCTION public.update_updated_at_column() TO service_role;
+GRANT EXECUTE ON FUNCTION public.update_generated_legal_docs_updated_at() TO service_role;

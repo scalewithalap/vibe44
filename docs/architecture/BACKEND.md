@@ -203,7 +203,7 @@ untrusted forwarding headers.
 | :---------- | :------------------------------- | :--------------------------------- |
 | Public      | `/`, `/pricing`, `/blog/*`       | No auth, rate limited              |
 | Auth        | `/login`, `/signup`, `/forgot-*` | Redirect to dashboard if logged in |
-| Protected   | `/dashboard/*`, `/billing/*`     | Redirect to login if not authed    |
+| Protected   | `/dashboard/*`, `/dashboard/billing` | Redirect to login if not authed    |
 | Super-Admin | `/super-admin/*`                 | Require `super-admin` role         |
 | API         | `/api/*`                         | Rate limiting, Same-origin only    |
 

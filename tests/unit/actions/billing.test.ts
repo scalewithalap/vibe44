@@ -423,7 +423,7 @@ describe("Billing Actions", () => {
 
       expect(mockCreateBillingPortalSession).toHaveBeenCalledWith(
         "cus_123",
-        "https://test.com/billing?portal_return=1",
+        "https://test.com/dashboard/billing?portal_return=1",
       );
       expect(mockRedirect).toHaveBeenCalledWith(
         "https://billing.stripe.com/session_123",

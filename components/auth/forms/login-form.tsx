@@ -520,6 +520,7 @@ export function LoginForm() {
                     "otp_expired",
                     "access_denied",
                     "auth_code_error",
+                    "email_not_verified",
                     "waitlist_not_approved",
                   ] as const;
                   type KnownCode = (typeof knownCodes)[number];

@@ -11,7 +11,7 @@
 - **Agent-Native Architecture** — Integrates Graphify AST-level codebase mapping to eliminate AI agent hallucination and reduce AI token usage by up to 71.5x.
 - **AI Developer Tooling** — Includes dedicated `.agents/` skills and workflows alongside `AGENTS.md` and `CLAUDE.md` for zero-hallucination AI-assisted development.
 - **Strict Tech Stack** — Utilizes Next.js 16 App Router, TypeScript 6 (Strict), Drizzle ORM, and Zod validation. Guarantees testing parity with 890 unit tests and comprehensive E2E Playwright coverage.
-- **Interactive Setup Wizard** — Provides a robust CLI with interactive prompts, automatic environment variable generation (including Analytics, Background Jobs, and optional Sentry integration), and database bootstrapping for deterministic project scaffolding.
+- **Interactive Setup Wizard** — Provides a robust CLI with interactive prompts, automatic environment variable generation, and manual database bootstrapping instructions. Generates exclusively `.env.local` to avoid clutter, wraps special-character values in double quotes, and guarantees clean builds.
 - **Universal Background Jobs** — Decouples transport logic into swappable Upstash QStash and Trigger.dev adapters with unified dependency health checks.
 - **Performance Optimization** — Employs `Promise.all` for parallel database queries, cursor-based pagination, request-level React `cache()`, and dynamic imports to ensure high performance.
 
@@ -25,7 +25,7 @@
 
 ### 🔐 Security & Authentication
 
-- **Enterprise Authentication** — Supports passkeys, magic links, OAuth (Google/GitHub), and TOTP MFA with step-up verification and fail-closed middleware enforcement.
+- **Enterprise Authentication** — Supports passkeys, magic links, OAuth (Google/GitHub), and TOTP MFA with step-up verification, secure email verification, PKCE-style server-side verification, and fail-closed middleware enforcement.
 - **OWASP Compliance** — Enforces Row-Level Security (RLS) on all 32 tables, strict CSP nonce policies, SSRF URL sanitization, and cryptographic safety (zero `Math.random()` in server code).
 - **Edge Rate Limiting** — Integrates Upstash Redis to provide route-level rate limiting, brute-force bans, and circuit breakers across 56+ public and authenticated API routes.
 - **Impersonation Safety** — Enables super-admin user impersonation backed by HMAC-signed cookies, auto-expiry, and instantaneous UI layout synchronization.

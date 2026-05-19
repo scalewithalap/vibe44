@@ -90,6 +90,15 @@ const messages = {
       "Your email has been successfully verified. Welcome to our platform!",
     verifiedRedirecting: "Redirecting to login...",
 
+    /** Confirm email intermediate page */
+    confirmTitle: "Confirm Your Email",
+    confirmDesc: "Click the button below to verify your email address.",
+    confirmButton: "Confirm Email",
+    confirmVerifying: "Verifying...",
+    confirmSuccess: "Email Verified!",
+    confirmExpired: "This verification link has expired or is invalid. Please sign up again.",
+    confirmResend: "Back to Sign Up",
+
     /** Forgot / reset password */
     backToLogin: "Back to login",
     enterVerifiedEmail:
@@ -234,6 +243,8 @@ const messages = {
         "Your verification link has expired! Please request a new one.",
       access_denied: "Access was denied! Please try logging in again.",
       auth_code_error: "Authentication failed! Please try logging in again.",
+      email_not_verified:
+        "Your email is not verified. Please check your inbox and confirm your email.",
       waitlist_not_approved:
         "You're on the waitlist! We'll notify once you're approved.",
     },

@@ -28,12 +28,14 @@ The wizard runs a preflight-first prompt flow powered by [@clack/prompts](https:
 3. **Infrastructure** - payment provider (5), AI provider (4), voice toggle, voice provider (2), email provider (4), analytics provider (9), background jobs provider (2 - QStash/Trigger.dev), organization toggle, and Sentry toggle.
 4. **API Keys** - only the Supabase, provider, voice, background jobs provider, analytics, Sentry, and Upstash Redis keys required by your previous choices. Keys are validated locally against provider-specific patterns.
 5. **Generated Secrets** - inject `CSRF_SECRET` and `NEXT_AUTH_SECRET` when they are absent. Impersonation cookie signing can use those secrets unless `IMPERSONATION_COOKIE_SECRET` is configured separately.
-6. **Write Plan** - preview or write `.env.local`, `.env.example`, and the optional organization feature patch.
+6. **Write Plan** - preview or write `.env.local` and the optional organization feature patch.
 
-The wizard generates two files:
+The wizard generates:
 
 - `.env.local` — your fully configured environment (with auto-generated `CSRF_SECRET`, `NEXT_AUTH_SECRET`, and `DATABASE_URL` placeholders)
-- `.env.example` — a reference copy with placeholder instructions
+
+> [!NOTE]
+> The package includes a `.env.example` pre-configured for customer reference. The setup wizard does not overwrite or regenerate `.env.example`.
 
 > [!TIP]
 > **Pro Tip**
@@ -49,10 +51,10 @@ npm run setup-wizard -- --from-env .env.production
 For CI/automated environments:
 
 ```bash
-npm run setup-wizard -- --yes --overwrite --skip-install --skip-db
+npm run setup-wizard -- --yes --overwrite --skip-install
 ```
 
-`--yes` accepts defaults. `--overwrite` forces file replacement. Existing `.env.local` files merge by default when `--yes` is used without `--overwrite`. `--skip-install` skips dependency installation and `--skip-db` skips Supabase schema push.
+`--yes` accepts defaults. `--overwrite` forces file replacement. Existing `.env.local` files merge by default when `--yes` is used without `--overwrite`. `--skip-install` skips dependency installation.
 
 Preview the generated files without writing or running installs:
 
@@ -83,19 +85,36 @@ Everything beyond Supabase is optional. The app gracefully degrades — payments
 | Analytics     | `NEXT_EXTERNAL_ANALYTICS_PROVIDER` + provider env vars + consent | [CUSTOMIZATION.md](./CUSTOMIZATION.md#analytics-universal-adapter) |
 | Errors        | `SENTRY_DSN`                                                     | [sentry.io](https://sentry.io)                                     |
 
-## 3. Database
+## 3. Database Schema Setup
 
-```bash
-npm run db:push
-```
+To ensure 100% build stability and eliminate complex CLI database dependencies, database schema application is a user-driven process:
 
-Creates the current Supabase SQL schema: 32 tables, indexes, RLS policies, SQL functions, and pgvector support. If you choose the setup wizard's database push path, it installs Supabase CLI (`supabase@latest`) as a devDependency with the detected package manager, runs `supabase db push --dry-run`, then runs `supabase db push` only after the dry-run succeeds. The standalone `npm run db:push` command uses Drizzle Kit. See [DATABASE.md](../architecture/DATABASE.md).
+1. **Option A: Supabase Web Dashboard SQL Editor (Recommended)**
+   - Open your project on the [Supabase Dashboard](https://supabase.com/dashboard).
+   - Go to the **SQL Editor** section.
+   - Open a new query, paste the contents of `supabase/schema.sql`, and click **Run**. This bootstraps all 32 tables, indexes, custom functions, and Row-Level Security (RLS) policies.
 
-### Apply RLS
+2. **Option B: Supabase MCP (AI Agent Native)**
+   - Leverage AI agents to apply and manage database state seamlessly using the Supabase Model Context Protocol (MCP) server.
+   - Refer to the official guide: [Supabase MCP Integration](https://supabase.com/docs/guides/ai-tools/mcp).
 
-Run `supabase/schema.sql` in Supabase Dashboard → SQL Editor. Enables Row-Level Security.
+3. **Option C: Drizzle Kit (For subsequent schema changes)**
+   - To push schema changes from your local Drizzle schema files, run:
+     ```bash
+     npm run db:push
+     ```
+     See [DATABASE.md](../architecture/DATABASE.md) for more details.
 
-## 4. Super-Admin Account
+## 4. Supabase Email Configuration
+
+Before testing signups, you **must** update the email verification template to use the secure, anti-scanner verification flow.
+
+1. Go to **Authentication > Email Templates** in your Supabase Dashboard.
+2. Edit the **Confirm signup** template.
+3. Replace `{{ .ConfirmationURL }}` in the link with:
+   `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=signup`
+
+## 5. Super-Admin Account
 
 1. `npm run dev`
 2. Navigate to `http://localhost:3000/signup`, create account
@@ -111,7 +130,7 @@ UPDATE profiles SET role = 'super-admin' WHERE email = 'your@email.com';
 > **Important**
 > Role value is `'super-admin'` (hyphenated). `'admin'` and `'super_admin'` do NOT work.
 
-## 5. Run
+## 6. Run
 
 ```bash
 npm run dev
@@ -127,13 +146,13 @@ npm run dev
 | `/login`          | Sign in                |
 | `/signup`         | Create account         |
 | `/dashboard`      | Dashboard              |
-| `/billing`        | Subscriptions          |
+| `/dashboard/billing` | Subscriptions          |
 | `/super-admin`    | Admin panel            |
 | `/system`         | System status          |
 | `/docs`           | Docs (Fumadocs)        |
 | `/api-references` | API reference (Scalar) |
 
-## 6. Commands
+## 7. Commands
 
 ```bash
 # Dev
@@ -159,7 +178,7 @@ npx tsx scripts/find-missing-locale-keys.ts   # Missing keys
 npx tsx scripts/find-missing-translations.ts  # Parity check
 ```
 
-## 7. Remove Mock Data
+## 8. Remove Mock Data
 
 Demo data populates the dashboard out of the box. When ready:
 

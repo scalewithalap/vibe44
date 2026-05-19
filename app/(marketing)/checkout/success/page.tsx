@@ -57,12 +57,13 @@ export default function CheckoutSuccessPage() {
   const planId = rawPlanId && rawPlanId in PRICING_TIERS ? rawPlanId : null;
   const plan = planId ? getPricingTier(planId) : null;
   const planName = plan ? plan.name : "Subscription";
-  
+
   const rawInterval = searchParams.get("interval");
   let billingInterval = "";
   if (rawInterval === "month") billingInterval = `(${tPricing("monthly")})`;
   else if (rawInterval === "year") billingInterval = `(${tPricing("yearly")})`;
-  else if (rawInterval === "one_time") billingInterval = `(${tPricing("lifetime")})`;
+  else if (rawInterval === "one_time")
+    billingInterval = `(${tPricing("lifetime")})`;
 
   // Digital product params
   const product =
@@ -364,7 +365,7 @@ export default function CheckoutSuccessPage() {
                 <Button
                   variant="ghost"
                   className="flex-1 rounded-2xl bg-muted/30 hover:bg-muted/60 border border-border/50 h-14 text-lg font-bold text-foreground transition-all duration-300"
-                  onClick={() => router.push("/billing")}
+                  onClick={() => router.push("/dashboard/billing")}
                 >
                   <Receipt className="w-5 h-5" />
                   {t("actions.receipt")}

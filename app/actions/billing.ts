@@ -64,14 +64,14 @@ import { buildSameOriginUrl } from "@/lib/security/redirects";
 const CHECKOUT_SUCCESS_PATHS = ["/checkout/success"] as const;
 const CHECKOUT_CANCEL_PATHS = ["/pricing"] as const;
 const PORTAL_RETURN_PATHS = [
-  "/billing",
+  "/dashboard/billing",
   "/dashboard/organization/settings",
 ] as const;
 
 function buildPortalReturnUrl(returnUrl?: string): string | null {
   const resolved = buildSameOriginUrl(returnUrl, {
     baseUrl: config.app.url,
-    fallbackPath: "/billing",
+    fallbackPath: "/dashboard/billing",
     allowedPathPrefixes: PORTAL_RETURN_PATHS,
   });
 
@@ -80,7 +80,10 @@ function buildPortalReturnUrl(returnUrl?: string): string | null {
   const finalReturnUrl = new URL(resolved);
   const appOrigin = new URL(config.app.url).origin;
 
-  if (finalReturnUrl.origin === appOrigin && finalReturnUrl.pathname === "/billing") {
+  if (
+    finalReturnUrl.origin === appOrigin &&
+    finalReturnUrl.pathname === "/dashboard/billing"
+  ) {
     finalReturnUrl.searchParams.set("portal_return", "1");
   }
 
@@ -134,12 +137,18 @@ export async function createCheckout(input: CheckoutInput) {
 
   // Block checkout if user already has a lifetime purchase for this tier.
   // Lifetime access supersedes ALL intervals — no monthly/yearly/lifetime allowed.
-  const lifetimeForTier = (await db
-    .select({ id: purchases.id, tierGranted: purchases.tierGranted, status: purchases.status, productId: purchases.productId })
-    .from(purchases)
-    .where(eq(purchases.userId, effectiveId))
+  const lifetimeForTier = (
+    await db
+      .select({
+        id: purchases.id,
+        tierGranted: purchases.tierGranted,
+        status: purchases.status,
+        productId: purchases.productId,
+      })
+      .from(purchases)
+      .where(eq(purchases.userId, effectiveId))
   ).filter(
-    (p) => p.status === "completed" && !p.productId && p.tierGranted === tierId
+    (p) => p.status === "completed" && !p.productId && p.tierGranted === tierId,
   );
 
   if (lifetimeForTier.length > 0) {
@@ -711,7 +720,7 @@ export async function getBillingData() {
     // Detect lifetime (tier-granting) purchase: completed purchase with no productId
     // (purchases WITH productId are digital product downloads, not tier grants)
     const lifetimePurchase = allPurchases.find(
-      (p) => p.status === "completed" && !p.productId
+      (p) => p.status === "completed" && !p.productId,
     );
 
     // Authoritative tier correction: if a lifetime purchase exists, its tierGranted
@@ -829,30 +838,43 @@ export async function getBillingData() {
         // same tier are superseded and should not appear.
         if (lifetimePurchase) {
           const providerType = getPaymentProviderType();
-          const lifetimePriceId = getPriceId(lifetimePurchase.tierGranted ?? getDefaultTierId(), "one_time", providerType) || "";
-          return [{
-            id: lifetimePurchase.id,
-            provider: lifetimePurchase.provider,
-            status: "active",
-            priceId: lifetimePriceId,
-            currentPeriodStart: lifetimePurchase.purchasedAt
-              ? new Date(lifetimePurchase.purchasedAt).toLocaleDateString("en-US", {
-                  month: "short",
-                  day: "numeric",
-                  year: "numeric",
-                })
-              : null,
-            currentPeriodEnd: "Lifetime",
-            cancelAtPeriodEnd: false,
-            trialEnd: null,
-            createdAt: lifetimePurchase.purchasedAt
-              ? new Date(lifetimePurchase.purchasedAt).toLocaleDateString("en-US", {
-                  month: "short",
-                  day: "numeric",
-                  year: "numeric",
-                })
-              : "",
-          }];
+          const lifetimePriceId =
+            getPriceId(
+              lifetimePurchase.tierGranted ?? getDefaultTierId(),
+              "one_time",
+              providerType,
+            ) || "";
+          return [
+            {
+              id: lifetimePurchase.id,
+              provider: lifetimePurchase.provider,
+              status: "active",
+              priceId: lifetimePriceId,
+              currentPeriodStart: lifetimePurchase.purchasedAt
+                ? new Date(lifetimePurchase.purchasedAt).toLocaleDateString(
+                    "en-US",
+                    {
+                      month: "short",
+                      day: "numeric",
+                      year: "numeric",
+                    },
+                  )
+                : null,
+              currentPeriodEnd: "Lifetime",
+              cancelAtPeriodEnd: false,
+              trialEnd: null,
+              createdAt: lifetimePurchase.purchasedAt
+                ? new Date(lifetimePurchase.purchasedAt).toLocaleDateString(
+                    "en-US",
+                    {
+                      month: "short",
+                      day: "numeric",
+                      year: "numeric",
+                    },
+                  )
+                : "",
+            },
+          ];
         }
 
         const mappedSubs = allSubscriptions.map((sub) => ({
@@ -904,26 +926,26 @@ export async function getBillingData() {
       purchases: allPurchases
         .filter((p) => p.productId !== null)
         .map((p) => ({
-        id: p.id,
-        productName: p.productName || null,
-        amount: `$${((p.amount || 0) / 100).toFixed(2)}`,
-        currency: p.currency,
-        status: p.status,
-        purchasedAt: p.purchasedAt
-          ? new Date(p.purchasedAt).toLocaleDateString("en-US", {
-              month: "short",
-              day: "numeric",
-              year: "numeric",
-            })
-          : "",
-        provider: p.provider,
-        tierGranted: p.tierGranted,
-        productId: p.productId || null,
-        downloadToken: p.downloadToken || null,
-        isExpired: p.downloadExpiresAt
-          ? new Date() > new Date(p.downloadExpiresAt)
-          : false,
-      })),
+          id: p.id,
+          productName: p.productName || null,
+          amount: `$${((p.amount || 0) / 100).toFixed(2)}`,
+          currency: p.currency,
+          status: p.status,
+          purchasedAt: p.purchasedAt
+            ? new Date(p.purchasedAt).toLocaleDateString("en-US", {
+                month: "short",
+                day: "numeric",
+                year: "numeric",
+              })
+            : "",
+          provider: p.provider,
+          tierGranted: p.tierGranted,
+          productId: p.productId || null,
+          downloadToken: p.downloadToken || null,
+          isExpired: p.downloadExpiresAt
+            ? new Date() > new Date(p.downloadExpiresAt)
+            : false,
+        })),
       paymentMethods: paymentMethodsData,
       provider: getPaymentProviderType(),
       user: {

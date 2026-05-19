@@ -428,7 +428,7 @@ describe("billingSchemas", () => {
 
     it("should accept valid return URL", () => {
       const result = billingSchemas.portalSession.safeParse({
-        returnUrl: "https://app.example.com/billing",
+        returnUrl: "https://app.example.com/dashboard/billing",
       });
       expect(result.success).toBe(true);
     });

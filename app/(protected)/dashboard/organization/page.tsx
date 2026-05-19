@@ -50,8 +50,6 @@ export const metadata = generatePageMetadata({
  */
 export const dynamic = "force-dynamic";
 
-
-
 export default async function OrganizationPage() {
   // Feature flag guard — redirect if orgs disabled
   if (!isOrganizationsEnabled()) {
@@ -104,7 +102,7 @@ export default async function OrganizationPage() {
                   asChild
                   className="w-full gap-2 shadow-lg shadow-primary/20"
                 >
-                  <Link href="/billing">
+                  <Link href="/dashboard/billing">
                     <Sparkles className="h-4 w-4" />
                     {t("upgrade")}
                   </Link>

@@ -104,6 +104,15 @@ const messages = {
     verifiedDesc:
       "Tu correo ha sido verificado exitosamente. ¡Bienvenido a nuestra plataforma!",
     verifiedRedirecting: "Redirigiendo a inicio de sesión...",
+
+    /** Confirm email intermediate page */
+    confirmTitle: "Confirma tu Correo",
+    confirmDesc: "Haz clic en el botón de abajo para verificar tu dirección de correo.",
+    confirmButton: "Confirmar Correo",
+    confirmVerifying: "Verificando...",
+    confirmSuccess: "¡Correo Verificado!",
+    confirmExpired: "Este enlace de verificación ha expirado o es inválido. Por favor regístrate de nuevo.",
+    confirmResend: "Volver al Registro",
     nameLength: "El nombre debe tener al menos 2 caracteres.",
     acceptTerms: "⚠️ Debes aceptar los términos y política de privacidad.",
     passwordLength: "La contraseña debe tener al menos 8 caracteres.",
@@ -232,6 +241,7 @@ const messages = {
       otp_expired: "¡Tu enlace de verificación ha expirado! Por favor solicita uno nuevo.",
       access_denied: "¡El acceso fue denegado! Por favor intenta iniciar sesión de nuevo.",
       auth_code_error: "¡La autenticación falló! Por favor intenta iniciar sesión de nuevo.",
+      email_not_verified: "Tu correo no está verificado. Revisa tu bandeja de entrada y confirma tu correo.",
       waitlist_not_approved: "¡Estás en la lista de espera! Te notificaremos cuando seas aprobado.",
     },
 

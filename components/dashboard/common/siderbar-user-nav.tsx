@@ -171,7 +171,7 @@ export function NavUser({
                 </span>
               </DropdownMenuItem>
               <DropdownMenuItem
-                onClick={() => router.push("/billing")}
+                onClick={() => router.push("/dashboard/billing")}
                 className="cursor-pointer rounded-lg px-3 py-1.5 transition-all duration-300 hover:bg-white/10 focus:bg-white/10"
               >
                 <CreditCard className="mr-1 h-4 w-4 text-foreground" />
