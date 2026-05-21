@@ -20,6 +20,7 @@ import { ChatHome } from "./chat-home";
 import { m } from "motion/react";
 import { cn } from "@/lib/utils";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
+import { useEffect } from "react";
 import { useChat } from "../../../hooks/use-chat";
 
 /**
@@ -36,10 +37,13 @@ import { useChat } from "../../../hooks/use-chat";
 export function ChatWidget({
   voiceEnabled = false,
   sttEnabled = false,
+  initialOpen = false,
 }: {
   voiceEnabled?: boolean;
   sttEnabled?: boolean;
+  initialOpen?: boolean;
 }) {
+  const chatProps = useChat();
   const {
     isOpen,
     setIsOpen,
@@ -69,7 +73,13 @@ export function ChatWidget({
     handleStopRecording,
     t,
     tCommon,
-  } = useChat();
+  } = chatProps;
+
+  useEffect(() => {
+    if (initialOpen) {
+      setIsOpen(true);
+    }
+  }, [initialOpen, setIsOpen]);
 
   // Don't render anything on admin pages
   if (isAdminPage) {

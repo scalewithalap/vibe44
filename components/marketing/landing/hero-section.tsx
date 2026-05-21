@@ -173,6 +173,7 @@ export function Hero({ children }: HeroProps) {
                   height={1080}
                   className="w-full h-auto"
                   priority
+                  sizes="(max-width: 768px) 100vw, (max-width: 1200px) 90vw, 1152px"
                   style={{ width: "100%", height: "auto" }}
                 />
               </div>

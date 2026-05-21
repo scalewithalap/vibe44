@@ -64,6 +64,33 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       {
+        source: "/clients/:path*",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=31536000, immutable",
+          },
+        ],
+      },
+      {
+        source: "/dashboard-mockup.png",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=31536000, immutable",
+          },
+        ],
+      },
+      {
+        source: "/dashboard-mockup-light.png",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=31536000, immutable",
+          },
+        ],
+      },
+      {
         source: "/:path*",
         headers: [
           // NOTE: Content-Security-Policy is set dynamically in proxy.ts

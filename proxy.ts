@@ -186,6 +186,20 @@ export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   // ---------------------------------------------------------------------------
+  // 0a. OAuth error callback redirect to root "/" (e.g., cancelled login)
+  // ---------------------------------------------------------------------------
+  if (pathname === "/" && request.nextUrl.searchParams.has("error")) {
+    const error = request.nextUrl.searchParams.get("error");
+    const errorDescription = request.nextUrl.searchParams.get("error_description");
+    const loginUrl = new URL("/login", request.url);
+    if (error) loginUrl.searchParams.set("error", error);
+    if (errorDescription) {
+      loginUrl.searchParams.set("error_description", errorDescription);
+    }
+    return NextResponse.redirect(loginUrl);
+  }
+
+  // ---------------------------------------------------------------------------
   // 0. Extract Client IP (for rate limiting)
   // ---------------------------------------------------------------------------
   const clientIP = getClientIp(request);

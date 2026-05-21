@@ -10,29 +10,98 @@
  * - **Visual Hierarchy**: Uses "Bento" grids and "Spotlight" cards to break up dense information.
  * - **Performance**: Heavy components (like calculators) are isolated or lazy-loaded where possible.
  *
+/**
+ * =============================================================================
+ * LANDING PAGE
+ * =============================================================================
+ *
+ * The primary marketing interface using the "Midnight Zinc" + "Glassmorphism 2.0" aesthetic.
+ *
+ * DESIGN PHILOSOPHY:
+ * - **Conversion-First**: Layout prioritizes CTA placement and trust signals (logos, testimonials).
+ * - **Visual Hierarchy**: Uses "Bento" grids and "Spotlight" cards to break up dense information.
+ * - **Performance**: Heavy components (like calculators) are isolated or lazy-loaded where possible.
+ *
  * @see /lib/config.ts for global app usage.
  */
 
 // =============================================================================
 // IMPORTS
 // =============================================================================
-import { DeveloperExperience } from "@/components/marketing/landing/developer-experience-section";
+import dynamic from "next/dynamic";
 import { Hero } from "@/components/marketing/landing/hero-section";
 import { LogoTicker } from "@/components/marketing/landing/clients-logos-section";
 import { FeaturesSection } from "@/components/marketing/landing/features-section";
-import { PricingSection } from "@/components/marketing/common/pricing-section";
-import { DigitalProductsSection } from "@/components/marketing/common/digital-products-section";
-import { ProblemsSection } from "@/components/marketing/landing/problems-section";
-import { ComparisonSection } from "@/components/marketing/landing/comparison-section";
-import { TestimonialsGrid } from "@/components/marketing/landing/testimonials-section";
-import { RoiCalculator } from "@/components/marketing/landing/roi-calculator-section";
-import { FAQ } from "@/components/marketing/landing/faq-section";
+
+const DeveloperExperience = dynamic(
+  () =>
+    import("@/components/marketing/landing/developer-experience-section").then(
+      (mod) => mod.DeveloperExperience,
+    ),
+  { ssr: true },
+);
+
+const PricingSection = dynamic(
+  () =>
+    import("@/components/marketing/common/pricing-section").then(
+      (mod) => mod.PricingSection,
+    ),
+  { ssr: true },
+);
+
+const DigitalProductsSection = dynamic(
+  () =>
+    import("@/components/marketing/common/digital-products-section").then(
+      (mod) => mod.DigitalProductsSection,
+    ),
+  { ssr: true },
+);
+
+const ProblemsSection = dynamic(
+  () =>
+    import("@/components/marketing/landing/problems-section").then(
+      (mod) => mod.ProblemsSection,
+    ),
+  { ssr: true },
+);
+
+const ComparisonSection = dynamic(
+  () =>
+    import("@/components/marketing/landing/comparison-section").then(
+      (mod) => mod.ComparisonSection,
+    ),
+  { ssr: true },
+);
+
+const TestimonialsGrid = dynamic(
+  () =>
+    import("@/components/marketing/landing/testimonials-section").then(
+      (mod) => mod.TestimonialsGrid,
+    ),
+  { ssr: true },
+);
+
+const RoiCalculator = dynamic(
+  () =>
+    import("@/components/marketing/landing/roi-calculator-section").then(
+      (mod) => mod.RoiCalculator,
+    ),
+  { ssr: true },
+);
+
+const FAQ = dynamic(
+  () =>
+    import("@/components/marketing/landing/faq-section").then(
+      (mod) => mod.FAQ,
+    ),
+  { ssr: true },
+);
+
 import { config } from "@/lib/config";
 import { generatePageMetadata, generateOrganizationSchema } from "@/lib/seo";
 import { JsonLd } from "@/components/global/json-ld";
 import { Metadata } from "next";
 import { headers } from "next/headers";
-
 // =============================================================================
 // METADATA
 // =============================================================================

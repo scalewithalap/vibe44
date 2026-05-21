@@ -28,15 +28,15 @@
 
 The setup wizard checkpoints each project under `~/.vibe44/setup-wizard/{projectHash}.json`. It never persists `apiKeys`.
 
-| Problem                                                  | Fix                                                                                           |
-| :------------------------------------------------------- | :-------------------------------------------------------------------------------------------- |
-| Interrupted prompt flow                                  | `npm run setup-wizard -- --resume`                                                            |
-| Bad saved answers                                        | `npm run setup-wizard -- --reset`                                                             |
-| Need to preview generated env files                      | `npm run setup-wizard --dry-run` or `npm run setup-wizard -- --dry-run`                       |
-| Dry-run prints redacted secrets                          | Add `--show-secrets` only in a private terminal                                               |
-| Existing `.env.local` conflict                           | Use merge, backup-and-overwrite, overwrite, or abort; `--yes` defaults to merge               |
+| Problem                                                  | Fix                                                                                            |
+| :------------------------------------------------------- | :--------------------------------------------------------------------------------------------- |
+| Interrupted prompt flow                                  | `npm run setup-wizard -- --resume`                                                             |
+| Bad saved answers                                        | `npm run setup-wizard -- --reset`                                                              |
+| Need to preview generated env files                      | `npm run setup-wizard --dry-run` or `npm run setup-wizard -- --dry-run`                        |
+| Dry-run prints redacted secrets                          | Add `--show-secrets` only in a private terminal                                                |
+| Existing `.env.local` conflict                           | Use merge, backup-and-overwrite, overwrite, or abort; `--yes` defaults to merge                |
 | Database schema not applied                              | Paste the contents of `supabase/schema.sql` into the Supabase SQL Editor, or use Supabase MCP. |
-| Vitest or build tools fail with `spawn EPERM` on Windows | Re-run outside the sandbox or with worker spawning permitted                                  |
+| Vitest or build tools fail with `spawn EPERM` on Windows | Re-run outside the sandbox or with worker spawning permitted                                   |
 
 ### Port in Use
 
@@ -64,22 +64,23 @@ npm install
 
 ## 🔐 Authentication
 
-| Problem                       | Fix                                                           |
-| :---------------------------- | :------------------------------------------------------------ |
-| "Invalid login credentials"   | Verify email confirmed in Supabase Auth                       |
-| Magic link not arriving       | Check spam, Supabase → Auth → Logs                            |
-| Session not persisting        | Verify `NEXT_PUBLIC_SUPABASE_URL`, test incognito             |
-| OAuth redirect fails          | Add `{NEXT_PUBLIC_APP_URL}/auth/callback` to provider console |
-| Sidebar missing after login   | Login must use `window.location.href` (hard nav)              |
-| "Auth error" after verify     | `/verified` calls `signOut()` to clear stale session          |
-| Duplicate email success       | Expected. Check `data.user?.identities` — empty = exists      |
-| `/auth/callback` crash        | Route parses error params, redirects with toast               |
-| MFA bypassed via OAuth        | `proxy.ts` checks AAL2, redirects if not met                  |
-| Passkey MFA flash             | `handlePasskeyLogin()` mounts `MfaChallenge` inline           |
-| Feature page still accessible | Server-side `is[Feature]Enabled()` guards                     |
-| Sidebar hydration crash       | Stable IDs in Radix tooltips/collapsibles                     |
-| Email verified page shows twice | Server-side OTP action redirects immediately to `/verified`  |
-| `useTranslations` crash       | Needs `NextIntlClientProvider` wrapper                        |
+| Problem                             | Fix                                                                                                                         |
+| :---------------------------------- | :-------------------------------------------------------------------------------------------------------------------------- |
+| "Invalid login credentials"         | Verify email confirmed in Supabase Auth                                                                                     |
+| Magic link not arriving             | Check spam, Supabase → Auth → Logs                                                                                          |
+| Session not persisting              | Verify `NEXT_PUBLIC_SUPABASE_URL`, test incognito                                                                           |
+| OAuth redirect fails                | Add `{NEXT_PUBLIC_APP_URL}/auth/callback` to provider console                                                               |
+| OAuth cancel redirects to localhost | Update **Site URL** in Supabase Dashboard (Auth -> URL Configuration) to your production domain (e.g. `https://vibe44.com`) |
+| Sidebar missing after login         | Login must use `window.location.href` (hard nav)                                                                            |
+| "Auth error" after verify           | `/verified` calls `signOut()` to clear stale session                                                                        |
+| Duplicate email success             | Expected. Check `data.user?.identities` — empty = exists                                                                    |
+| `/auth/callback` crash              | Route parses error params, redirects with toast                                                                             |
+| MFA bypassed via OAuth              | `proxy.ts` checks AAL2, redirects if not met                                                                                |
+| Passkey MFA flash                   | `handlePasskeyLogin()` mounts `MfaChallenge` inline                                                                         |
+| Feature page still accessible       | Server-side `is[Feature]Enabled()` guards                                                                                   |
+| Sidebar hydration crash             | Stable IDs in Radix tooltips/collapsibles                                                                                   |
+| Email verified page shows twice     | Server-side OTP action redirects immediately to `/verified`                                                                 |
+| `useTranslations` crash             | Needs `NextIntlClientProvider` wrapper                                                                                      |
 
 ### Password Reset: 401 / PKCE
 
@@ -92,14 +93,14 @@ npm install
 
 ## 🗄️ Database & Supabase
 
-| Problem                   | Fix                                          |
-| :------------------------ | :------------------------------------------- |
-| "relation does not exist" | `npm run db:push`                            |
-| RLS blocking queries      | Check policies, verify role                  |
-| Drizzle migration errors  | `npm run db:generate` then `db:push`         |
-| Standalone index crash    | Inside `pgTable()` third arg (Drizzle #5064) |
-| Pool exhausted            | Pooled connection (port 6543)                |
-| Supabase 429              | Client-side caching                          |
+| Problem                   | Fix                                             |
+| :------------------------ | :---------------------------------------------- |
+| "relation does not exist" | `npm run db:push`                               |
+| RLS blocking queries      | Check policies, verify role                     |
+| Drizzle migration errors  | `npm run db:generate` then `db:push`            |
+| Standalone index crash    | Inside `pgTable()` third arg (Drizzle #5064)    |
+| Pool exhausted            | Pooled connection (port 6543)                   |
+| Supabase 429              | Client-side caching                             |
 | Avatar upload RLS error   | Uses service role client; see `api/user/avatar` |
 
 ---
@@ -144,30 +145,30 @@ ngrok http 3000  # All others
 
 ## 🎨 Frontend & Styling
 
-| Problem             | Fix                                                        |
-| :------------------ | :--------------------------------------------------------- |
-| Hydration mismatch  | `useEffect` for dynamic values, `suppressHydrationWarning` |
-| Dark mode broken    | `bg-background` / `text-foreground`, never hardcoded       |
-| Card inconsistent   | Use `GlowCard`, not inline glassmorphism                   |
-| Chart colors wrong  | `CHART_COLORS` from `@/lib/constants/chart-colors`         |
-| Motion too large    | `import { m } from "motion/react"`                         |
+| Problem             | Fix                                                                            |
+| :------------------ | :----------------------------------------------------------------------------- |
+| Hydration mismatch  | `useEffect` for dynamic values, `suppressHydrationWarning`                     |
+| Dark mode broken    | `bg-background` / `text-foreground`, never hardcoded                           |
+| Card inconsistent   | Use `GlowCard`, not inline glassmorphism                                       |
+| Chart colors wrong  | `CHART_COLORS` from `@/lib/constants/chart-colors`                             |
+| Motion too large    | `import { m } from "motion/react"`                                             |
 | Empty `src` warning | `AvatarImage` normalizes `""` to `undefined`; uses `object-cover` for 1:1 crop |
-| React Compiler loop | `useCallback` with explicit deps                           |
+| React Compiler loop | `useCallback` with explicit deps                                               |
 
 ---
 
 ## 📊 Analytics
 
-| Problem              | Fix                                                                                        |
-| :------------------- | :----------------------------------------------------------------------------------------- |
-| Not loading          | Verify `NEXT_EXTERNAL_ANALYTICS_PROVIDER`, provider env vars, and stored analytics consent |
-| Mixpanel not tracking| Ensure `NEXT_PUBLIC_MIXPANEL_TOKEN` is set correctly and consent is granted                |
-| PostHog not tracking | Host URL must start with `https:`                                                          |
-| GA4 ID rejected      | Only `G-` prefix (not `UA-`)                                                               |
-| DataFast not loading | Set both `NEXT_PUBLIC_DATAFAST_WEBSITE_ID` and `NEXT_PUBLIC_DATAFAST_DOMAIN`               |
-| Duplicate pageviews  | Verify manual page tracking is not duplicated outside `AnalyticsProvider`                  |
-| SSR hydration        | `"use client"` on analytics components                                                     |
-| PII leak             | `trackSignup()` excludes email; scripts stay disabled until explicit analytics consent     |
+| Problem               | Fix                                                                                        |
+| :-------------------- | :----------------------------------------------------------------------------------------- |
+| Not loading           | Verify `NEXT_EXTERNAL_ANALYTICS_PROVIDER`, provider env vars, and stored analytics consent |
+| Mixpanel not tracking | Ensure `NEXT_PUBLIC_MIXPANEL_TOKEN` is set correctly and consent is granted                |
+| PostHog not tracking  | Host URL must start with `https:`                                                          |
+| GA4 ID rejected       | Only `G-` prefix (not `UA-`)                                                               |
+| DataFast not loading  | Set both `NEXT_PUBLIC_DATAFAST_WEBSITE_ID` and `NEXT_PUBLIC_DATAFAST_DOMAIN`               |
+| Duplicate pageviews   | Verify manual page tracking is not duplicated outside `AnalyticsProvider`                  |
+| SSR hydration         | `"use client"` on analytics components                                                     |
+| PII leak              | `trackSignup()` excludes email; scripts stay disabled until explicit analytics consent     |
 
 ---
 
@@ -207,14 +208,13 @@ ngrok http 3000  # All others
 
 ## 📋 Background Jobs
 
-| Problem          | Fix                                                                                                                |
-| :--------------- | :----------------------------------------------------------------------------------------------------------------- |
-| Not executing    | Ensure `BACKGROUND_JOBS_PROVIDER` is set (`qstash` or `trigger`) and correct keys are provided in `.env.local`.    |
-| QStash failures  | Verify `QSTASH_TOKEN`, current/next signing keys, and ensure webhook signature verification passes in production.  |
+| Problem          | Fix                                                                                                               |
+| :--------------- | :---------------------------------------------------------------------------------------------------------------- |
+| Not executing    | Ensure `BACKGROUND_JOBS_PROVIDER` is set (`qstash` or `trigger`) and correct keys are provided in `.env.local`.   |
+| QStash failures  | Verify `QSTASH_TOKEN`, current/next signing keys, and ensure webhook signature verification passes in production. |
 | Trigger.dev fail | Verify `TRIGGER_SECRET_KEY` and `TRIGGER_PROJECT_ID` are set.                                                     |
-| Dev disconnected | For Trigger.dev: run `npx trigger.dev dev` alongside `npm run dev`. For QStash: use a local tunnel (e.g., ngrok).   |
-| Failing silently | Check your active provider's dashboard (Upstash QStash schedule history or Trigger.dev Run logs).                  |
-
+| Dev disconnected | For Trigger.dev: run `npx trigger.dev dev` alongside `npm run dev`. For QStash: use a local tunnel (e.g., ngrok). |
+| Failing silently | Check your active provider's dashboard (Upstash QStash schedule history or Trigger.dev Run logs).                 |
 
 ---
 
