@@ -466,21 +466,38 @@ export async function proxy(request: NextRequest) {
     null;
 
   if (user && needsProfileData) {
-    // SECURITY: Use service_role key (SUPABASE_SECRET_KEY) to bypass RLS for middleware-level gating.
-    // The publishable key cannot read profiles without an auth session on the
-    // raw client, which caused admin checks to always fail (profile = null).
-    // This is safe because: (1) user is already authenticated via updateSession(),
-    // (2) we only read `role` and `active_org_id`, (3) middleware runs server-side.
-    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
-    const secretKey = process.env.SUPABASE_SECRET_KEY!;
-    const supabase = createClient(supabaseUrl, secretKey);
-
-    const { data } = await supabase
+    // SECURITY: Try fetching using the user-authenticated client first.
+    // In local dev, the service_role secret key is a placeholder, which causes JWT
+    // verification to fail on Supabase. By querying with the authenticated user
+    // client first, we read the profile directly via standard RLS policies.
+    // We fall back to the service_role key for environment parity in staging/production.
+    const { data: userProfile } = await supabase
       .from("profiles")
       .select("role, active_org_id")
       .eq("id", user.id)
       .single();
-    profile = data;
+
+    if (userProfile) {
+      profile = userProfile;
+    } else {
+      const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
+      const secretKey = process.env.SUPABASE_SECRET_KEY!;
+      if (secretKey && secretKey !== "your-supabase-service-role-key-here") {
+        try {
+          const adminSupabase = createClient(supabaseUrl, secretKey);
+          const { data: adminProfile } = await adminSupabase
+            .from("profiles")
+            .select("role, active_org_id")
+            .eq("id", user.id)
+            .single();
+          if (adminProfile) {
+            profile = adminProfile;
+          }
+        } catch (err) {
+          log.error("[proxy] Service role profile fetch failed:", err);
+        }
+      }
+    }
   }
 
   if (isAdminRoute && user) {

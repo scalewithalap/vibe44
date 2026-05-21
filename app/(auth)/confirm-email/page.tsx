@@ -36,7 +36,7 @@ export default function ConfirmEmailPage() {
   const type = searchParams.get("type");
 
   const [isVerifying, setIsVerifying] = useState(false);
-  const [isVerified, setIsVerified] = useState(false);
+  const [isVerified] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const handleConfirm = useCallback(async () => {
@@ -63,12 +63,8 @@ export default function ConfirmEmailPage() {
         return;
       }
 
-      setIsVerified(true);
-
-      // Short delay so the user sees the success state before redirect
-      setTimeout(() => {
-        router.replace("/verified");
-      }, 1500);
+      // Redirect immediately to the dedicated /verified page to show the success state once and handle clean client-side sign out
+      router.replace("/verified");
     } catch {
       setError(t("confirmExpired"));
     } finally {
@@ -89,13 +85,6 @@ export default function ConfirmEmailPage() {
       </div>
 
       {/* Left Panel - Branding */}
-      <AuthBranding
-        title={t("shipNextSaaS")}
-        highlight={t("minutesWithAI")}
-        description={t("joinHighGrowth")}
-      />
-
-      {/* Right Panel - Content */}
       <m.div
         initial={{ opacity: 0, x: 20 }}
         animate={{ opacity: 1, x: 0 }}
@@ -205,6 +194,14 @@ export default function ConfirmEmailPage() {
           )}
         </div>
       </m.div>
+
+      {/* Right Panel - Content */}
+      <AuthBranding
+        title={t("shipNextSaaS")}
+        highlight={t("minutesWithAI")}
+        description={t("joinHighGrowth")}
+      />
+      
     </div>
   );
 }

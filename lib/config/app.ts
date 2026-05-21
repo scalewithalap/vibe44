@@ -196,7 +196,7 @@ export const config = {
      * Seat quantity is passed to the payment provider during checkout.
      *
      * DEPENDENCY: Requires `features.organizations` to be `true`.
-     * When organizations are disabled, `isSeatsEnabled()` returns `false`
+     * When organizations is disabled, `isSeatsEnabled()` returns `false`
      * regardless of this toggle, because seats are per-organization.
      *
      * EXTENDING: Customize seat pricing per tier by adding `seatPriceInCents`

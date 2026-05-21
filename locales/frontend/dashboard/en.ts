@@ -101,7 +101,7 @@ const messages = {
       description: "Create or join an organization to get started.",
       upgrade: "Upgrade to Pro",
       descriptionPro:
-        "Organizations are a Pro feature. Upgrade to unlock team collaboration.",
+        "Organizations is a Pro feature. Upgrade to unlock team collaboration.",
     },
     dashboard: {
       title: "Organization Dashboard",
@@ -211,7 +211,7 @@ const messages = {
     createAccountHint:
       "If you don't have an account, you'll be able to create one.",
     errors: {
-      disabled: "Organizations are disabled",
+      disabled: "Organizations is disabled",
       upgradeRequired:
         "Upgrade to Pro plan to create organizations with team members",
       ownerOnly: "Only the owner can delete this organization",
@@ -497,7 +497,7 @@ const messages = {
           "We're reviewing your application. We'll get back to you shortly.",
         rejectedDesc: "Your application was not approved.",
         programDesc:
-          "Organizations are better with friends. Refer details and earn 20% commission.",
+          "Organizations is better with friends. Refer details and earn 20% commission.",
           benefits: {
             commission: "20% Recurring Commission",
             payouts: "Reliable Monthly Payouts",

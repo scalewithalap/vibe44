@@ -78,6 +78,7 @@ npm install
 | Passkey MFA flash             | `handlePasskeyLogin()` mounts `MfaChallenge` inline           |
 | Feature page still accessible | Server-side `is[Feature]Enabled()` guards                     |
 | Sidebar hydration crash       | Stable IDs in Radix tooltips/collapsibles                     |
+| Email verified page shows twice | Server-side OTP action redirects immediately to `/verified`  |
 | `useTranslations` crash       | Needs `NextIntlClientProvider` wrapper                        |
 
 ### Password Reset: 401 / PKCE
@@ -99,6 +100,7 @@ npm install
 | Standalone index crash    | Inside `pgTable()` third arg (Drizzle #5064) |
 | Pool exhausted            | Pooled connection (port 6543)                |
 | Supabase 429              | Client-side caching                          |
+| Avatar upload RLS error   | Uses service role client; see `api/user/avatar` |
 
 ---
 
@@ -149,7 +151,7 @@ ngrok http 3000  # All others
 | Card inconsistent   | Use `GlowCard`, not inline glassmorphism                   |
 | Chart colors wrong  | `CHART_COLORS` from `@/lib/constants/chart-colors`         |
 | Motion too large    | `import { m } from "motion/react"`                         |
-| Empty `src` warning | Pass `undefined` to `<AvatarImage>`, not `""`              |
+| Empty `src` warning | `AvatarImage` normalizes `""` to `undefined`; uses `object-cover` for 1:1 crop |
 | React Compiler loop | `useCallback` with explicit deps                           |
 
 ---

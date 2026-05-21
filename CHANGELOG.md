@@ -4,7 +4,7 @@
 
 ---
 
-## [1.0.0] - 20th May, 2026
+## [1.0.0] - 21st May, 2026
 
 ### 🚀 Core Architecture & Developer Experience
 
@@ -14,6 +14,8 @@
 - **Interactive Setup Wizard** — Provides a robust CLI with interactive prompts, automatic environment variable generation, and manual database bootstrapping instructions. Generates exclusively `.env.local` to avoid clutter, wraps special-character values in double quotes, and guarantees clean builds.
 - **Universal Background Jobs** — Decouples transport logic into swappable Upstash QStash and Trigger.dev adapters with unified dependency health checks.
 - **Performance Optimization** — Employs `Promise.all` for parallel database queries, cursor-based pagination, request-level React `cache()`, and dynamic imports to ensure high performance.
+- **Avatar Storage RLS Bypass** — Uses service role client for avatar upload URL generation and deletion to bypass `storage.objects` RLS, with session identity validated first.
+- **Middleware Profile Fallback** — Profile resolution queries the user-authenticated client first, falling back to service role only when the profile is not found and a valid `SUPABASE_SECRET_KEY` is present.
 
 ### 🎨 Design System & UI
 
@@ -22,10 +24,12 @@
 - **Dynamic Interactions** — Features animated GlowCards, emoji loaders, spring-physics collapsible navigation, and smart sticky headers using `motion/react`.
 - **Super-Admin Dashboard** — Supplies 17 modular management tools for users, billing, support tickets, waitlists, and AI-powered legal document generation, all featuring standardized UI and centralized CSV exports.
 - **Internationalization (i18n)** — Maintains 100% key parity across EN, ES, and FR locales with localized marketing forms and transactional emails.
+- **Avatar Aspect Ratio** — Global `AvatarImage` uses `object-cover object-center` for automatic 1:1 cropping and normalizes empty `src` to `undefined` to prevent browser warnings.
 
 ### 🔐 Security & Authentication
 
 - **Enterprise Authentication** — Supports passkeys, magic links, OAuth (Google/GitHub), and TOTP MFA with step-up verification, secure email verification, PKCE-style server-side verification, and fail-closed middleware enforcement.
+- **Email Verification Redirect** — Server-side OTP confirmation immediately redirects to `/verified`, eliminating duplicate page renders and client-side flash.
 - **OWASP Compliance** — Enforces Row-Level Security (RLS) on all 32 tables, strict CSP nonce policies, SSRF URL sanitization, and cryptographic safety (zero `Math.random()` in server code).
 - **Edge Rate Limiting** — Integrates Upstash Redis to provide route-level rate limiting, brute-force bans, and circuit breakers across 56+ public and authenticated API routes.
 - **Impersonation Safety** — Enables super-admin user impersonation backed by HMAC-signed cookies, auto-expiry, and instantaneous UI layout synchronization.

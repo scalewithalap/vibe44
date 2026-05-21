@@ -163,6 +163,18 @@ To prevent Next.js hydration layout shifts and aspect ratio console warnings, **
 
 ---
 
+### Avatar Image Aspect Ratio & Empty Source Normalization
+
+To prevent console warnings (e.g. empty string `src=""` passed to the `src` attribute causing duplicate page downloads over the network) and to resolve visual crop stretching, the global `AvatarImage` component (`components/ui/avatar.tsx`) enforces the following guidelines:
+
+1. **Aspect Ratio & Cropping Compliance:** All avatar images must be rendered with standard aspect ratio safety. The `AvatarImage` utilizes `object-cover object-center w-full h-full` classes to automatically center-crop and cover the viewport without visual distortion.
+2. **Empty Source Normalization:** Raw `src=""` values must be coerced to `undefined` before passing to the underlying `<AvatarPrimitive.Image />`. This prevents Next.js / browser warning loops and duplicate background resource fetches:
+   ```tsx
+   const imageSrc = src === "" ? undefined : src;
+   ```
+
+---
+
 ### Pricing Render Contract
 
 `components/marketing/common/pricing-section.tsx` remains a Client Component only because it owns billing interval state, authenticated checkout controls, and browser Supabase reads. When editing it:

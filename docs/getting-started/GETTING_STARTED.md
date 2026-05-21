@@ -32,7 +32,7 @@ The wizard runs a preflight-first prompt flow powered by [@clack/prompts](https:
 
 The wizard generates:
 
-- `.env.local` — your fully configured environment (with auto-generated `CSRF_SECRET`, `NEXT_AUTH_SECRET`, and `DATABASE_URL` placeholders)
+- `.env.local` — your fully configured environment (with auto-generated `CSRF_SECRET` & `NEXT_AUTH_SECRET`)
 
 > [!NOTE]
 > The package includes a `.env.example` pre-configured for customer reference. The setup wizard does not overwrite or regenerate `.env.example`.
@@ -56,9 +56,11 @@ To ensure 100% build stability and eliminate complex CLI database dependencies, 
 
 3. **Option C: Drizzle Kit (For subsequent schema changes)**
    - To push schema changes from your local Drizzle schema files, run:
+
      ```bash
      npm run db:push
      ```
+
      See [DATABASE.md](../architecture/DATABASE.md) for more details.
 
 ## 4. Supabase Email Configuration
