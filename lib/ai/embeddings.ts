@@ -29,6 +29,8 @@ import { getEmbeddingProvider } from "./index";
 import { log } from "@/lib/system/logger";
 import { createServiceRoleClient } from "@/lib/supabase/server";
 
+const REQUIRED_EMBEDDING_DIMENSIONS = 3072;
+
 // -----------------------------------------------------------------------------
 // TYPES
 // -----------------------------------------------------------------------------
@@ -66,6 +68,11 @@ export async function generateEmbedding(text: string): Promise<number[]> {
   try {
     const provider = getEmbeddingProvider();
     const result = await provider.generateEmbedding(text);
+    if (result.embedding.length !== REQUIRED_EMBEDDING_DIMENSIONS) {
+      throw new Error(
+        `[Embeddings] unexpected embedding dimension: got ${result.embedding.length}, expected ${REQUIRED_EMBEDDING_DIMENSIONS}`,
+      );
+    }
     return result.embedding;
   } catch (error) {
     log.error("[Embeddings] Generation failed:", error);
@@ -101,28 +108,10 @@ export async function searchKnowledgeBase(
     // Generate embedding for the query
     const queryEmbedding = await generateEmbedding(query);
 
-    // Guard: pgvector RPC requires exactly 3072 dimensions.
-    // The embedding model may return 768 (its default) if outputDimensionality is ignored.
-    const REQUIRED_DIMS = 3072;
-    let safeEmbedding = queryEmbedding;
-    if (queryEmbedding.length !== REQUIRED_DIMS) {
-      log.warn(
-        `[Embeddings] Dimension mismatch at RPC boundary: got ${queryEmbedding.length}, need ${REQUIRED_DIMS}. Adjusting.`,
-      );
-      if (queryEmbedding.length > REQUIRED_DIMS) {
-        safeEmbedding = queryEmbedding.slice(0, REQUIRED_DIMS);
-      } else {
-        safeEmbedding = [
-          ...queryEmbedding,
-          ...new Array<number>(REQUIRED_DIMS - queryEmbedding.length).fill(0),
-        ];
-      }
-    }
-
     // Call the Supabase RPC function for vector search
     const supabase = await createServiceRoleClient();
     const { data, error } = await supabase.rpc("search_knowledge_base", {
-      query_embedding: safeEmbedding,
+      query_embedding: queryEmbedding,
       match_threshold: threshold,
       match_count: limit,
     });

@@ -116,7 +116,7 @@ describe("security audit regressions", () => {
 
     expect(utils).toContain("TRUST_PROXY_HEADERS");
     expect(utils).toContain("shouldTrustProxyHeaders");
-    expect(envExample).toContain("TRUST_PROXY_HEADERS=false");
+    expect(envExample).toContain('TRUST_PROXY_HEADERS="false"');
   });
 
   it("uses the active Drizzle AI conversation schema in support conversation routes", () => {

@@ -4,7 +4,7 @@
 
 ## Architecture
 
-This application uses the Universal AI Provider Adapter (`lib/ai/index.ts`) for all AI operations. The default provider is Google Gemini (`gemini-3.1-flash-lite-preview`).
+This application uses the Universal AI Provider Adapter (`lib/ai/index.ts`) for all AI operations. The default provider is Google Gemini (`gemini-3.5-flash`).
 
 - `lib/ai/index.ts` — Provider factory (`getAIProvider()`, `getEmbeddingProvider()`)
 - `lib/ai/providers/gemini.ts` — Gemini provider implementation

@@ -24,7 +24,16 @@ const {
   mockInsert,
   mockValues,
   mockReturning,
-  mockChat,
+  mockDbUpdate,
+  mockUpdateSet,
+  mockUpdateWhere,
+  mockTransaction,
+  mockTxUpdate,
+  mockTxReturning,
+  mockGenerateLegalAI,
+  mockEq,
+  mockAnd,
+  mockDesc,
 } = vi.hoisted(() => ({
   mockSelect: vi.fn(),
   mockFrom: vi.fn(),
@@ -34,7 +43,23 @@ const {
   mockInsert: vi.fn(),
   mockValues: vi.fn(),
   mockReturning: vi.fn(),
-  mockChat: vi.fn(),
+  mockDbUpdate: vi.fn(),
+  mockUpdateSet: vi.fn(),
+  mockUpdateWhere: vi.fn(),
+  mockTransaction: vi.fn(),
+  mockTxUpdate: vi.fn(),
+  mockTxReturning: vi.fn(),
+  mockGenerateLegalAI: vi.fn(),
+  mockEq: vi.fn((column: unknown, value: unknown) => ({
+    type: "eq",
+    column,
+    value,
+  })),
+  mockAnd: vi.fn((...conditions: unknown[]) => ({
+    type: "and",
+    conditions,
+  })),
+  mockDesc: vi.fn((column: unknown) => ({ type: "desc", column })),
 }));
 
 // ---------------------------------------------------------------------------
@@ -45,6 +70,8 @@ vi.mock("@/lib/db", () => ({
   db: {
     select: mockSelect,
     insert: mockInsert,
+    update: mockDbUpdate,
+    transaction: mockTransaction,
   },
 }));
 
@@ -66,15 +93,13 @@ vi.mock("@/lib/db/schema", () => ({
 }));
 
 vi.mock("drizzle-orm", () => ({
-  eq: vi.fn(),
-  and: vi.fn(),
-  desc: vi.fn(),
+  eq: mockEq,
+  and: mockAnd,
+  desc: mockDesc,
 }));
 
-vi.mock("@/lib/ai", () => ({
-  getAIProvider: vi.fn(() => ({
-    chat: mockChat,
-  })),
+vi.mock("@/lib/ai/legal", () => ({
+  generateLegalDocument: mockGenerateLegalAI,
 }));
 
 vi.mock("@/lib/config", () => ({
@@ -96,6 +121,8 @@ vi.mock("@/lib/config", () => ({
 import {
   getLegalDocumentById,
   generateLegalDocument,
+  publishLegalDocument,
+  updateLegalDocument,
 } from "@/lib/legal-generator/index";
 
 // ---------------------------------------------------------------------------
@@ -161,8 +188,9 @@ describe("generateLegalDocument", () => {
   });
 
   it("should generate and store a legal document", async () => {
-    mockChat.mockResolvedValue({
-      text: "# Generated Privacy Policy\n\nContent here...",
+    mockGenerateLegalAI.mockResolvedValue({
+      title: "Privacy Policy",
+      content: "# Generated Privacy Policy\n\nContent here...",
     });
 
     const mockSavedDoc = {
@@ -177,11 +205,14 @@ describe("generateLegalDocument", () => {
 
     const result = await generateLegalDocument("privacy_policy");
     expect(result).toEqual(mockSavedDoc);
-    expect(mockChat).toHaveBeenCalledOnce();
+    expect(mockGenerateLegalAI).toHaveBeenCalledOnce();
   });
 
   it("should throw when AI returns empty content", async () => {
-    mockChat.mockResolvedValue({ text: "" });
+    mockGenerateLegalAI.mockResolvedValue({
+      title: "Terms of Service",
+      content: "",
+    });
 
     await expect(
       generateLegalDocument("terms_of_service"),
@@ -189,7 +220,10 @@ describe("generateLegalDocument", () => {
   });
 
   it("should increment version when existing documents exist", async () => {
-    mockChat.mockResolvedValue({ text: "# Updated Policy" });
+    mockGenerateLegalAI.mockResolvedValue({
+      title: "Privacy Policy",
+      content: "# Updated Policy",
+    });
     // Existing version 2 exists
     mockLimit.mockResolvedValue([{ version: 2 }]);
 
@@ -198,5 +232,80 @@ describe("generateLegalDocument", () => {
 
     const result = await generateLegalDocument("privacy_policy");
     expect(result.version).toBe(3);
+  });
+});
+
+describe("updateLegalDocument", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mockDbUpdate.mockReturnValue({ set: mockUpdateSet });
+    mockUpdateSet.mockReturnValue({ where: mockUpdateWhere });
+    mockUpdateWhere.mockReturnValue({ returning: mockReturning });
+  });
+
+  it("returns the explicit legal document projection after update", async () => {
+    const mockDoc = {
+      id: "doc-1",
+      content: "# Updated",
+      locale: "en",
+    };
+    mockReturning.mockResolvedValue([mockDoc]);
+
+    const result = await updateLegalDocument("doc-1", "# Updated");
+
+    expect(result).toEqual(mockDoc);
+    expect(mockReturning).toHaveBeenCalledWith(
+      expect.objectContaining({
+        id: "id",
+        type: "type",
+        locale: "locale",
+        content: "content",
+      }),
+    );
+  });
+});
+
+describe("publishLegalDocument", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mockSelect.mockReturnValue({ from: mockFrom });
+    mockFrom.mockReturnValue({ where: mockWhere });
+    mockWhere.mockReturnValue({ limit: mockLimit });
+    mockLimit.mockResolvedValue([
+      {
+        id: "doc-es",
+        type: "privacy_policy",
+        locale: "es",
+        title: "Politica de privacidad",
+        content: "# Politica",
+        version: 2,
+        isPublished: false,
+      },
+    ]);
+
+    mockTxUpdate.mockImplementation(() => ({
+      set: vi.fn(() => ({
+        where: vi.fn(() => {
+          if (mockTxUpdate.mock.calls.length === 2) {
+            return { returning: mockTxReturning };
+          }
+          return Promise.resolve();
+        }),
+      })),
+    }));
+    mockTxReturning.mockResolvedValue([{ id: "doc-es", isPublished: true }]);
+    mockTransaction.mockImplementation(async (callback) =>
+      callback({ update: mockTxUpdate }),
+    );
+  });
+
+  it("unpublishes only the same type and locale before publishing", async () => {
+    const result = await publishLegalDocument("doc-es");
+
+    expect(result).toEqual({ id: "doc-es", isPublished: true });
+    expect(mockEq).toHaveBeenCalledWith("type", "privacy_policy");
+    expect(mockEq).toHaveBeenCalledWith("locale", "es");
+    expect(mockEq).toHaveBeenCalledWith("isPublished", true);
+    expect(mockEq).toHaveBeenCalledWith("id", "doc-es");
   });
 });

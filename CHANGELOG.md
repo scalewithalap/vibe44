@@ -4,7 +4,7 @@
 
 ---
 
-## [1.0.0] - 21st May, 2026
+## [1.0.0] - 22nd May, 2026
 
 ### 🚀 Core Architecture & Developer Experience
 
@@ -13,9 +13,11 @@
 - **Strict Tech Stack** — Utilizes Next.js 16 App Router, TypeScript 6 (Strict), Drizzle ORM, and Zod validation. Guarantees testing parity with 890 unit tests and comprehensive E2E Playwright coverage.
 - **Interactive Setup Wizard** — Provides a robust CLI with interactive prompts, automatic environment variable generation, and manual database bootstrapping instructions. Generates exclusively `.env.local` to avoid clutter, wraps special-character values in double quotes, and guarantees clean builds.
 - **Universal Background Jobs** — Decouples transport logic into swappable Upstash QStash and Trigger.dev adapters with unified dependency health checks.
+- **Modular Background Jobs** — Decoupled configuration validation (`lib/jobs/config.ts`) from dynamic Database/handler pathways to safeguard system health endpoints without side effects.
 - **Performance Optimization** — Employs `Promise.all` for parallel database queries, cursor-based pagination, request-level React `cache()`, and dynamic imports to ensure high performance.
 - **Avatar Storage RLS Bypass** — Uses service role client for avatar upload URL generation and deletion to bypass `storage.objects` RLS, with session identity validated first.
 - **Middleware Profile Fallback** — Profile resolution queries the user-authenticated client first, falling back to service role only when the profile is not found and a valid `SUPABASE_SECRET_KEY` is present.
+- **Locale Scoping & Type Integrity** — Hardened AI legal page publishing and configuration transitions to isolate workflows completely by locale and type, preventing accidental cross-locale state conflicts.
 
 ### 🎨 Design System & UI
 
@@ -25,6 +27,8 @@
 - **Super-Admin Dashboard** — Supplies 17 modular management tools for users, billing, support tickets, waitlists, and AI-powered legal document generation, all featuring standardized UI and centralized CSV exports.
 - **Internationalization (i18n)** — Maintains 100% key parity across EN, ES, and FR locales with localized marketing forms and transactional emails.
 - **Avatar Aspect Ratio** — Global `AvatarImage` uses `object-cover object-center` for automatic 1:1 cropping and normalizes empty `src` to `undefined` to prevent browser warnings.
+- **Testimonials Network Optimization** — Eliminated remote dependencies on external random avatar providers, adopting dynamic high-fidelity CSS-native glassmorphic gradients and initials, alongside an explicitly hardened Next.js `allowedPatterns` image configuration.
+- **Core Web Vitals Tuning** — Dynamic progressive loading separates marketing page components into Server and Client lazy wrappers (`BelowFoldSections.tsx`) to drastically cut main-thread blocking time.
 
 ### 🔐 Security & Authentication
 
@@ -45,7 +49,9 @@
 ### 🧠 AI & Intelligence
 
 - **Universal AI Adapter** — Supports Gemini, OpenAI, Anthropic, and DeepSeek for high-quality chat, intent detection, and structured JSON outputs.
+- **Google GenAI 2.5.0 Upgrade** — Integrated `@google/genai` v2.5.0 SDK, designating `gemini-3.5-flash` as primary chat model with robust custom schema mappings for legal page creation.
 - **RAG & Knowledge Base** — Deploys a pgvector embedding pipeline (3072-dim) with cosine similarity and a super-admin managed document repository.
+- **Embeddings Dimension Protection** — Standardized embedding processes on `gemini-embedding-2` yielding a stable 3072-dimensional vector footprint with explicit runtime boundaries and zero pgvector dimension pollution.
 - **Universal AI Voice Adapter** — Supports swappable text-to-speech (TTS) and speech-to-text (STT) services via ElevenLabs and Murf AI with request-time key resolution and integrated SSRF guards for immersive voice conversations in over 29 languages.
 - **Autonomous Support** — Includes an AI chat widget with 100+ language support, lazy conversation creation, and seamless escalation to human support queues via Supabase Realtime.
 

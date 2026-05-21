@@ -1559,7 +1559,7 @@ CREATE TABLE IF NOT EXISTS public.knowledge_base (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   title TEXT NOT NULL,
   content TEXT NOT NULL,
-  embedding extensions.vector(3072), -- Gemini embedding-001 native dimension
+  embedding extensions.vector(3072), -- Gemini embedding-2 (3072 dimensions)
   category TEXT DEFAULT 'general',
   metadata JSONB DEFAULT '{}',
   is_active BOOLEAN DEFAULT true,

@@ -33,6 +33,7 @@ const portalSchema = z.object({
 
 const PORTAL_RETURN_PATHS = [
   "/dashboard/billing",
+  "/dashboard/settings",
   "/dashboard/organization/settings",
 ] as const;
 

@@ -336,12 +336,10 @@ const RBACHeader = () => (
 const DesignHeader = () => (
   <div className="flex w-full min-h-[320px] rounded-4xl bg-slate-50 dark:bg-slate-950 border border-slate-200/60 dark:border-white/5 p-8 items-center justify-center relative overflow-hidden group-hover/bento:bg-slate-100 dark:group-hover/bento:bg-slate-900/50 transition-colors duration-700">
     <div
-      className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-32 h-32 rounded-full border border-fuchsia-200 dark:border-fuchsia-900/50 animate-ping opacity-60"
-      style={{ animationDuration: "3s" }}
+      className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-32 h-32 rounded-full border border-fuchsia-200 dark:border-fuchsia-900/50 opacity-40"
     />
     <div
-      className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-56 h-56 rounded-full border border-fuchsia-100 dark:border-fuchsia-900/30 animate-ping opacity-40"
-      style={{ animationDuration: "3s", animationDelay: "1s" }}
+      className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-56 h-56 rounded-full border border-fuchsia-100 dark:border-fuchsia-900/30 opacity-20"
     />
 
     <div className="w-20 h-20 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-white/5 shadow-[0_20px_40px_-15px_rgba(217,70,239,0.15)] flex items-center justify-center z-20 group-hover/bento:-translate-y-4 group-hover/bento:translate-x-4 transition-transform duration-700 relative">
@@ -405,7 +403,7 @@ const AgentHeader = () => (
         <div className="absolute w-full h-0.5 bg-fuchsia-100 dark:bg-fuchsia-900/50" />
         <div className="absolute w-full h-0.5 bg-fuchsia-300 dark:bg-fuchsia-600 animate-[pulse_2s_ease-in-out_infinite]" />
         <div className="w-14 h-14 rounded-full bg-white dark:bg-slate-900 border border-fuchsia-100 dark:border-fuchsia-900/50 flex items-center justify-center z-10 shadow-[0_10px_20px_rgba(217,70,239,0.15)] relative">
-          <div className="absolute inset-0 rounded-full border border-fuchsia-400 animate-ping opacity-20 duration-1000" />
+          <div className="absolute inset-0 rounded-full border border-fuchsia-400 opacity-20" />
           <Cpu className="w-6 h-6 text-fuchsia-500" />
         </div>
       </div>
@@ -453,10 +451,10 @@ const LegalHeader = () => (
 
 const EmailHeader = () => (
   <div className="flex w-full min-h-[320px] rounded-4xl bg-white dark:bg-slate-950 border border-slate-200/60 dark:border-white/5 p-8 items-center justify-center relative overflow-hidden shadow-[0_20px_40px_-15px_rgba(0,0,0,0.05)] group-hover/bento:-translate-y-2 transition-transform duration-700 ease-out">
-    <div className="w-32 h-20 bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-white/5 rounded-xl shadow-[0_10px_20px_rgba(0,0,0,0.05)] absolute top-1/2 left-1/2 -translate-x-[60%] -translate-y-[60%] -rotate-6 z-10 flex items-center justify-center group-hover/bento:-translate-x-[75%] group-hover/bento:-translate-y-[70%] group-hover/bento:-rotate-12 transition-transform duration-700 ease-out">
+    <div className="w-32 h-20 bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-white/5 rounded-xl shadow-[0_10px_20px_rgba(0,0,0,0.05)] absolute top-1/2 left-1/2 translate-x-[-60%] translate-y-[-60%] -rotate-6 z-10 flex items-center justify-center group-hover/bento:translate-x-[-75%] group-hover/bento:translate-y-[-70%] group-hover/bento:-rotate-12 transition-transform duration-700 ease-out">
       <Mail className="w-8 h-8 text-sky-200" />
     </div>
-    <div className="w-32 h-20 bg-white dark:bg-slate-900 border border-sky-100 dark:border-sky-900/50 rounded-xl shadow-[0_20px_40px_-10px_rgba(14,165,233,0.15)] absolute top-1/2 left-1/2 -translate-x-[40%] -translate-y-[40%] rotate-6 z-20 flex flex-col items-center justify-center group-hover/bento:-translate-x-[25%] group-hover/bento:-translate-y-[30%] group-hover/bento:rotate-12 transition-transform duration-700 ease-out">
+    <div className="w-32 h-20 bg-white dark:bg-slate-900 border border-sky-100 dark:border-sky-900/50 rounded-xl shadow-[0_20px_40px_-10px_rgba(14,165,233,0.15)] absolute top-1/2 left-1/2 translate-x-[-40%] translate-y-[-40%] rotate-6 z-20 flex flex-col items-center justify-center group-hover/bento:translate-x-[-25%] group-hover/bento:translate-y-[-30%] group-hover/bento:rotate-12 transition-transform duration-700 ease-out">
       <Mail className="w-8 h-8 text-sky-500 mb-2" />
       <div className="w-10 h-1.5 bg-slate-200 dark:bg-slate-800 rounded-full" />
     </div>
@@ -470,7 +468,7 @@ const AnalyticsAdapterHeader = () => (
       <div className="absolute inset-0 rounded-full border-8 border-orange-400 dark:border-orange-500 border-r-transparent border-b-transparent -rotate-45 drop-shadow-[0_0_10px_rgba(251,146,60,0.5)]" />
       <PieChart className="w-10 h-10 text-orange-500" />
     </div>
-    <div className="absolute top-1/4 right-1/4 w-4 h-4 bg-orange-400 shadow-[0_0_15px_rgba(251,146,60,0.6)] rounded-full animate-pulse" />
+    <div className="absolute top-1/4 right-1/4 w-4 h-4 bg-orange-400 shadow-[0_0_15px_rgba(251,146,60,0.6)] rounded-full opacity-80" />
     <div className="absolute bottom-1/4 left-1/4 w-3 h-3 bg-orange-300 shadow-[0_0_10px_rgba(253,186,116,0.6)] rounded-full" />
   </div>
 );
@@ -480,8 +478,7 @@ const VoiceHeader = () => (
     <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-64 h-64 bg-cyan-50 dark:bg-cyan-950/20 blur-3xl rounded-full" />
     <div className="w-20 h-20 rounded-full bg-cyan-50 dark:bg-cyan-950/30 border border-cyan-100 dark:border-cyan-900/50 flex items-center justify-center relative z-10 shadow-[0_10px_30px_rgba(6,182,212,0.15)] mb-8 group-hover/bento:scale-110 transition-transform duration-500">
       <div
-        className="absolute w-[180%] h-[180%] rounded-full border border-cyan-200 dark:border-cyan-900/50 animate-ping opacity-60"
-        style={{ animationDuration: "3s" }}
+        className="absolute w-[180%] h-[180%] rounded-full border border-cyan-200 dark:border-cyan-900/50 opacity-40"
       />
       <Mic className="w-8 h-8 text-cyan-500" />
     </div>

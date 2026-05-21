@@ -8,8 +8,8 @@
  * and lib/ai/legal.ts.
  *
  * Models:
- * - Chat/Intent/Legal: gemini-3.1-flash-lite-preview
- * - Embeddings: gemini-embedding-2-preview (3072 dimensions, apiVersion: "v1beta")
+ * - Chat/Intent/Legal: gemini-3.5-flash (default), overridable via GEMINI_MODEL
+ * - Embeddings: gemini-embedding-2 (3072 dimensions, Stable v1 API)
  *
  * @module lib/ai/providers/gemini
  * =============================================================================
@@ -30,8 +30,8 @@ import { log } from "@/lib/system/logger";
 // CONFIGURATION
 // -----------------------------------------------------------------------------
 
-const CHAT_MODEL = "gemini-3.1-flash-lite-preview";
-const EMBEDDING_MODEL = "gemini-embedding-2-preview";
+const DEFAULT_CHAT_MODEL = "gemini-3.5-flash";
+const EMBEDDING_MODEL = "gemini-embedding-2";
 const EMBEDDING_DIMENSIONS = 3072;
 
 // -----------------------------------------------------------------------------
@@ -59,7 +59,7 @@ export class GeminiProvider implements AIProvider {
   readonly name = "Gemini";
 
   private client: GoogleGenAI;
-  private embeddingClient: GoogleGenAI;
+  private chatModel: string;
 
   constructor() {
     const apiKey = process.env.GEMINI_API_KEY;
@@ -69,8 +69,7 @@ export class GeminiProvider implements AIProvider {
       );
     }
     this.client = new GoogleGenAI({ apiKey });
-    // gemini-embedding-2-preview requires v1beta API version
-    this.embeddingClient = new GoogleGenAI({ apiKey, apiVersion: "v1beta" });
+    this.chatModel = process.env.GEMINI_MODEL || DEFAULT_CHAT_MODEL;
   }
 
   // ---------------------------------------------------------------------------
@@ -84,7 +83,7 @@ export class GeminiProvider implements AIProvider {
     const contents = this.convertMessages(messages);
 
     const response = await this.client.models.generateContent({
-      model: CHAT_MODEL,
+      model: this.chatModel,
       contents,
       config: {
         systemInstruction: options?.systemInstruction,
@@ -110,7 +109,7 @@ export class GeminiProvider implements AIProvider {
     const contents = this.convertMessages(messages);
 
     const response = await this.client.models.generateContentStream({
-      model: CHAT_MODEL,
+      model: this.chatModel,
       contents,
       config: {
         systemInstruction: options?.systemInstruction,
@@ -139,7 +138,7 @@ export class GeminiProvider implements AIProvider {
 
     try {
       const response = await this.client.models.generateContent({
-        model: CHAT_MODEL,
+        model: this.chatModel,
         contents: [{ role: "user", parts: [{ text: input }] }],
         config: {
           systemInstruction: INTENT_CLASSIFICATION_PROMPT,
@@ -206,7 +205,7 @@ export class GeminiProvider implements AIProvider {
   // ---------------------------------------------------------------------------
 
   async generateEmbedding(text: string): Promise<EmbeddingResult> {
-    const response = await this.embeddingClient.models.embedContent({
+    const response = await this.client.models.embedContent({
       model: EMBEDDING_MODEL,
       contents: text,
       config: {
@@ -219,27 +218,15 @@ export class GeminiProvider implements AIProvider {
       throw new Error("[GeminiProvider] No embedding returned from Gemini API");
     }
 
-    // Guard: Ensure output matches the expected dimensionality for pgvector.
-    // Some models may ignore `outputDimensionality` and return their default (e.g., 768).
-    // Truncate if too long, zero-pad if too short to prevent pgvector dimension mismatch errors.
-    let finalEmbedding = embedding;
     if (embedding.length !== EMBEDDING_DIMENSIONS) {
-      log.warn(
-        `[GeminiProvider] Embedding dimension mismatch: got ${embedding.length}, expected ${EMBEDDING_DIMENSIONS}. Adjusting to match DB schema.`,
+      throw new Error(
+        `[GeminiProvider] unexpected embedding dimension: got ${embedding.length}, expected ${EMBEDDING_DIMENSIONS}`,
       );
-      if (embedding.length > EMBEDDING_DIMENSIONS) {
-        finalEmbedding = embedding.slice(0, EMBEDDING_DIMENSIONS);
-      } else {
-        finalEmbedding = [
-          ...embedding,
-          ...new Array(EMBEDDING_DIMENSIONS - embedding.length).fill(0),
-        ];
-      }
     }
 
     return {
-      embedding: finalEmbedding,
-      dimensions: finalEmbedding.length,
+      embedding,
+      dimensions: embedding.length,
     };
   }
 
@@ -252,7 +239,7 @@ export class GeminiProvider implements AIProvider {
     schema: unknown,
   ): Promise<T> {
     const response = await this.client.models.generateContent({
-      model: CHAT_MODEL,
+      model: this.chatModel,
       contents: [{ role: "user", parts: [{ text: prompt }] }],
       config: {
         temperature: 0.3,

@@ -118,6 +118,7 @@ function buildLegalSystemPrompt(
   const meta = DOC_TYPE_META[type];
   const languageName = LOCALE_LABELS[locale] || locale;
   const jurisdiction = context.jurisdiction || "United States";
+  const lastUpdatedDate = new Date().toISOString().slice(0, 10);
 
   return `You are an expert legal document writer specializing in SaaS and technology companies.
 
@@ -128,7 +129,7 @@ DOCUMENT REQUIREMENTS:
 - Written for a SaaS / web application context.
 - Must be legally sound for the jurisdiction: ${jurisdiction}.
 - Must include standard legal clauses appropriate for the document type.
-- Include the current date as the "Last Updated" date in YYYY-MM-DD format.
+- Use "${lastUpdatedDate}" as the exact "Last Updated" date.
 
 COMPANY DETAILS:
 - Name: ${context.companyName}
@@ -168,6 +169,7 @@ const LEGAL_DOC_SCHEMA = {
     },
   },
   required: ["title", "content"],
+  additionalProperties: false,
 } as const;
 
 // -----------------------------------------------------------------------------

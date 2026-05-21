@@ -17,7 +17,7 @@
  * =============================================================================
  */
 
-import { getAIProvider } from "@/lib/ai";
+import { generateLegalDocument as generateLegalDocumentAI } from "@/lib/ai/legal";
 import { config } from "@/lib/config";
 import { db } from "@/lib/db";
 import { generatedLegalDocs, type LegalDocType } from "@/lib/db/schema";
@@ -202,18 +202,20 @@ const DOCUMENT_TITLES: Record<LegalDocType, string> = {
  * Generates a legal document using the Universal AI Provider.
  */
 export async function generateLegalDocument(type: LegalDocType) {
-  const ai = getAIProvider();
-
   const appContext = getAppContext();
   const prompt = DOCUMENT_PROMPTS[type](appContext);
 
-  // Generate content via provider adapter
-  const response = await ai.chat([{ role: "user", content: prompt }], {
-    systemInstruction:
-      "You are a legal document specialist. Generate professional, compliant legal documents in Markdown format.",
+  // Generate structured document via AI provider adapter
+  const result = await generateLegalDocumentAI(type, "en", {
+    companyName: appContext.appName,
+    companyUrl: appContext.appUrl,
+    supportEmail: appContext.companyEmail,
+    jurisdiction: "United States",
+    additionalContext: prompt,
   });
 
-  const content = response.text;
+  const content = result.content;
+  const title = result.title || DOCUMENT_TITLES[type];
 
   if (!content) {
     throw new Error("Failed to generate document content");
@@ -223,7 +225,12 @@ export async function generateLegalDocument(type: LegalDocType) {
   const existing = await db
     .select({ version: generatedLegalDocs.version })
     .from(generatedLegalDocs)
-    .where(eq(generatedLegalDocs.type, type))
+    .where(
+      and(
+        eq(generatedLegalDocs.type, type),
+        eq(generatedLegalDocs.locale, "en"),
+      ),
+    )
     .orderBy(desc(generatedLegalDocs.version))
     .limit(1);
 
@@ -234,13 +241,14 @@ export async function generateLegalDocument(type: LegalDocType) {
     .insert(generatedLegalDocs)
     .values({
       type,
-      title: DOCUMENT_TITLES[type],
+      title,
       content,
+      locale: "en",
       version: nextVersion,
       isPublished: false,
       metadata: appContext,
     })
-    .returning();
+    .returning(legalDocumentProjection);
 
   return doc;
 }
@@ -321,7 +329,7 @@ export async function updateLegalDocument(id: string, content: string) {
       updatedAt: new Date(),
     })
     .where(eq(generatedLegalDocs.id, id))
-    .returning();
+    .returning(legalDocumentProjection);
 
   return doc;
 }
@@ -338,13 +346,14 @@ export async function publishLegalDocument(id: string) {
 
   // Atomic transaction: unpublish old → publish new (prevents TOCTOU race)
   return db.transaction(async (tx) => {
-    // Unpublish any currently published doc of same type
+    // Unpublish any currently published doc of same type and locale
     await tx
       .update(generatedLegalDocs)
       .set({ isPublished: false, publishedAt: null })
       .where(
         and(
           eq(generatedLegalDocs.type, doc.type as LegalDocType),
+          eq(generatedLegalDocs.locale, doc.locale),
           eq(generatedLegalDocs.isPublished, true),
         ),
       );
@@ -358,7 +367,7 @@ export async function publishLegalDocument(id: string) {
         updatedAt: new Date(),
       })
       .where(eq(generatedLegalDocs.id, id))
-      .returning();
+      .returning(legalDocumentProjection);
 
     return published;
   });
@@ -376,7 +385,7 @@ export async function unpublishLegalDocument(id: string) {
       updatedAt: new Date(),
     })
     .where(eq(generatedLegalDocs.id, id))
-    .returning();
+    .returning(legalDocumentProjection);
 
   return doc;
 }

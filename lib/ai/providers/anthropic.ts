@@ -17,6 +17,7 @@
  */
 
 import Anthropic from "@anthropic-ai/sdk";
+import { jsonSchemaOutputFormat } from "@anthropic-ai/sdk/helpers/json-schema";
 import type {
   AIProvider,
   AIMessage,
@@ -221,32 +222,25 @@ export class AnthropicProvider implements AIProvider {
     prompt: string,
     schema: unknown,
   ): Promise<T> {
-    const response = await this.client.messages.create({
+    const response = await this.client.messages.parse({
       model: this.chatModel,
       max_tokens: MAX_TOKENS_DEFAULT,
       temperature: 0.3,
-      tools: [
-        {
-          name: "extract_structured_data",
-          description:
-            "Extract structured data from the given prompt according to the schema.",
-          input_schema: schema as Anthropic.Tool["input_schema"],
-        },
-      ],
-      tool_choice: { type: "tool", name: "extract_structured_data" },
+      output_config: {
+        format: jsonSchemaOutputFormat(
+          schema as Parameters<typeof jsonSchemaOutputFormat>[0],
+        ),
+      },
       messages: [{ role: "user", content: prompt }],
     });
 
-    const toolBlock = response.content.find(
-      (block: Anthropic.ContentBlock) => block.type === "tool_use",
-    );
-    if (!toolBlock || toolBlock.type !== "tool_use") {
+    if (!response.parsed_output) {
       throw new Error(
-        "[AnthropicProvider] No tool_use block in structured output response",
+        "[AnthropicProvider] Empty parsed output from structured output generation",
       );
     }
 
-    return toolBlock.input as T;
+    return response.parsed_output as T;
   }
 
   // ---------------------------------------------------------------------------

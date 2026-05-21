@@ -393,11 +393,19 @@ export async function PATCH(request: NextRequest) {
     // Create Supabase client once for both embedding and update operations
     const supabase = await createServiceRoleClient();
 
-    // Regenerate embedding if content changed or explicitly requested
-    if ((content || regenerateEmbedding) && (content || title)) {
+    // Regenerate embedding when any embedded field changes or explicitly requested.
+    const shouldRegenerateEmbedding =
+      title !== undefined ||
+      content !== undefined ||
+      regenerateEmbedding === true;
+
+    if (shouldRegenerateEmbedding) {
       try {
-        // Get current doc if we need its content
-        if (!content || !title) {
+        // Fetch current doc if we need its title or content for embedding
+        let embedTitle = title;
+        let embedContent = content;
+
+        if (embedTitle === undefined || embedContent === undefined) {
           const { data: currentDoc } = await supabase
             .from("knowledge_base")
             .select("title, content")
@@ -405,12 +413,13 @@ export async function PATCH(request: NextRequest) {
             .single();
 
           if (currentDoc) {
-            const textToEmbed = `${title || currentDoc.title}\n\n${content || currentDoc.content}`;
-            updates.embedding = await generateEmbedding(textToEmbed);
-            updates.embedding_status = "ready";
+            embedTitle = embedTitle ?? currentDoc.title;
+            embedContent = embedContent ?? currentDoc.content;
           }
-        } else {
-          const textToEmbed = `${title}\n\n${content}`;
+        }
+
+        if (embedTitle && embedContent) {
+          const textToEmbed = `${embedTitle}\n\n${embedContent}`;
           updates.embedding = await generateEmbedding(textToEmbed);
           updates.embedding_status = "ready";
         }

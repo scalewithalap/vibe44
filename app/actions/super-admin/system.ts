@@ -13,7 +13,7 @@ import { requireAdmin } from "./_shared";
 import {
   getBackgroundJobsProviderType,
   isBackgroundJobsEnabled,
-} from "@/lib/jobs";
+} from "@/lib/jobs/config";
 
 /** QStash API endpoint for message publishing. */
 const QSTASH_PUBLISH_URL = "https://qstash.upstash.io/v2/publish";

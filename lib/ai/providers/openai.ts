@@ -6,7 +6,7 @@
  * OpenAI implementation of the AIProvider interface.
  *
  * Models:
- * - Chat: gpt-5-mini-2025-08-07 (default), overridable via OPENAI_MODEL env var
+ * - Chat: gpt-5.4-mini (default), overridable via OPENAI_MODEL env var
  * - Embeddings: text-embedding-3-large (3072 dimensions for pgvector compat)
  *
  * @module lib/ai/providers/openai
@@ -28,7 +28,7 @@ import { log } from "@/lib/system/logger";
 // CONFIGURATION
 // -----------------------------------------------------------------------------
 
-const DEFAULT_CHAT_MODEL = "gpt-5-mini-2025-08-07";
+const DEFAULT_CHAT_MODEL = "gpt-5.4-mini";
 const EMBEDDING_MODEL = "text-embedding-3-large";
 const EMBEDDING_DIMENSIONS = 3072;
 
@@ -220,6 +220,11 @@ export class OpenAIProvider implements AIProvider {
     const embedding = response.data[0]?.embedding;
     if (!embedding || embedding.length === 0) {
       throw new Error("[OpenAIProvider] No embedding returned from OpenAI API");
+    }
+    if (embedding.length !== EMBEDDING_DIMENSIONS) {
+      throw new Error(
+        `[OpenAIProvider] unexpected embedding dimension: got ${embedding.length}, expected ${EMBEDDING_DIMENSIONS}`,
+      );
     }
 
     return {

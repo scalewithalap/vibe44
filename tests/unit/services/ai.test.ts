@@ -27,6 +27,7 @@ vi.stubEnv("ELEVENLABS_API_KEY", "test_elevenlabs_key");
 
 const mockGeminiGenerateContent = vi.fn();
 const mockGeminiGenerateContentStream = vi.fn();
+const mockGeminiEmbedContent = vi.fn();
 
 vi.mock("@google/genai", () => {
   const GoogleGenAI = function (this: unknown) {
@@ -36,6 +37,7 @@ vi.mock("@google/genai", () => {
           mockGeminiGenerateContent(...args),
         generateContentStream: (...args: unknown[]) =>
           mockGeminiGenerateContentStream(...args),
+        embedContent: (...args: unknown[]) => mockGeminiEmbedContent(...args),
       },
     };
   };
@@ -80,6 +82,11 @@ vi.mock("openai", () => {
 
 const mockAnthropicMessagesCreate = vi.fn();
 const mockAnthropicMessagesStream = vi.fn();
+const mockAnthropicMessagesParse = vi.fn();
+const mockAnthropicJsonSchemaOutputFormat = vi.fn((schema: unknown) => ({
+  type: "json_schema",
+  schema,
+}));
 
 vi.mock("@anthropic-ai/sdk", () => {
   const Anthropic = function (this: unknown) {
@@ -87,11 +94,17 @@ vi.mock("@anthropic-ai/sdk", () => {
       messages: {
         create: (...args: unknown[]) => mockAnthropicMessagesCreate(...args),
         stream: (...args: unknown[]) => mockAnthropicMessagesStream(...args),
+        parse: (...args: unknown[]) => mockAnthropicMessagesParse(...args),
       },
     };
   };
   return { default: Anthropic };
 });
+
+vi.mock("@anthropic-ai/sdk/helpers/json-schema", () => ({
+  jsonSchemaOutputFormat: (schema: unknown) =>
+    mockAnthropicJsonSchemaOutputFormat(schema),
+}));
 
 // =============================================================================
 // ELEVENLABS MOCKS
@@ -122,6 +135,10 @@ describe("AI Services", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     vi.resetModules();
+    vi.stubEnv("GEMINI_MODEL", "");
+    vi.stubEnv("OPENAI_MODEL", "");
+    vi.stubEnv("ANTHROPIC_MODEL", "");
+    vi.stubEnv("DEEPSEEK_MODEL", "");
   });
 
   // ===========================================================================
@@ -145,10 +162,28 @@ describe("AI Services", () => {
         expect(result.text).toBe("Hello! How can I help you?");
         expect(mockGeminiGenerateContent).toHaveBeenCalledWith(
           expect.objectContaining({
-            model: "gemini-3.1-flash-lite-preview",
+            model: "gemini-3.5-flash",
             contents: expect.arrayContaining([
               { role: "user", parts: [{ text: "Hello" }] },
             ]),
+          }),
+        );
+      });
+
+      it("should support GEMINI_MODEL override", async () => {
+        vi.stubEnv("GEMINI_MODEL", "gemini-3.5-flash-lite");
+        mockGeminiGenerateContent.mockResolvedValue({
+          text: "Override response",
+          candidates: [{ finishReason: "stop" }],
+        });
+
+        const { GeminiProvider } = await import("@/lib/ai/providers/gemini");
+        const provider = new GeminiProvider();
+        await provider.chat([{ role: "user", content: "Hello" }]);
+
+        expect(mockGeminiGenerateContent).toHaveBeenCalledWith(
+          expect.objectContaining({
+            model: "gemini-3.5-flash-lite",
           }),
         );
       });
@@ -228,6 +263,42 @@ describe("AI Services", () => {
         expect(collected).toEqual(["Hello", " world", "!"]);
       });
     });
+
+    describe("generateEmbedding", () => {
+      it("should return a Gemini 3072-dimension embedding vector", async () => {
+        const fakeEmbedding = Array.from({ length: 3072 }, (_, i) => i * 0.001);
+        mockGeminiEmbedContent.mockResolvedValue({
+          embeddings: [{ values: fakeEmbedding }],
+        });
+
+        const { GeminiProvider } = await import("@/lib/ai/providers/gemini");
+        const provider = new GeminiProvider();
+        const result = await provider.generateEmbedding("Test text");
+
+        expect(result.embedding).toEqual(fakeEmbedding);
+        expect(result.dimensions).toBe(3072);
+        expect(mockGeminiEmbedContent).toHaveBeenCalledWith(
+          expect.objectContaining({
+            model: "gemini-embedding-2",
+            contents: "Test text",
+            config: { outputDimensionality: 3072 },
+          }),
+        );
+      });
+
+      it("should reject unexpected Gemini embedding dimensions", async () => {
+        mockGeminiEmbedContent.mockResolvedValue({
+          embeddings: [{ values: [0.1, 0.2, 0.3] }],
+        });
+
+        const { GeminiProvider } = await import("@/lib/ai/providers/gemini");
+        const provider = new GeminiProvider();
+
+        await expect(provider.generateEmbedding("Test text")).rejects.toThrow(
+          "unexpected embedding dimension",
+        );
+      });
+    });
   });
 
   // ===========================================================================
@@ -254,6 +325,11 @@ describe("AI Services", () => {
 
         expect(result.text).toBe("OpenAI response");
         expect(result.finishReason).toBe("stop");
+        expect(mockOpenAIChatCreate).toHaveBeenCalledWith(
+          expect.objectContaining({
+            model: "gpt-5.4-mini",
+          }),
+        );
       });
 
       it("should prepend systemInstruction as system message", async () => {
@@ -341,6 +417,19 @@ describe("AI Services", () => {
             input: "Test text",
             dimensions: 3072,
           }),
+        );
+      });
+
+      it("should reject unexpected OpenAI embedding dimensions", async () => {
+        mockOpenAIEmbeddingsCreate.mockResolvedValue({
+          data: [{ embedding: [0.1, 0.2, 0.3] }],
+        });
+
+        const { OpenAIProvider } = await import("@/lib/ai/providers/openai");
+        const provider = new OpenAIProvider();
+
+        await expect(provider.generateEmbedding("Test text")).rejects.toThrow(
+          "unexpected embedding dimension",
         );
       });
     });
@@ -451,6 +540,45 @@ describe("AI Services", () => {
 
         await expect(provider.generateEmbedding()).rejects.toThrow(
           "does not support embeddings",
+        );
+      });
+    });
+
+    describe("generateStructuredOutput", () => {
+      it("should use Anthropic structured output parsing", async () => {
+        const schema = {
+          type: "object",
+          properties: {
+            title: { type: "string" },
+          },
+          required: ["title"],
+          additionalProperties: false,
+        };
+        mockAnthropicMessagesParse.mockResolvedValue({
+          parsed_output: { title: "Privacy Policy" },
+        });
+
+        const { AnthropicProvider } =
+          await import("@/lib/ai/providers/anthropic");
+        const provider = new AnthropicProvider();
+        const result = await provider.generateStructuredOutput<{
+          title: string;
+        }>("Generate structured output", schema);
+
+        expect(result).toEqual({ title: "Privacy Policy" });
+        expect(mockAnthropicJsonSchemaOutputFormat).toHaveBeenCalledWith(
+          schema,
+        );
+        expect(mockAnthropicMessagesParse).toHaveBeenCalledWith(
+          expect.objectContaining({
+            model: "claude-sonnet-4-6",
+            output_config: {
+              format: {
+                type: "json_schema",
+                schema,
+              },
+            },
+          }),
         );
       });
     });

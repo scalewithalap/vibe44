@@ -465,18 +465,18 @@ const TIER_LIMITS = {
 | Chat       | Provider-specific (configurable) | All 4              | `getAIProvider().streamChat()`               |
 | Intent     | Provider-specific                | All 4              | `getAIProvider().classifyIntent()`           |
 | Legal      | Provider-specific                | All 4              | `getAIProvider().generateStructuredOutput()` |
-| Embeddings | `gemini-embedding-2-preview`     | Gemini/OpenAI      | `getEmbeddingProvider().generateEmbedding()` |
+| Embeddings | `gemini-embedding-2`             | Gemini/OpenAI      | `getEmbeddingProvider().generateEmbedding()` |
 | TTS        | High-fidelity (29+ langs)        | ElevenLabs/Murf AI | Unified adapter pattern                      |
 | STT        | ElevenLabs                       | ElevenLabs         | No auth (guests), diarization, event tagging |
 
 **Providers:**
 
-| Provider  | SDK                         | Default Model                   | Embeddings           |
-| :-------- | :-------------------------- | :------------------------------ | :------------------- |
-| Gemini    | `@google/genai` v1.51.0     | `gemini-3.1-flash-lite-preview` | ✅ Built-in          |
-| OpenAI    | `openai` v6.35.0            | `gpt-5-mini-2025-08-07`         | ✅ Built-in          |
-| Anthropic | `@anthropic-ai/sdk` v0.91.1 | `claude-sonnet-4-6`             | ❌ Requires fallback |
-| DeepSeek  | `openai` v6.35.0            | `deepseek-v4-flash`             | ❌ Requires fallback |
+| Provider  | SDK                 | Default Model       | Embeddings           |
+| :-------- | :------------------ | :------------------ | :------------------- |
+| Gemini    | `@google/genai`     | `gemini-3.5-flash`  | ✅ Built-in          |
+| OpenAI    | `openai`            | `gpt-5.4-mini`      | ✅ Built-in          |
+| Anthropic | `@anthropic-ai/sdk` | `claude-sonnet-4-6` | ❌ Requires fallback |
+| DeepSeek  | `openai`            | `deepseek-v4-flash` | ❌ Requires fallback |
 
 **Factory:** `getAIProvider()` validates `AI_PROVIDER` before SDK construction. `getEmbeddingProvider()` validates `EMBEDDING_PROVIDER` and defaults to `AI_PROVIDER` only when that provider supports embeddings. `isAIEnabled()` checks the selected provider key and returns `false` for unknown provider names.
 
@@ -486,7 +486,7 @@ const TIER_LIMITS = {
 
 ### AI Legal Document Generation
 
-`lib/ai/legal.ts` uses `getAIProvider().generateStructuredOutput()` with structured output (`responseMimeType: "application/json"`, `responseSchema`) to generate Privacy Policies, Terms of Service, Cookie Policies, and Refund Policies.
+`lib/ai/legal.ts` uses `getAIProvider().generateStructuredOutput()` and each provider adapter maps that to its native structured-output API to generate Privacy Policies, Terms of Service, Cookie Policies, and Refund Policies.
 
 **Admin Actions** (`app/actions/super-admin/legal.ts`):
 

@@ -11,7 +11,7 @@ This is the shared root instruction file for agents working on Vibe44. Keep it c
 
 ## Project Shape
 
-Vibe44 is a Next.js 16, React 19, TypeScript 6 application with Supabase Auth, Drizzle ORM, next-intl, Tailwind CSS 4, Fumadocs MDX content, and adapter-based integrations for payments, AI, email, analytics, and voice.
+Vibe44 is a Next.js 16, React 19, TypeScript 6 application with Supabase Auth, Drizzle ORM, next-intl, Tailwind CSS 4, Fumadocs MDX content, and adapter-based integrations for payments, AI, email, analytics, and voice. Guarantees testing parity with 900 unit tests and E2E Playwright coverage.
 
 Key paths:
 
@@ -104,7 +104,7 @@ node dist/index.js --dry-run --yes --skip-install
 - Payment webhooks must claim `webhook_logs(provider, event_id)` before mutation and respect unique provider subscription/payment IDs.
 - Account deletion must go through `performAccountDeletion` from `@/lib/services/account-deletion`.
 - Provider-returned media URLs must pass SSRF checks before server-side fetches.
-- Background jobs: use `lib/jobs/` for shared business logic. `lib/qstash/` and `lib/trigger/` are transport-only wrappers. Never duplicate handler logic across providers.
+- Background jobs: use `lib/jobs/` for shared business logic. Decouple pure configuration validation (`lib/jobs/config.ts`) from dynamic Database/handler pathways to safeguard system health endpoints without dynamic loading side effects. `lib/qstash/` and `lib/trigger/` are transport-only wrappers. Never duplicate handler logic across providers.
 - Super-Admin aggregate logic (e.g. merging subscriptions and one-time purchases) must reside in dedicated actions (e.g., `app/actions/super-admin/transactions.ts`) guarded by `requireAdmin()`.
 
 ## Frontend Patterns

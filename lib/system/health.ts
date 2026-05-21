@@ -18,7 +18,7 @@
 import { db } from "@/lib/db";
 import { sql } from "drizzle-orm";
 import { getPaymentProviderReadiness } from "@/lib/payments/readiness";
-import { getBackgroundJobsProviderType } from "@/lib/jobs";
+import { getBackgroundJobsProviderType } from "@/lib/jobs/config";
 
 // =============================================================================
 // TYPES

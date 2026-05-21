@@ -61,8 +61,8 @@ export function Footer() {
         {/* Massive rounded CTA container */}
         <div className="max-w-7xl mx-auto bg-slate-950 text-white rounded-[2.5rem] md:rounded-[3rem] px-6 py-16 md:py-24 relative overflow-hidden flex flex-col items-center justify-center text-center isolate shadow-2xl">
           {/* Subtle glowing orbs */}
-          <div className="absolute top-0 left-1/4 w-96 h-96 bg-primary/20 rounded-full blur-[120px] -z-10" />
-          <div className="absolute bottom-0 right-1/4 w-96 h-96 bg-blue-500/20 rounded-full blur-[120px] -z-10" />
+          <div className="absolute top-0 left-1/4 w-48 h-48 bg-primary/20 rounded-full blur-[60px] -z-10" />
+          <div className="absolute bottom-0 right-1/4 w-48 h-48 bg-blue-500/20 rounded-full blur-[60px] -z-10" />
 
           <m.span
             initial={{ opacity: 0, y: 15 }}
@@ -179,11 +179,7 @@ export function Footer() {
           </m.div>
 
           {/* Links Columns (2 cols each) */}
-          <m.div
-            initial={{ opacity: 0, y: 10 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ delay: 0.1 }}
+          <div
             className="col-span-1 lg:col-span-2 space-y-6"
           >
             <h4 className="font-semibold text-slate-900 dark:text-slate-100 tracking-tight">
@@ -197,13 +193,9 @@ export function Footer() {
                 <FooterLink href="/docs">{t("docs")}</FooterLink>
               )}
             </ul>
-          </m.div>
+          </div>
 
-          <m.div
-            initial={{ opacity: 0, y: 10 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ delay: 0.2 }}
+          <div
             className="col-span-1 lg:col-span-2 space-y-6"
           >
             <h4 className="font-semibold text-slate-900 dark:text-slate-100 tracking-tight">
@@ -217,7 +209,7 @@ export function Footer() {
               )}
               <FooterLink href="/signup">{tCommon("getStarted")}</FooterLink>
             </ul>
-          </m.div>
+          </div>
 
           {/* Newsletter Column (4 cols) */}
           <m.div

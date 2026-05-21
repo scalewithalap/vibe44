@@ -20,7 +20,7 @@ import { z } from "zod";
 import { getTranslations } from "next-intl/server";
 import { log } from "@/lib/system/logger";
 import { captureError } from "@/lib/system/sentry";
-
+
 import { checkRateLimit } from "@/lib/ratelimit/with-rate-limit";
 import { createRateLimitResponse } from "@/lib/ratelimit";
 
@@ -72,9 +72,7 @@ export async function GET(request: NextRequest) {
     const type: LegalDocType | null =
       typeParam && VALID_TYPES.includes(typeParam as LegalDocType)
         ? (typeParam as LegalDocType)
-        : typeParam
-          ? null
-          : null;
+        : null;
 
     if (typeParam && !VALID_TYPES.includes(typeParam as LegalDocType)) {
       return NextResponse.json(
@@ -90,7 +88,10 @@ export async function GET(request: NextRequest) {
       documents = await getAllLegalDocuments();
     }
 
-    return NextResponse.json(documents);
+    return NextResponse.json({
+      success: true,
+      documents,
+    });
   } catch (error) {
     log.error("[Admin Legal GET] Error:", error);
     captureError(error, "admin_legal_list_failed");

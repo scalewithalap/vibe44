@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import { m } from "motion/react";
 import { Star, MessageSquareQuote } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -17,16 +16,16 @@ import { cn } from "@/lib/utils";
  * @prop {string} description - Section subtext
  * @prop {Testimonial[]} testimonials - Array of testimonial objects
  */
-const TESTIMONIAL_AVATARS = [
-  "https://i.pravatar.cc/150?u=sarah",
-  "https://i.pravatar.cc/150?u=michael",
-  "https://i.pravatar.cc/150?u=elena",
-  "https://i.pravatar.cc/150?u=jack",
-  "https://i.pravatar.cc/150?u=jill",
-  "https://i.pravatar.cc/150?u=alap",
-  "https://i.pravatar.cc/150?u=jane",
-  "https://i.pravatar.cc/150?u=jenny",
-  "https://i.pravatar.cc/150?u=james",
+const TESTIMONIAL_GRADIENTS = [
+  "bg-gradient-to-br from-violet-500 to-fuchsia-500",
+  "bg-gradient-to-br from-cyan-500 to-blue-500",
+  "bg-gradient-to-br from-amber-500 to-orange-500",
+  "bg-gradient-to-br from-emerald-500 to-teal-500",
+  "bg-gradient-to-br from-rose-500 to-pink-500",
+  "bg-gradient-to-br from-indigo-500 to-purple-500",
+  "bg-gradient-to-br from-lime-500 to-green-500",
+  "bg-gradient-to-br from-sky-500 to-cyan-500",
+  "bg-gradient-to-br from-red-500 to-rose-500",
 ];
 
 import { useTranslations } from "next-intl";
@@ -38,10 +37,10 @@ import { SectionHeader } from "@/components/marketing/common/section-header";
 export function TestimonialsGrid() {
   const t = useTranslations("LandingPage");
 
-  const testimonials = TESTIMONIAL_AVATARS.map((avatar, i) => ({
+  const testimonials = TESTIMONIAL_GRADIENTS.map((gradient, i) => ({
     name: t(`items.${i}.author`),
     role: t(`items.${i}.role`),
-    avatar: avatar,
+    gradient,
     content: t(`items.${i}.body`),
     rating: 5,
     subject: t(`items.${i}.subject`),
@@ -95,14 +94,10 @@ export function TestimonialsGrid() {
                 </p>
 
                 <div className="flex items-center gap-3 mt-auto pt-4 border-t border-slate-100/60">
-                  <div className="relative h-10 w-10 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
-                    <Image
-                      src={testimonial.avatar}
-                      alt={testimonial.name}
-                      fill
-                      sizes="40px"
-                      className="object-cover"
-                    />
+                  <div className={`relative h-10 w-10 overflow-hidden rounded-full ${testimonial.gradient} flex items-center justify-center`}>
+                    <span className="text-white text-sm font-bold select-none">
+                      {testimonial.name.charAt(0).toUpperCase()}
+                    </span>
                   </div>
                   <div>
                     <div className="font-bold text-sm text-foreground">

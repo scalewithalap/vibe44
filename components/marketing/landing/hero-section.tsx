@@ -1,12 +1,10 @@
 "use client";
 
-import * as React from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { m } from "motion/react";
 import { ArrowRight, ChevronRight, Star } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useTheme } from "next-themes";
 
 /**
  * @component Hero
@@ -36,7 +34,6 @@ interface HeroProps {
 export function Hero({ children }: HeroProps) {
   const tHero = useTranslations("Hero");
   const t = useTranslations("Hero");
-  const tCommon = useTranslations("Common");
   const tWaitlist = useTranslations("Waitlist");
 
   const pill = tHero("pill", { company: config.app.shortName });
@@ -52,18 +49,6 @@ export function Hero({ children }: HeroProps) {
   const primaryCta = { text: tHero("primaryCta"), href: "/signup" };
   const trustedBy = tHero("trustedBy");
   const showMockup = true;
-
-  const { resolvedTheme } = useTheme();
-  const [mounted, setMounted] = React.useState(false);
-
-  React.useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  const mockupImage =
-    mounted && resolvedTheme === "light"
-      ? "/dashboard-mockup-light.png"
-      : "/dashboard-mockup.png";
 
   return (
     <div className="relative min-h-[90vh] flex flex-col items-center justify-center overflow-hidden pt-32 sm:pt-42 pb-12">
@@ -114,18 +99,19 @@ export function Hero({ children }: HeroProps) {
           {/* Social Proof */}
           <div className="flex items-center gap-4">
             <div className="flex -space-x-3">
-              {[1, 2, 3, 4].map((i) => (
+              {[
+                "bg-gradient-to-br from-violet-500 to-fuchsia-500",
+                "bg-gradient-to-br from-cyan-500 to-blue-500",
+                "bg-gradient-to-br from-amber-500 to-orange-500",
+                "bg-gradient-to-br from-emerald-500 to-teal-500",
+              ].map((gradient, i) => (
                 <div
                   key={i}
-                  className="w-10 h-10 rounded-full border-2 border-background bg-muted overflow-hidden relative"
+                  className={`w-10 h-10 rounded-full border-2 border-background ${gradient} flex items-center justify-center`}
                 >
-                  <Image
-                    src={`https://i.pravatar.cc/100?img=${i + 10}`}
-                    alt={tCommon("Labels.user")}
-                    fill
-                    sizes="40px"
-                    className="object-cover"
-                  />
+                  <span className="text-white text-xs font-bold select-none">
+                    {["A", "S", "M", "R"][i]}
+                  </span>
                 </div>
               ))}
             </div>
@@ -166,12 +152,24 @@ export function Hero({ children }: HeroProps) {
           >
             <div className="relative rounded-xl md:rounded-2xl border border-white/10 bg-white/5 p-2 backdrop-blur-sm shadow-2xl ring-1 ring-white/10 lg:rounded-3xl">
               <div className="relative overflow-hidden rounded-lg md:rounded-xl border border-white/10 bg-background/50">
+                {/* Dark theme mockup */}
                 <Image
-                  src={mockupImage}
+                  src="/dashboard-mockup.png"
                   alt={t("altMockup")}
                   width={1920}
                   height={1080}
-                  className="w-full h-auto"
+                  className="hidden dark:block w-full h-auto"
+                  priority
+                  sizes="(max-width: 768px) 100vw, (max-width: 1200px) 90vw, 1152px"
+                  style={{ width: "100%", height: "auto" }}
+                />
+                {/* Light theme mockup */}
+                <Image
+                  src="/dashboard-mockup-light.png"
+                  alt={t("altMockup")}
+                  width={1920}
+                  height={1080}
+                  className="block dark:hidden w-full h-auto"
                   priority
                   sizes="(max-width: 768px) 100vw, (max-width: 1200px) 90vw, 1152px"
                   style={{ width: "100%", height: "auto" }}

@@ -182,45 +182,45 @@ export const DIGITAL_PRODUCTS: Record<string, DigitalProduct> = {
   // PRODUCT 2 — External URL download (CDN / Gumroad / Google Drive etc.)
   // Uncomment and configure when you have a second product.
   // ---------------------------------------------------------------------------
-  // "premium-template-kit": {
-  //   id: "premium-template-kit",
-  //   name: "Premium Template Kit",
-  //   description: "50+ production-ready templates for your next project.",
-  //   priceInCents: 4900, // $49.00
-  //   currency: "usd",
-  //
-  //   // Provider-specific price ID — keep only your active provider
-  //   stripe: {
-  //     priceId: process.env.STRIPE_SECOND_DIGI_PRODUCT_ID,
-  //   },
-  //   polar: {
-  //     productId: process.env.POLAR_SECOND_DIGI_PRODUCT_ID,
-  //   },
-  //   lemonSqueezy: {
-  //     variantId: process.env.LEMONSQUEEZY_SECOND_DIGI_PRODUCT_ID,
-  //   },
-  //   dodo: {
-  //     productId: process.env.DODO_SECOND_DIGI_PRODUCT_ID,
-  //   },
-  //   creem: {
-  //     productId: process.env.CREEM_SECOND_DIGI_PRODUCT_ID,
-  //   },
-  //
-  //   // Delivery — External URL (returned as-is, no signed URL generation)
-  //   downloadFileName: "premium-template-kit-v3.zip",
-  //   downloadStoragePath: "https://cdn.example.com/files/premium-template-kit-v3.zip",
-  //   downloadStorageType: "external",
-  //   downloadExpiryHours: 72,
-  //
-  //   // Metadata
-  //   isActive: false,
-  //   thankYouMessage: "Thank you! Your template kit is ready to download.",
-  //   highlights: [
-  //     "50+ production-ready templates",
-  //     "Figma source files included",
-  //     "Free updates for life",
-  //   ],
-  // },
+  "premium-template-kit": {
+    id: "premium-template-kit",
+    name: "Premium Template Kit",
+    description: "50+ production-ready templates for your next project.",
+    priceInCents: 4900, // $49.00
+    currency: "usd",
+
+    // Provider-specific price ID — keep only your active provider
+    stripe: {
+      priceId: process.env.STRIPE_SECOND_DIGI_PRODUCT_ID,
+    },
+    // polar: {
+    //   productId: process.env.POLAR_SECOND_DIGI_PRODUCT_ID,
+    // },
+    // lemonSqueezy: {
+    //   variantId: process.env.LEMONSQUEEZY_SECOND_DIGI_PRODUCT_ID,
+    // },
+    // dodo: {
+    //   productId: process.env.DODO_SECOND_DIGI_PRODUCT_ID,
+    // },
+    // creem: {
+    //   productId: process.env.CREEM_SECOND_DIGI_PRODUCT_ID,
+    // },
+
+    // Delivery — External URL (returned as-is, no signed URL generation)
+    downloadFileName: "premium-template-kit-v3.zip",
+    downloadStoragePath:
+      "https://cdn.example.com/files/premium-template-kit-v3.zip",
+    downloadStorageType: "external",
+    downloadExpiryHours: 72,
+
+    // Metadata
+    isActive: true,
+    highlights: [
+      "50+ production-ready templates",
+      "Figma source files included",
+      "Free updates for life",
+    ],
+  },
 };
 
 // =============================================================================

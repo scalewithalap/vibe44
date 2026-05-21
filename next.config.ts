@@ -54,10 +54,6 @@ const nextConfig: NextConfig = {
             "https://placeholder.supabase.co",
         ).hostname, // Dynamic Supabase Storage hostname
       },
-      {
-        protocol: "https",
-        hostname: "i.pravatar.cc",
-      },
     ],
   },
   // Security headers to prevent common web vulnerabilities

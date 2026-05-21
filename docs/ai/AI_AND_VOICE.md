@@ -11,7 +11,7 @@ STT (ElevenLabs Scribe v2, if voice)
     ↓
 Language detection + intent classification (getAIProvider())
     ↓
-Embedding (getEmbeddingProvider() → gemini-embedding-2-preview, 3072 dims)
+Embedding (getEmbeddingProvider() → gemini-embedding-2, 3072 dims)
     ↓
 pgvector cosine similarity → knowledge_base
     ↓
@@ -34,8 +34,8 @@ The AI system uses a **factory pattern** — `getAIProvider()` reads the `AI_PRO
 
 | Provider  | SDK                 | Models                                                          | Embeddings           |
 | :-------- | :------------------ | :-------------------------------------------------------------- | :------------------- |
-| Gemini    | `@google/genai`     | `gemini-3.1-flash-lite-preview` (default)                       | ✅ Built-in          |
-| OpenAI    | `openai`            | `gpt-5-mini-2025-08-07` (default), uses `max_completion_tokens` | ✅ Built-in          |
+| Gemini    | `@google/genai`     | `gemini-3.5-flash` (default), `GEMINI_MODEL` override           | ✅ Built-in          |
+| OpenAI    | `openai`            | `gpt-5.4-mini` (default), uses `max_completion_tokens`          | ✅ Built-in          |
 | Anthropic | `@anthropic-ai/sdk` | `claude-sonnet-4-6` (default)                                   | ❌ Requires fallback |
 | DeepSeek  | `openai`            | `deepseek-v4-flash` (default), uses `max_tokens`                | ❌ Requires fallback |
 
@@ -57,7 +57,7 @@ Singleton per provider — created once, reused. `isAIEnabled()` gates on the co
 
 | Property      | Value                                                            |
 | :------------ | :--------------------------------------------------------------- |
-| Default Model | `gemini-embedding-2-preview`                                     |
+| Default Model | `gemini-embedding-2`                                             |
 | Dimensions    | 3072                                                             |
 | Fallback      | Anthropic/DeepSeek → set `EMBEDDING_PROVIDER=gemini` or `openai` |
 
@@ -75,7 +75,7 @@ Singleton per provider — created once, reused. `isAIEnabled()` gates on the co
 ```
 "How do I add a payment provider?"
     ↓
-gemini-embedding-2-preview → 3072-dim vector
+gemini-embedding-2 → 3072-dim vector
     ↓
 search_knowledge_base(embedding, threshold=0.7, count=5)
     ↓
@@ -91,14 +91,14 @@ Super-Admin → Knowledge Base:
 | Operation     | Action                            |
 | :------------ | :-------------------------------- |
 | Add           | Title + content → auto-embedding  |
-| Edit          | Content change → re-embedding     |
+| Edit          | Title/content change → re-embedding |
 | Delete        | Entry + vector removed            |
 | Bulk re-embed | All embeddings regenerated        |
 | Search        | Preview cosine similarity results |
 
 ### Guest Access
 
-No auth required. Conversations created lazily (DB record on first message, not widget open). Guest = `user_id = NULL`.
+No auth required for the widget initialization path. Authenticated conversations are persisted; guest chat uses a session identifier and does not create `ai_conversations` rows with a null user ID.
 
 ### 💎 Credit System
 

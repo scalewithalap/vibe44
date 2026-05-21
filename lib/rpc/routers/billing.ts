@@ -45,6 +45,7 @@ const CHECKOUT_SUCCESS_PATHS = ["/checkout/success", "/dashboard"] as const;
 const CHECKOUT_CANCEL_PATHS = ["/pricing"] as const;
 const PORTAL_RETURN_PATHS = [
   "/dashboard/billing",
+  "/dashboard/settings",
   "/dashboard/organization/settings",
 ] as const;
 

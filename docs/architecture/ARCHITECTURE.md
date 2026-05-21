@@ -13,7 +13,7 @@
 | Auth            | Supabase Auth                            | PKCE, OAuth, MFA, passkeys                              |
 | Payments        | Universal Adapter (5 providers)          | Strategy pattern, env var swap                          |
 | AI              | Universal Adapter (4 providers)          | Validated Gemini, OpenAI, Anthropic, DeepSeek factories |
-| Embeddings      | `gemini-embedding-2-preview` + pgvector  | 3072-dim, cosine similarity RAG                         |
+| Embeddings      | `gemini-embedding-2` + pgvector          | 3072-dim, cosine similarity RAG                         |
 | Voice           | Universal Adapter (2 providers)          | ElevenLabs/Murf TTS; STT requires ElevenLabs            |
 | Email           | Universal Adapter (4 providers)          | Validated SendGrid, Resend, Postmark, Brevo adapters    |
 | Analytics       | Universal Adapter (9 providers)          | Consent-gated scripts/events with CSP allowlisting      |

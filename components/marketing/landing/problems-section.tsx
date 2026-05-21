@@ -143,7 +143,7 @@ export function ProblemsSection() {
               transition={{ duration: 0.5, delay: 0.3 }}
               className="hidden lg:flex items-center gap-3 px-6 py-4 rounded-2xl bg-white/5 backdrop-blur border border-border/50 shadow-sm"
             >
-              <div className="w-2 h-2 rounded-full bg-destructive animate-pulse" />
+              <div className="w-2 h-2 rounded-full bg-destructive" />
               <span className="text-sm font-mono text-muted-foreground">
                 {hoverHint}
               </span>

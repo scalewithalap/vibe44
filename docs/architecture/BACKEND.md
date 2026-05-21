@@ -300,6 +300,16 @@ temperature: 0.3 (deterministic) + LegalDocContext personalization
 { title, content } → INSERT into generatedLegalDocs (version auto-incremented)
 ```
 
+### Universal Structured Output Mapping
+
+To support multiple AI providers under a single unified interface, `AIProvider.generateStructuredOutput` dynamically maps Zod or JSON schemas to each provider's native API:
+- **Gemini**: Sourced natively via `responseSchema` and `responseMimeType` configurations using the `@google/genai` v2.5.0 SDK.
+- **OpenAI**: Enforced via structured `response_format` JSON schema parameters.
+- **Anthropic**: Parsed and validated via tool-calling wrappers or dynamic JSON validation layers.
+- **DeepSeek**: Guided by custom system instructions and validated against strict schemas downstream.
+
+This guarantees consistent downstream JSON formatting regardless of the active `AI_PROVIDER`.
+
 ### Publish & Serve
 
 | Step     | Action                                         | Guard                                                                   |
@@ -313,6 +323,10 @@ temperature: 0.3 (deterministic) + LegalDocContext personalization
 **Context:** `LegalDocContext { companyName, companyUrl, supportEmail, jurisdiction }` sourced from `config.app`.
 
 Schema parity is mandatory: both `lib/db/schema/legal.ts` and `supabase/schema.sql` use the same supported type values. `generated_legal_docs` is unique on `type + locale + version`, allowing multiple versions per locale while preventing duplicate version rows.
+
+### Locale and Type Isolation
+
+Publishing transitions are strictly hardened to isolate workflows by locale and type. When executing `publishLegalDocAction(docId)`, the system validates that only the previous active document of that *exact* type and locale combination is unpublished, preventing any accidental cross-locale unpublishing or document bleeding.
 
 ---
 
@@ -441,6 +455,7 @@ Vibe44 features a Universal Background Jobs Adapter that decouples background jo
 All core business logic and background tasks are unified in `lib/jobs/`. Providers act strictly as transport delegates:
 
 - **`lib/jobs/`**: Central location for the actual background tasks (session cleanup, WebAuthn challenge purges, trial reminders, usage resets, weekly digests).
+- **`lib/jobs/config.ts`**: Decoupled pure configuration and provider validation logic. This database-free module allows dynamic system liveness checks (e.g. `lib/system/health.ts` or `/api/health`) to validate background job configuration and connectivity without triggering database-bound handler side effects or dynamic imports.
 - **No Business Logic Duplication**: Provider-specific folders (`lib/qstash/` and `lib/trigger/`) contain ONLY thin wrappers that invoke the unified `lib/jobs/` handlers.
 
 ### Transport Adapters

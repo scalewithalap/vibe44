@@ -180,8 +180,8 @@ SKILL.md declares it. Every existing action reinforces it.
 
 | Capability         | Technology                                  | Implementation                                                    |
 | :----------------- | :------------------------------------------ | :---------------------------------------------------------------- |
-| AI Chat            | Gemini 3.1 Flash-Lite Preview               | 100+ languages, intent classification, guest access               |
-| RAG Knowledge Base | `gemini-embedding-2-preview` + pgvector     | 3072-dim, cosine similarity, super-admin-managed                  |
+| AI Chat            | Gemini 3.5 Flash                            | 100+ languages, intent classification, guest access               |
+| RAG Knowledge Base | `gemini-embedding-2` + pgvector             | 3072-dim, cosine similarity, super-admin-managed                  |
 | Voice (TTS)        | ElevenLabs `eleven_multilingual_v2`         | 29+ languages, Web Audio API                                      |
 | Voice (STT)        | ElevenLabs `scribe_v2`                      | Multilingual, MediaRecorder API, diarization, event tagging       |
 | Knowledge Graph    | [Graphify](/docs/ai/graphify) + tree-sitter | 2,085 nodes, 48 reported community hubs, MCP server, 25 languages |

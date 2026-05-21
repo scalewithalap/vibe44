@@ -118,7 +118,7 @@ RSC + Server Actions architecture. Minimal client JavaScript. Server does the he
 4. **Server Actions** → auth check → Zod validation → Drizzle query → `revalidatePath()` + `revalidateTag(..., "max")`
 5. **Webhooks** → HMAC-SHA256 verified → durable event ID required → retry-safe `webhook_logs` claim → provider-resource upsert/dedup → synced to DB
 
-**Performance posture:** production config avoids unstable Next.js flags; independent reads parallelize via Promise.all(); Drizzle reads use explicit projections; webhook super-admin lists clamp to 100 rows; hydration-stable ChartContainer; fixed-aspect `next/image` assets preserve intrinsic ratios with explicit auto sizing.
+**Performance posture:** Production config avoids unstable Next.js flags; independent reads parallelize via `Promise.all()`; Drizzle reads use explicit projections; webhook super-admin lists clamp to 100 rows; hydration-stable `ChartContainer`; fixed-aspect `next/image` assets preserve intrinsic ratios with explicit auto sizing; above/below fold hybrid rendering via client-side dynamic loading (`BelowFoldSections.tsx`) cuts main-thread blocking time; CSS-native glassmorphic avatars replace remote HTTP avatar requests to eliminate DNS/network bottlenecks; health check and liveness validation is highly optimized using database-free config checks (`lib/jobs/config.ts`).
 
 ---
 
@@ -208,9 +208,9 @@ Complete AI support infrastructure — chat to knowledge base:
 
 | Feature                 | Technology                              | Description                                                         |
 | :---------------------- | :-------------------------------------- | :------------------------------------------------------------------ |
-| **100+ Language Chat**  | Gemini 3.1 Flash-Lite Preview           | Detects input language, responds in kind                            |
+| **100+ Language Chat**  | Gemini 3.5 Flash                        | Detects input language, responds in kind                            |
 | **AI Intent Detection** | Gemini `classifyIntent()`               | Escalation, priority classification — any language                  |
-| **RAG Pipeline**        | `gemini-embedding-2-preview` + pgvector | Semantic search over your knowledge base                            |
+| **RAG Pipeline**        | `gemini-embedding-2` + pgvector         | Semantic search with strict 3072-dim pgvector verification          |
 | **Multilingual Voice**  | ElevenLabs/Murf TTS + ElevenLabs STT    | Voice conversations with speech output and ElevenLabs transcription |
 | **Voice Boundary**      | Adapter factory + SSRF guard            | Murf `audioFile` URLs are sanitized before server-side fetches      |
 | **Real-Time Sync**      | Supabase Realtime Broadcasts            | Live sync between user widget and super-admin                       |
@@ -407,9 +407,9 @@ Every technology choice is strategic:
 | **ORM**             | Drizzle ORM                                                 | Type-safe. SQL-like syntax. `drizzle-kit push` for instant updates.                                                                         |
 | **Payments**        | Universal Adapter                                           | Strategy Pattern — 5 providers. Swap via env var.                                                                                           |
 | **Email**           | Universal Adapter (SendGrid, Resend, Postmark, Brevo)       | Validated provider keys, SDK-backed adapters, configured-key fallback, and 13 i18n-ready React Email templates.                             |
-| **AI**              | Universal Adapter (Gemini, OpenAI, Anthropic, DeepSeek)     | Validated `AI_PROVIDER` / `EMBEDDING_PROVIDER` factories. Streaming, intent, structured output, and provider-scoped key gates.              |
-| **Background Jobs** | QStash / Trigger.dev Adapter                                | Swappable background jobs adapter (`BACKGROUND_JOBS_PROVIDER=qstash                                                                         | trigger`). Run either provider without code changes. |
-| **Embeddings**      | `gemini-embedding-2-preview`                                | 3072-dim vectors in PostgreSQL. No separate vector DB. Cosine similarity.                                                                   |
+| **AI**              | Universal Adapter (Gemini, OpenAI, Anthropic, DeepSeek)     | Defaults to `gemini-3.5-flash` & `gpt-5.4-mini` with streaming, intent classification, and unified JSON schemas.                             |
+| **Background Jobs** | QStash / Trigger.dev Adapter                                | Swappable transport layers with decoupled database-free configuration checks (`lib/jobs/config.ts`) to avoid health-check side effects.       |
+| **Embeddings**      | `gemini-embedding-2`                                        | Stable 3072-dim vector embedding pipeline with strict runtime dimensionality assertion and zero pgvector pollution.                           |
 | **Voice**           | ElevenLabs + Murf AI + Web Audio API                        | High-quality TTS via both providers; STT requires ElevenLabs.                                                                               |
 | **Queue**           | Upstash QStash + Trigger.dev                                | QStash verifies signed ingress at `/api/qstash`; Trigger.dev handles configured scheduled jobs and retries.                                 |
 | **Analytics**       | Universal Adapter (9 providers)                             | Mixpanel (default), DataFast, GA4, PostHog, Plausible, Pirsch, Umami, Vercel Analytics, and Vemetric run only after consent.                |

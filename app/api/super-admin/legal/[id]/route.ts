@@ -5,6 +5,7 @@
  *
  * GET    - Get a specific legal document
  * PUT    - Update a legal document's content
+ * PATCH  - Update a legal document's content (delegates to PUT)
  * DELETE - Delete a legal document
  * =============================================================================
  */
@@ -137,6 +138,19 @@ export async function PUT(
     captureError(error, "admin_legal_put_failed");
     return NextResponse.json({ error: t("updateFailed") }, { status: 500 });
   }
+}
+
+// PATCH /api/super-admin/legal/[id] - Update document content via PATCH
+/**
+ * Handles PATCH requests for admin legal [id] (delegates to PUT).
+ * @param request - Next.js request object
+ * @returns JSON response
+ */
+export async function PATCH(
+  request: NextRequest,
+  context: { params: Promise<{ id: string }> },
+) {
+  return PUT(request, context);
 }
 
 // DELETE /api/super-admin/legal/[id] - Delete a document

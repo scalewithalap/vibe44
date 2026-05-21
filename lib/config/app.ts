@@ -19,7 +19,7 @@ export const config = {
     /** Full application name */
     name: "Vibe44 Next.js Boilerplate",
     /** Short name for UI elements */
-    shortName: process.env.NEXT_PUBLIC_APP_NAME!,
+    shortName: process.env.NEXT_PUBLIC_APP_NAME || "Vibe44",
     /** Application description for SEO */
     description:
       "The ultimate Next.js starter kit to launch your AI SaaS or Startup or any other web app, and hit your first revenue milestone really faster. Just build, ship & monetize.",
@@ -28,9 +28,9 @@ export const config = {
     /** Current version */
     version: "1.0.0",
     /** Base URL (keep as env var for deployment flexibility) */
-    url: process.env.NEXT_PUBLIC_APP_URL!,
+    url: process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000",
     /** Support email */
-    supportEmail: process.env.PUBLIC_SUPPORT_EMAIL!,
+    supportEmail: process.env.PUBLIC_SUPPORT_EMAIL || "demo@vibe44.com",
 
     /** Author/Creator information */
     author: {

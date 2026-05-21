@@ -109,7 +109,7 @@ Universal AI Provider Adapter for text generation and embeddings.
 - **`OPENAI_API_KEY`**: OpenAI platform key.
 - **`ANTHROPIC_API_KEY`**: Anthropic Console key.
 - **`DEEPSEEK_API_KEY`**: DeepSeek platform key.
-- **`*_MODEL`**: Optional override for specific AI models to use per provider.
+- **Provider model overrides**: `GEMINI_MODEL`, `OPENAI_MODEL`, `ANTHROPIC_MODEL`, and `DEEPSEEK_MODEL` optionally override each provider default.
 
 ## 9. Voice Provider
 

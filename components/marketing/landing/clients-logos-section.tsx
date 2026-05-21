@@ -56,7 +56,7 @@ export function LogoTicker({ logos, title, className }: LogoTickerProps) {
         <div className="absolute right-0 top-0 bottom-0 w-24 bg-linear-to-l from-background to-transparent z-10" />
 
         <div className="flex gap-16 animate-infinite-scroll w-max hover:paused pl-4">
-          {[...logos, ...logos, ...logos].map((logo, index) => (
+          {[...logos, ...logos].map((logo, index) => (
             <div
               key={index}
               className="group flex items-center justify-center grayscale opacity-50 transition-all duration-300 hover:grayscale-0 hover:opacity-100 dark:brightness-0 dark:invert dark:opacity-60 dark:hover:opacity-100 cursor-pointer"
