@@ -79,7 +79,7 @@ function buildEnvLines(answers: SetupAnswers): EnvLine[] {
     comment:
       " Trust proxy headers only when ingress strips untrusted client IPs.",
   });
-  lines.push({ key: "TRUST_PROXY_HEADERS", value: k("TRUST_PROXY_HEADERS") });
+  lines.push({ key: "TRUST_PROXY_HEADERS", value: "false" });
   lines.push({ blank: true });
 
   // ─── ENVIRONMENT ──────────────────────────────────────────────────────

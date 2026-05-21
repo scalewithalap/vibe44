@@ -56,7 +56,7 @@
 
 ## 📋 SBOM
 
-Generated every CI run via CycloneDX (`@cyclonedx/cyclonedx-npm@^4.2.0` devDependency):
+Generated every CI run via CycloneDX (`@cyclonedx/cyclonedx-npm@^4.2.1` devDependency):
 
 ```bash
 npm run sbom
