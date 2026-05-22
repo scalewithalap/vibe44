@@ -154,8 +154,14 @@ export async function generateMetadata({ params }: PageProps) {
  * Generate Static Params.
  */
 export async function generateStaticParams() {
-  const posts = await getAllPosts();
-  return posts.map((post) => ({ slug: post.slug }));
+  try {
+    const posts = await getAllPosts();
+    return posts.map((post) => ({ slug: post.slug }));
+  } catch {
+    // Database unavailable (e.g. CI placeholder credentials) — skip
+    // static generation; pages will be rendered on-demand at request time.
+    return [];
+  }
 }
 
 // -----------------------------------------------------------------------------

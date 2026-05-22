@@ -18,7 +18,6 @@
 // =============================================================================
 import { Hero } from "@/components/marketing/landing/hero-section";
 import { LogoTicker } from "@/components/marketing/landing/clients-logos-section";
-import { FeaturesSection } from "@/components/marketing/landing/features-section";
 import { BelowFoldSections } from "@/components/marketing/landing/below-fold-sections";
 
 import { config } from "@/lib/config";
@@ -71,10 +70,7 @@ export default async function LandingPage() {
         />
       </Hero>
 
-      {/* Features Section */}
-      <FeaturesSection />
-
-      {/* Below-fold sections (client-side loaded for performance) */}
+      {/* All content sections — viewport-gated for performance */}
       <BelowFoldSections />
     </>
   );

@@ -62,45 +62,36 @@ export function Hero({ children }: HeroProps) {
       <div className="container relative z-10 flex flex-col items-center text-center px-4 max-w-7xl mb-6">
         {/* Pill */}
         {pill && (
-          <m.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
-            className="mb-6"
+          <div
+            className="mb-6 animate-fade-in-up"
           >
             <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-muted/50 border border-border backdrop-blur-md text-sm font-medium text-primary hover:bg-muted transition-colors cursor-default">
               <span>{pill}</span>
               <ChevronRight className="w-3 h-3 text-primary" />
             </div>
-          </m.div>
+          </div>
         )}
 
         {/* Headline */}
-        <m.h1
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, delay: 0.1 }}
-          className="text-4xl sm:text-5xl md:text-7xl font-heading font-bold tracking-tight leading-[1.1] mb-6 lg:mb-8"
+        <h1
+          className="text-4xl sm:text-5xl md:text-7xl font-heading font-bold tracking-tight leading-[1.1] mb-6 lg:mb-8 animate-fade-in-up"
+          style={{ animationDelay: "100ms" }}
         >
           {title}
-        </m.h1>
+        </h1>
 
         {/* Description */}
-        <m.p
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, delay: 0.2 }}
-          className="text-lg md:text-xl text-muted-foreground mb-4 md:mb-6 leading-relaxed font-body"
+        <p
+          className="text-lg md:text-xl text-muted-foreground mb-4 md:mb-6 leading-relaxed font-body animate-fade-in-up"
+          style={{ animationDelay: "200ms" }}
         >
           {description}
-        </m.p>
+        </p>
 
         {/* CTAs & Social Proof */}
-        <m.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, delay: 0.3 }}
-          className="flex flex-col sm:flex-row items-center gap-6 md:gap-10"
+        <div
+          className="flex flex-col sm:flex-row items-center gap-6 md:gap-10 animate-fade-in-up"
+          style={{ animationDelay: "300ms" }}
         >
           {/* Social Proof */}
           <div className="flex items-center gap-4">
@@ -141,7 +132,7 @@ export function Hero({ children }: HeroProps) {
             </span>
             <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" />
           </Link>
-        </m.div>
+        </div>
 
         {/* Optional 3D Mockup (Hidden by default to match reference) */}
         {showMockup && (
@@ -186,3 +177,4 @@ export function Hero({ children }: HeroProps) {
     </div>
   );
 }
+
