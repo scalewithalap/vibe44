@@ -39,8 +39,8 @@ export function Hero({ children }: HeroProps) {
   const pill = tHero("pill", { company: config.app.shortName });
   const title = (
     <>
-      {tHero("title")} <br />
-      <span className="block font-heading italic text-primary font-semibold mt-2">
+      {tHero("title")} <span className="hidden md:inline"><br/></span>
+      <span className="font-heading italic text-primary font-semibold md:mt-2">
         {tHero("titleHighlight")}
       </span>
     </>
@@ -52,6 +52,12 @@ export function Hero({ children }: HeroProps) {
 
   return (
     <div className="relative min-h-[90vh] flex flex-col items-center justify-center overflow-hidden pt-32 sm:pt-42 pb-12">
+      {/* Premium Glassmorphism 2.0 Ambient Background Glows */}
+      <div className="absolute inset-0 -z-10 pointer-events-none overflow-hidden">
+        <div className="absolute top-[-10%] left-[5%] w-[45%] h-[45%] rounded-full bg-violet-600/10 dark:bg-violet-500/10 blur-[140px] mix-blend-screen animate-pulse" style={{ animationDuration: '8s' }} />
+        <div className="absolute top-[20%] right-[10%] w-[40%] h-[40%] rounded-full bg-cyan-600/10 dark:bg-cyan-500/10 blur-[130px] mix-blend-screen animate-pulse" style={{ animationDuration: '12s' }} />
+      </div>
+
       {/* Content */}
       <div className="container relative z-10 flex flex-col items-center text-center px-4 max-w-7xl mb-6">
         {/* Pill */}
@@ -74,7 +80,7 @@ export function Hero({ children }: HeroProps) {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, delay: 0.1 }}
-          className="text-5xl md:text-7xl font-heading font-bold tracking-tight leading-[1.1] mb-6 lg:mb-8"
+          className="text-4xl sm:text-5xl md:text-7xl font-heading font-bold tracking-tight leading-[1.1] mb-6 lg:mb-8"
         >
           {title}
         </m.h1>
@@ -84,7 +90,7 @@ export function Hero({ children }: HeroProps) {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, delay: 0.2 }}
-          className="max-w-4xl text-lg md:text-xl text-muted-foreground mb-6 lg:mb-10 leading-relaxed font-body"
+          className="text-lg md:text-xl text-muted-foreground mb-4 md:mb-6 leading-relaxed font-body"
         >
           {description}
         </m.p>
@@ -99,20 +105,15 @@ export function Hero({ children }: HeroProps) {
           {/* Social Proof */}
           <div className="flex items-center gap-4">
             <div className="flex -space-x-3">
-              {[
-                "bg-gradient-to-br from-violet-500 to-fuchsia-500",
-                "bg-gradient-to-br from-cyan-500 to-blue-500",
-                "bg-gradient-to-br from-amber-500 to-orange-500",
-                "bg-gradient-to-br from-emerald-500 to-teal-500",
-              ].map((gradient, i) => (
-                <div
-                  key={i}
-                  className={`w-10 h-10 rounded-full border-2 border-background ${gradient} flex items-center justify-center`}
-                >
-                  <span className="text-white text-xs font-bold select-none">
-                    {["A", "S", "M", "R"][i]}
-                  </span>
-                </div>
+              {[1, 2, 3, 4, 5].map((num) => (
+                <Image
+                  key={num}
+                  src={`/clients/avatars/${num}.webp`}
+                  alt={`Client avatar ${num}`}
+                  width={40}
+                  height={40}
+                  className="rounded-full border-2 border-background object-cover w-10 h-10"
+                />
               ))}
             </div>
             <div className="flex flex-col items-start">
@@ -148,7 +149,7 @@ export function Hero({ children }: HeroProps) {
             initial={{ opacity: 0, scale: 0.95, y: 50 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.5, type: "spring" }}
-            className="perspective-1000 w-full max-w-6xl mt-12"
+            className="perspective-1000 w-full max-w-6xl mt-4 md:mt-8"
           >
             <div className="relative rounded-xl md:rounded-2xl border border-white/10 bg-white/5 p-2 backdrop-blur-sm shadow-2xl ring-1 ring-white/10 lg:rounded-3xl">
               <div className="relative overflow-hidden rounded-lg md:rounded-xl border border-white/10 bg-background/50">

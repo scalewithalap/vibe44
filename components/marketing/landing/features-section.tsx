@@ -58,7 +58,7 @@ function BentoGridItem({
   return (
     <div
       className={cn(
-        "group/bento py-12 relative flex flex-col gap-8 lg:gap-0 px-2 lg:px-0",
+        "group/bento py-4 md:py-8 relative flex flex-col gap-8 lg:gap-0 px-2 lg:px-0",
         "lg:flex-row lg:items-center justify-between",
         className,
       )}

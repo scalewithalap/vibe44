@@ -361,37 +361,37 @@ export const QUOTES: Quote[] = [
   {
     author: "Sarah Chen",
     role: "Product Manager at TechFlow",
-    avatar: "/clients/avatars/avatar-1.png",
+    avatar: "/clients/avatars/2.webp",
     body: "This starter kit saved us weeks of development time. The authenticated layouts and dashboard components are production-ready out of the box.",
   },
   {
     author: "Michael Ross",
     role: "Frontend Lead at Designify",
-    avatar: "/clients/avatars/avatar-2.png",
+    avatar: "/clients/avatars/1.webp",
     body: "The attention to detail in the UI is incredible. The glassmorphism effects and animations make our app feel premium instantly.",
   },
   {
     author: "Jessica Wu",
     role: "Founder at ScaleAI",
-    avatar: "/clients/avatars/avatar-3.png",
+    avatar: "/clients/avatars/5.webp",
     body: "Finally, a Next.js starter that actually includes everything you need. The authentication and payment integrations are flawless.",
   },
   {
     author: "David Park",
     role: "CTO at DevScale",
-    avatar: "/clients/avatars/avatar-1.png",
+    avatar: "/clients/avatars/4.webp",
     body: "The API integration was seamless. We migrated our entire user base in under 4 hours. It's rare to see this level of code quality.",
   },
   {
     author: "Elena Rodriguez",
     role: "Indie Hacker",
-    avatar: "/clients/avatars/avatar-2.png",
+    avatar: "/clients/avatars/3.webp",
     body: "Best investment for my SaaS. The styling system alone is worth the price. I launched two projects in a single weekend.",
   },
   {
     author: "James Wilson",
     role: "Senior Dev at EnterpriseInc",
-    avatar: "/clients/avatars/avatar-3.png",
+    avatar: "/clients/avatars/6.webp",
     body: "Code quality is top notch. Fully typed, clean architecture, and easy to extend. It's now our standard internal starter.",
   },
 ];

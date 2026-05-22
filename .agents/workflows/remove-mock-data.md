@@ -99,7 +99,7 @@ const QUOTES = [
   {
     author: "Your Customer Name",
     role: "Role at Company",
-    avatar: "/clients/avatars/avatar-1.png",
+    avatar: "/clients/avatars/1.webp",
     body: "Your testimonial text here.",
   },
 ];
