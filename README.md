@@ -45,8 +45,8 @@ Most boilerplates ship a landing page and a Stripe integration. You architect ev
 
 Built this yourself? Here's what you'd pay for each module separately:
 
-| Component                       | Market Value | Why                                                           |     |     |
-| :------------------------------ | :----------- | :------------------------------------------------------------ | --- | --- |
+| Component                       | Market Value | Why                                                           |
+| :------------------------------ | :----------- | :------------------------------------------------------------ |
 | **Enterprise Auth (RBAC)**      | $500+        | Multi-tenancy, roles, invitations, sessions — pre-configured  |
 | **Universal Payment Adapter**   | $2,000+      | Unified interface for 5 providers. Months saved.              |
 | **AI Chat + RAG Pipeline**      | $1,500+      | Vector embeddings, retrieval, chat UI with optimistic updates |
