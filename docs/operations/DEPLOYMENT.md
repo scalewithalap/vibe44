@@ -138,5 +138,5 @@ Creem:         https://yourdomain.com/api/webhooks/creem
 
 **_Built with_ ❤️ _by Scale with Alap._**
 © 2026 Scale with Alap. All rights reserved.
-[Website](https://scalewithalap.com) | [Support](mailto:hi@scalewithalap.com)
+[Website](https://scalewithalap.com) | [Support](mailto:alap@vibe44.com)
 [Facebook](https://www.facebook.com/scalewithalap) | [Instagram](https://www.instagram.com/scalewithalap) | [Threads](https://www.threads.com/@scalewithalap) | [YouTube](https://www.youtube.com/@scalewithalap) | [LinkedIn](https://www.linkedin.com/in/scalewithalap) | [TikTok](https://www.tiktok.com/@scalewithalap) | [X / Twitter](https://x.com/scalewithalap)

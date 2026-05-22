@@ -303,6 +303,7 @@ temperature: 0.3 (deterministic) + LegalDocContext personalization
 ### Universal Structured Output Mapping
 
 To support multiple AI providers under a single unified interface, `AIProvider.generateStructuredOutput` dynamically maps Zod or JSON schemas to each provider's native API:
+
 - **Gemini**: Sourced natively via `responseSchema` and `responseMimeType` configurations using the `@google/genai` v2.5.0 SDK.
 - **OpenAI**: Enforced via structured `response_format` JSON schema parameters.
 - **Anthropic**: Parsed and validated via tool-calling wrappers or dynamic JSON validation layers.
@@ -326,7 +327,7 @@ Schema parity is mandatory: both `lib/db/schema/legal.ts` and `supabase/schema.s
 
 ### Locale and Type Isolation
 
-Publishing transitions are strictly hardened to isolate workflows by locale and type. When executing `publishLegalDocAction(docId)`, the system validates that only the previous active document of that *exact* type and locale combination is unpublished, preventing any accidental cross-locale unpublishing or document bleeding.
+Publishing transitions are strictly hardened to isolate workflows by locale and type. When executing `publishLegalDocAction(docId)`, the system validates that only the previous active document of that _exact_ type and locale combination is unpublished, preventing any accidental cross-locale unpublishing or document bleeding.
 
 ---
 
@@ -503,5 +504,5 @@ For advanced performance monitoring, the backend integrates the `systeminformati
 
 **_Built with_ ❤️ _by Scale with Alap._**
 © 2026 Scale with Alap. All rights reserved.
-[Website](https://scalewithalap.com) | [Support](mailto:hi@scalewithalap.com)
+[Website](https://scalewithalap.com) | [Support](mailto:alap@vibe44.com)
 [Facebook](https://www.facebook.com/scalewithalap) | [Instagram](https://www.instagram.com/scalewithalap) | [Threads](https://www.threads.com/@scalewithalap) | [YouTube](https://www.youtube.com/@scalewithalap) | [LinkedIn](https://www.linkedin.com/in/scalewithalap) | [TikTok](https://www.tiktok.com/@scalewithalap) | [X / Twitter](https://x.com/scalewithalap)

@@ -198,6 +198,7 @@ When changing passwords from `Dashboard → Settings`:
 ## ✉️ Email Verification (Scanner Mitigation)
 
 ### The Threat
+
 Enterprise email gateways and security scanners (e.g., Proofpoint, Mimecast) aggressively prefetch links in incoming emails to detect phishing. When these scanners hit standard `href` links pointing to the Supabase `/verify` endpoint, they unintentionally consume the one-time password (OTP) token before the user can click the link, resulting in an "Email link is invalid or has expired" error for the actual user.
 
 ### Secure Architecture
@@ -359,5 +360,5 @@ All auth forms display the brand logo above the heading on mobile/tablet (`lg:hi
 
 **_Built with_ ❤️ _by Scale with Alap._**
 © 2026 Scale with Alap. All rights reserved.
-[Website](https://scalewithalap.com) | [Support](mailto:hi@scalewithalap.com)
+[Website](https://scalewithalap.com) | [Support](mailto:alap@vibe44.com)
 [Facebook](https://www.facebook.com/scalewithalap) | [Instagram](https://www.instagram.com/scalewithalap) | [Threads](https://www.threads.com/@scalewithalap) | [YouTube](https://www.youtube.com/@scalewithalap) | [LinkedIn](https://www.linkedin.com/in/scalewithalap) | [TikTok](https://www.tiktok.com/@scalewithalap) | [X / Twitter](https://x.com/scalewithalap)

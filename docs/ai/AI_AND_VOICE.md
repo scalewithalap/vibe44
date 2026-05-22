@@ -32,12 +32,12 @@ Response → chat widget (Web Audio API)
 
 The AI system uses a **factory pattern** — `getAIProvider()` reads the `AI_PROVIDER` env var and returns the configured provider. All providers implement the same `AIProvider` interface: `streamChat()`, `classifyIntent()`, `generateStructuredOutput()`.
 
-| Provider  | SDK                 | Models                                                          | Embeddings           |
-| :-------- | :------------------ | :-------------------------------------------------------------- | :------------------- |
-| Gemini    | `@google/genai`     | `gemini-3.5-flash` (default), `GEMINI_MODEL` override           | ✅ Built-in          |
-| OpenAI    | `openai`            | `gpt-5.4-mini` (default), uses `max_completion_tokens`          | ✅ Built-in          |
-| Anthropic | `@anthropic-ai/sdk` | `claude-sonnet-4-6` (default)                                   | ❌ Requires fallback |
-| DeepSeek  | `openai`            | `deepseek-v4-flash` (default), uses `max_tokens`                | ❌ Requires fallback |
+| Provider  | SDK                 | Models                                                 | Embeddings           |
+| :-------- | :------------------ | :----------------------------------------------------- | :------------------- |
+| Gemini    | `@google/genai`     | `gemini-3.5-flash` (default), `GEMINI_MODEL` override  | ✅ Built-in          |
+| OpenAI    | `openai`            | `gpt-5.4-mini` (default), uses `max_completion_tokens` | ✅ Built-in          |
+| Anthropic | `@anthropic-ai/sdk` | `claude-sonnet-4-6` (default)                          | ❌ Requires fallback |
+| DeepSeek  | `openai`            | `deepseek-v4-flash` (default), uses `max_tokens`       | ❌ Requires fallback |
 
 > DeepSeek reuses the OpenAI SDK with `baseURL: "https://api.deepseek.com"` — zero additional dependencies.
 
@@ -88,13 +88,13 @@ getAIProvider().streamChat() responds grounded in context
 
 Super-Admin → Knowledge Base:
 
-| Operation     | Action                            |
-| :------------ | :-------------------------------- |
-| Add           | Title + content → auto-embedding  |
+| Operation     | Action                              |
+| :------------ | :---------------------------------- |
+| Add           | Title + content → auto-embedding    |
 | Edit          | Title/content change → re-embedding |
-| Delete        | Entry + vector removed            |
-| Bulk re-embed | All embeddings regenerated        |
-| Search        | Preview cosine similarity results |
+| Delete        | Entry + vector removed              |
+| Bulk re-embed | All embeddings regenerated          |
+| Search        | Preview cosine similarity results   |
 
 ### Guest Access
 
@@ -258,5 +258,5 @@ Enable in Supabase → Database → Extensions. Cosine similarity index created 
 
 **_Built with_ ❤️ _by Scale with Alap._**
 © 2026 Scale with Alap. All rights reserved.
-[Website](https://scalewithalap.com) | [Support](mailto:hi@scalewithalap.com)
+[Website](https://scalewithalap.com) | [Support](mailto:alap@vibe44.com)
 [Facebook](https://www.facebook.com/scalewithalap) | [Instagram](https://www.instagram.com/scalewithalap) | [Threads](https://www.threads.com/@scalewithalap) | [YouTube](https://www.youtube.com/@scalewithalap) | [LinkedIn](https://www.linkedin.com/in/scalewithalap) | [TikTok](https://www.tiktok.com/@scalewithalap) | [X / Twitter](https://x.com/scalewithalap)

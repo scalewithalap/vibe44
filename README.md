@@ -206,20 +206,20 @@ Traditional cost: $2,000–5,000+ in legal fees. Vibe44 includes AI-powered gene
 
 Complete AI support infrastructure — chat to knowledge base:
 
-| Feature                 | Technology                              | Description                                                         |
-| :---------------------- | :-------------------------------------- | :------------------------------------------------------------------ |
-| **100+ Language Chat**  | Gemini 3.5 Flash                        | Detects input language, responds in kind                            |
-| **AI Intent Detection** | Gemini `classifyIntent()`               | Escalation, priority classification — any language                  |
-| **RAG Pipeline**        | `gemini-embedding-2` + pgvector         | Semantic search with strict 3072-dim pgvector verification          |
-| **Multilingual Voice**  | ElevenLabs/Murf TTS + ElevenLabs STT    | Voice conversations with speech output and ElevenLabs transcription |
-| **Voice Boundary**      | Adapter factory + SSRF guard            | Murf `audioFile` URLs are sanitized before server-side fetches      |
-| **Real-Time Sync**      | Supabase Realtime Broadcasts            | Live sync between user widget and super-admin                       |
-| **Lazy Creation**       | Server Actions                          | Conversations created on first message — zero empty records         |
-| **Escalation**          | Support Tickets                         | AI escalates complex issues to human queue                          |
-| **Lifecycle**           | Archive / Unarchive / Delete            | Full management flow with defensive deletion safeguards             |
-| **UX Polish**           | Granular Loading States                 | Per-ticket UI feedback prevents universal dashboard blocking        |
-| **Guest Access**        | localStorage persistence                | Non-auth users chat with history preserved                          |
-| **Ownership Guard**     | Drizzle owner lookup                    | Authenticated conversation IDs are resolved by effective user       |
+| Feature                 | Technology                           | Description                                                         |
+| :---------------------- | :----------------------------------- | :------------------------------------------------------------------ |
+| **100+ Language Chat**  | Gemini 3.5 Flash                     | Detects input language, responds in kind                            |
+| **AI Intent Detection** | Gemini `classifyIntent()`            | Escalation, priority classification — any language                  |
+| **RAG Pipeline**        | `gemini-embedding-2` + pgvector      | Semantic search with strict 3072-dim pgvector verification          |
+| **Multilingual Voice**  | ElevenLabs/Murf TTS + ElevenLabs STT | Voice conversations with speech output and ElevenLabs transcription |
+| **Voice Boundary**      | Adapter factory + SSRF guard         | Murf `audioFile` URLs are sanitized before server-side fetches      |
+| **Real-Time Sync**      | Supabase Realtime Broadcasts         | Live sync between user widget and super-admin                       |
+| **Lazy Creation**       | Server Actions                       | Conversations created on first message — zero empty records         |
+| **Escalation**          | Support Tickets                      | AI escalates complex issues to human queue                          |
+| **Lifecycle**           | Archive / Unarchive / Delete         | Full management flow with defensive deletion safeguards             |
+| **UX Polish**           | Granular Loading States              | Per-ticket UI feedback prevents universal dashboard blocking        |
+| **Guest Access**        | localStorage persistence             | Non-auth users chat with history preserved                          |
+| **Ownership Guard**     | Drizzle owner lookup                 | Authenticated conversation IDs are resolved by effective user       |
 
 ### 🤝 Affiliate & Referral System
 
@@ -316,7 +316,7 @@ Security isn't a feature you add later. It's in every layer:
 
 One-time purchase. No monthly fees. No per-seat SaaS tax. Pay once, own forever, deploy unlimited projects.
 
-👉 Check our **[Pricing page](https://vibe44.com/pricing "https://vibe44.com/pricing")** for detailed tier breakdowns (Starter, Growth, Agency), ROI calculations, and latest infrastructure cost-benefit analysis in `PRICING.md`.
+👉 Check our **[Pricing page](https://vibe44.com/#pricing "https://vibe44.com/#pricing")** for detailed tier breakdowns (Starter, Growth, Agency), ROI calculations, and latest infrastructure cost-benefit analysis in `PRICING.md`.
 
 ### 🤖 Agent-Native Architecture (100/100 Machine Readability)
 
@@ -399,7 +399,7 @@ Built-in team/org system with role-based access:
 Every technology choice is strategic:
 
 | Layer               | Technology                                                  | Why                                                                                                                                         |
-| :------------------ | :---------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------- |
+| :------------------ | :---------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------ |
 | **Framework**       | Next.js 16 (App Router)                                     | Server Actions eliminate API boilerplate. RSC reduces client bundle. Edge middleware for CDN-level security.                                |
 | **Styling**         | Tailwind v4 + shadcn/ui                                     | Native CSS approach. Component ownership (no npm dependency).                                                                               |
 | **Language**        | TypeScript 6 (Strict) + Zod                                 | Strict = compile-time safety. Zod = runtime boundaries. Zero-gap type coverage.                                                             |
@@ -407,9 +407,9 @@ Every technology choice is strategic:
 | **ORM**             | Drizzle ORM                                                 | Type-safe. SQL-like syntax. `drizzle-kit push` for instant updates.                                                                         |
 | **Payments**        | Universal Adapter                                           | Strategy Pattern — 5 providers. Swap via env var.                                                                                           |
 | **Email**           | Universal Adapter (SendGrid, Resend, Postmark, Brevo)       | Validated provider keys, SDK-backed adapters, configured-key fallback, and 13 i18n-ready React Email templates.                             |
-| **AI**              | Universal Adapter (Gemini, OpenAI, Anthropic, DeepSeek)     | Defaults to `gemini-3.5-flash` & `gpt-5.4-mini` with streaming, intent classification, and unified JSON schemas.                             |
-| **Background Jobs** | QStash / Trigger.dev Adapter                                | Swappable transport layers with decoupled database-free configuration checks (`lib/jobs/config.ts`) to avoid health-check side effects.       |
-| **Embeddings**      | `gemini-embedding-2`                                        | Stable 3072-dim vector embedding pipeline with strict runtime dimensionality assertion and zero pgvector pollution.                           |
+| **AI**              | Universal Adapter (Gemini, OpenAI, Anthropic, DeepSeek)     | Defaults to `gemini-3.5-flash` & `gpt-5.4-mini` with streaming, intent classification, and unified JSON schemas.                            |
+| **Background Jobs** | QStash / Trigger.dev Adapter                                | Swappable transport layers with decoupled database-free configuration checks (`lib/jobs/config.ts`) to avoid health-check side effects.     |
+| **Embeddings**      | `gemini-embedding-2`                                        | Stable 3072-dim vector embedding pipeline with strict runtime dimensionality assertion and zero pgvector pollution.                         |
 | **Voice**           | ElevenLabs + Murf AI + Web Audio API                        | High-quality TTS via both providers; STT requires ElevenLabs.                                                                               |
 | **Queue**           | Upstash QStash + Trigger.dev                                | QStash verifies signed ingress at `/api/qstash`; Trigger.dev handles configured scheduled jobs and retries.                                 |
 | **Analytics**       | Universal Adapter (9 providers)                             | Mixpanel (default), DataFast, GA4, PostHog, Plausible, Pirsch, Umami, Vercel Analytics, and Vemetric run only after consent.                |
@@ -705,12 +705,12 @@ Commercial Source Code License.
 
 ## 💬 Support
 
-| Channel             | Link                                                | Best For                             |
-| :------------------ | :-------------------------------------------------- | :----------------------------------- |
-| 📚**Documentation** | `docs/` folder                                      | Setup, architecture, troubleshooting |
-| 🐛**Bug Reports**   | GitHub Issues                                       | Bugs, feature requests               |
-| 📧**Email**         | [hi@scalewithalap.com](mailto:hi@scalewithalap.com) | Technical questions, license         |
-| 🌐**Website**       | [scalewithalap.com](https://scalewithalap.com)      | Updates, blog                        |
+| Channel             | Link                                           | Best For                             |
+| :------------------ | :--------------------------------------------- | :----------------------------------- |
+| 📚**Documentation** | `docs/` folder                                 | Setup, architecture, troubleshooting |
+| 🐛**Bug Reports**   | GitHub Issues                                  | Bugs, feature requests               |
+| 📧**Email**         | [alap@vibe44.com](mailto:alap@vibe44.com)      | Technical questions, license         |
+| 🌐**Website**       | [scalewithalap.com](https://scalewithalap.com) | Updates, blog                        |
 
 ---
 

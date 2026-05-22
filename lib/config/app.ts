@@ -36,7 +36,7 @@ export const config = {
     author: {
       name: "Scale with Alap",
       url: "https://scalewithalap.com",
-      email: "hi@scalewithalap.com",
+      email: "alap@vibe44.com",
     },
 
     /** Social and external links */

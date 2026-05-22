@@ -101,11 +101,11 @@ The following actions are **expressly prohibited** and constitute grounds for im
 
 This license is sold under a **Seat-Based Model**. You may build unlimited projects, but the number of developers who can access, edit, or view the source code is limited by your tier:
 
-| Tier               | Developer Seats | Deployed Projects |
-| :----------------- | :-------------- | :---------------- |
-| **Starter**        | **1 Seat**      | Unlimited         |
-| **Growth**         | **6 Seats**     | Unlimited         |
-| **Agency**         | **12 Seats**    | Unlimited         |
+| Tier        | Developer Seats | Deployed Projects |
+| :---------- | :-------------- | :---------------- |
+| **Starter** | **1 Seat**      | Unlimited         |
+| **Growth**  | **6 Seats**     | Unlimited         |
+| **Agency**  | **12 Seats**    | Unlimited         |
 
 **Definition of a Seat:** Any individual who downloads, views, modifies, or accesses the uncompiled Source Code.
 
@@ -184,7 +184,7 @@ You agree to **indemnify, defend, and hold harmless** Licensor, its affiliates, 
 | **Duration**      | Technical support is provided for the period specified at the time of purchase (default:**6 months**). |
 | **Scope**         | Support covers technical issues with the**original Software** as delivered.                            |
 | **Response Time** | Best-effort basis. No guaranteed SLA unless explicitly agreed in writing.                              |
-| **Channels**      | Email (`hi@scalewithalap.com`) and any support channels specified at purchase.                         |
+| **Channels**      | Email (`alap@vibe44.com`) and any support channels specified at purchase.                              |
 
 **Support does NOT include:**
 
@@ -351,12 +351,12 @@ For licensing inquiries, enterprise licensing, or legal questions:
 | Channel             | Contact                                        |
 | :------------------ | :--------------------------------------------- |
 | **Email**           | legal@scalewithalap.com                        |
-| **General Support** | hi@scalewithalap.com                           |
+| **General Support** | alap@vibe44.com                                |
 | **Website**         | [scalewithalap.com](https://scalewithalap.com) |
 
 ---
 
 **_Built with_ ❤️ _by Scale with Alap._**
 © 2026 Scale with Alap. All rights reserved.
-[Website](https://scalewithalap.com) | [Support](mailto:hi@scalewithalap.com)
+[Website](https://scalewithalap.com) | [Support](mailto:alap@vibe44.com)
 [Facebook](https://www.facebook.com/scalewithalap) | [Instagram](https://www.instagram.com/scalewithalap) | [Threads](https://www.threads.com/@scalewithalap) | [YouTube](https://www.youtube.com/@scalewithalap) | [LinkedIn](https://www.linkedin.com/in/scalewithalap) | [TikTok](https://www.tiktok.com/@scalewithalap) | [X / Twitter](https://x.com/scalewithalap)

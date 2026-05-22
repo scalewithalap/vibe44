@@ -70,7 +70,6 @@ residual_risk: unverified browsers, data states, or provider-driven UI states
 > 9. **Next.js Image Warnings** — Every `next/image` instance for logos or fixed-aspect assets MUST use `style={{ width: "auto", height: "auto" }}` to resolve layout shift and aspect ratio warnings.
 > 10. **Recharts Hydration Errors** — All charts MUST leverage the centralized `ChartContainer` component instead of manually wrapping charts in `ResponsiveContainer` and `mounted` guards, which causes hydration instability and bundle bloat.
 > 11. **Analytics Script Bypass** — Never mount analytics providers from feature components. Use `AnalyticsProvider`, the consent helper, and existing feature flags so third-party scripts remain opt-in and CSP-compatible.
->
 > 12. **Administrative Interface Upgrades** — Administrative detail views MUST implement the Glassmorphism 2.0 "High-Fidelity Detail" pattern (staggered motion, blur, iridescent surfaces) and dynamically integrate registered user identities (avatars/names) from Supabase where available.
 > 13. **Theme-Safe Form Controls** — All administrative controls (Selects, Textareas) MUST use semantic background tokens (`bg-background/50`) instead of hardcoded white/black alphas to ensure 100% accessibility in Light theme.
 > 14. **Sidebar Logo Dimensions** — The main sidebar logo MUST be constrained to `width: 110px` to maintain optimal alignment and visual weight in the header section.
@@ -85,13 +84,13 @@ residual_risk: unverified browsers, data states, or provider-driven UI states
 
 Every card, panel, and surface implements layered depth with prismatic overlays.
 
-| Layer          | Tailwind Classes                                                         | Purpose                    |
-| :------------- | :----------------------------------------------------------------------- | :------------------------- |
+| Layer          | Tailwind Classes                                                          | Purpose                    |
+| :------------- | :------------------------------------------------------------------------ | :------------------------- |
 | Base Container | `bg-white/50 dark:bg-white/5 backdrop-blur-2xl border border-white/10`    | Cards, panels              |
 | Hover Effect   | `hover:bg-white/70 dark:hover:bg-white/10 transition-all duration-500`    | Interaction feedback       |
 | Inner Card     | `bg-white/50 dark:bg-zinc-900/40 backdrop-blur-md border border-white/20` | Nested elements            |
-| Shadows        | `shadow-xl shadow-primary/5`                                             | Colored ambient depth      |
-| Floating Pill  | `bg-white/80 dark:bg-white/5 border border-black/5 dark:border-white/10` | Navigation pills, toolbars |
+| Shadows        | `shadow-xl shadow-primary/5`                                              | Colored ambient depth      |
+| Floating Pill  | `bg-white/80 dark:bg-white/5 border border-black/5 dark:border-white/10`  | Navigation pills, toolbars |
 
 ### Crystal Card Pattern
 
@@ -214,7 +213,11 @@ Recharts' `ResponsiveContainer` evaluates parent dimensions, which can cause hyd
 ```tsx
 "use client";
 import { AreaChart, Area } from "recharts";
-import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart";
+import {
+  ChartContainer,
+  ChartTooltip,
+  ChartTooltipContent,
+} from "@/components/ui/chart";
 
 export function StableChart({ data, chartConfig }) {
   return (
@@ -260,19 +263,19 @@ const itemVariants = {
 
 ### Micro-Interactions
 
-| Interaction    | Animation                                                               |
-| :------------- | :---------------------------------------------------------------------- |
-| Button Click   | `scale: 0.98` → `scale: 1`                                              |
-| Card Hover     | `scale: 1.02`, `bg-white/10`                                            |
-| Modal Open     | `spring` with `stiffness: 50`                                           |
-| Loading State  | Spinning `⏳` emoji (`animate-spin`)                                    |
-| Toggle Hover   | `whileHover={{ scale: 1.1 }}` with contextual glow drop-shadow          |
-| Toggle Tap     | `whileTap={{ scale: 0.9 }}` with spring snap-back                       |
-| Theme Rotation | Spring: `stiffness: 300`, `damping: 20` for icon rotation transitions   |
-| **Granular Loading** | `pendingTicketId` pattern (state-aware transition tracking)      | Isolates feedback to single items in lists; prevents universal UI blocking |
-| **Defensive Delete** | `AlertDialog` with `pendingId` state tracking                     | Mandatory for administrative deletions; replaces browser-native alerts      |
-| **CSV Export**       | Streamed Blob with BOM and double-quote escaping                  | Standardized pattern for administrative data extraction                     |
-| **Identity Lookup**  | Identity-aware profile resolution (Avatar/Name) via email lookup | Enhances administrative oversight with real-world user identification       |
+| Interaction          | Animation                                                             |
+| :------------------- | :-------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| Button Click         | `scale: 0.98` → `scale: 1`                                            |
+| Card Hover           | `scale: 1.02`, `bg-white/10`                                          |
+| Modal Open           | `spring` with `stiffness: 50`                                         |
+| Loading State        | Spinning `⏳` emoji (`animate-spin`)                                  |
+| Toggle Hover         | `whileHover={{ scale: 1.1 }}` with contextual glow drop-shadow        |
+| Toggle Tap           | `whileTap={{ scale: 0.9 }}` with spring snap-back                     |
+| Theme Rotation       | Spring: `stiffness: 300`, `damping: 20` for icon rotation transitions |
+| **Granular Loading** | `pendingTicketId` pattern (state-aware transition tracking)           | Isolates feedback to single items in lists; prevents universal UI blocking |
+| **Defensive Delete** | `AlertDialog` with `pendingId` state tracking                         | Mandatory for administrative deletions; replaces browser-native alerts     |
+| **CSV Export**       | Streamed Blob with BOM and double-quote escaping                      | Standardized pattern for administrative data extraction                    |
+| **Identity Lookup**  | Identity-aware profile resolution (Avatar/Name) via email lookup      | Enhances administrative oversight with real-world user identification      |
 
 ---
 
@@ -294,21 +297,22 @@ All administrative detail views (e.g., `ContactDetailView`, `TicketDetail`) must
 
 The global header (`components/global/header.tsx`) uses a "Smart Sticky" pattern to maximize screen real-estate while maintaining accessibility.
 
-| Icon-only | Must have `aria-label`                                     |
-| Classes   | Always use `cn()` from `@/lib/utils`                       |
-| Deletion  | Irreversible actions (Delete Project, Clear Data) MUST use `AlertDialog` confirmation. No exceptions. |
-| Errors    | Use `GlobalError` for public pages and `DashboardError` for protected dashboard pages for relevant context. |
+| Icon-only | Must have `aria-label` |
+| Classes | Always use `cn()` from `@/lib/utils` |
+| Deletion | Irreversible actions (Delete Project, Clear Data) MUST use `AlertDialog` confirmation. No exceptions. |
+| Errors | Use `GlobalError` for public pages and `DashboardError` for protected dashboard pages for relevant context. |
 | :-------------------- | :-------------------------------------------------------- | :----------------------------------- |
-| **Hide Header**       | Scroll Down > 50px                                        | `y: -100%`, `easeIn`                 |
-| **Reveal Header**     | Scroll Up > 150px (Accumulated) OR at Top (Scroll < 50px) | `y: 0`, `spring: { stiffness: 300 }` |
-| **Glass/Blur Toggle** | Scroll > 20px (Applied to background)                     | `backdrop-blur-xl`, `bg-white/50`    |
+| **Hide Header** | Scroll Down > 50px | `y: -100%`, `easeIn` |
+| **Reveal Header** | Scroll Up > 150px (Accumulated) OR at Top (Scroll < 50px) | `y: 0`, `spring: { stiffness: 300 }` |
+| **Glass/Blur Toggle** | Scroll > 20px (Applied to background) | `backdrop-blur-xl`, `bg-white/50` |
 
 > **Rule:** Any modification to the header's scroll logic must maintain the 150px scroll-up "accumulator" to prevent accidental triggers (jitter) on small upward movements.
 >
 > **Layout Synchronization (CSS Variables):** To ensure instantaneous layout reflow across decoupled components (e.g., Sidebar and Banner), the application uses global CSS variables managed via `useLayoutEffect`.
+>
 > - Use `--topbar-height` to manage the vertical space of the impersonation banner.
 > - Components like `AppSidebar` and main layout wrappers MUST use `var(--topbar-height, 0px)` for positioning.
-> - The `ImpersonationBanner` is the Single Source of Truth for this variable, updating it *before* paint to ensure zero jitter.
+> - The `ImpersonationBanner` is the Single Source of Truth for this variable, updating it _before_ paint to ensure zero jitter.
 
 ## Form Patterns
 
@@ -451,18 +455,18 @@ This application MUST be 100% functional and visually polished down to 320px mob
 
 All responsive adjustments are mobile-first — desktop layouts remain untouched.
 
-| Route Group                        | Custom     | `glow-card`, `floating-label-input`, `spinner`                                                                                                    |
-| Safety     | `alert-dialog` (mandatory for deletions)                                                                                                          |
+| Route Group | Custom | `glow-card`, `floating-label-input`, `spinner` |
+| Safety | `alert-dialog` (mandatory for deletions) |
 | :--------------------------------------- | :---------------------------- | :--------------------------------- | :-------------------------------------------------------- |
-| Dashboard                                | `p-3 md:p-6`                  | `text-2xl md:text-3xl`             | Content gap `space-y-4 md:space-y-6`                      |
-| Super-Admin (`AdminPageShell`)           | `p-3 md:p-6`                  | `text-xl md:text-2xl`              | `StatsCard` value `text-xl md:text-2xl`                   |
-| Super-Admin (post editors)               | `p-3 md:p-10`                 | —                                  | Wraps `AdminPostEditor`                                   |
-| Onboarding                               | `p-4 md:p-6` cards            | `text-2xl md:text-3xl`             | Button `h-12 md:h-14`, celebration `text-2xl md:text-4xl` |
-| Marketing (Legal: privacy/terms/cookies) | `py-6 md:py-12`               | `text-2xl md:text-4xl`             | Glass card `p-4 md:p-12`, title `mb-4 md:mb-8`            |
-| Marketing (Contact)                      | `pt-20 md:pt-40`              | `text-3xl sm:text-4xl lg:text-6xl` | Address grid `grid-cols-1 md:grid-cols-2`                 |
-| Marketing (Blog Post)                    | Glass card `p-4 md:p-12`      | `text-2xl sm:text-4xl md:text-5xl` | Description `text-base md:text-xl`                        |
-| Marketing (System Status)                | `px-3 py-12 md:px-6 md:py-24` | `text-3xl md:text-5xl lg:text-6xl` | `StatusCard` `p-4 md:p-6`, grid `gap-4 md:gap-6`          |
-| Marketing (Checkout Success)             | Glass card `p-6 md:p-12`      | `text-2xl md:text-3xl`             | Icon `w-16 h-16 md:w-24 md:h-24`                          |
+| Dashboard | `p-3 md:p-6` | `text-2xl md:text-3xl` | Content gap `space-y-4 md:space-y-6` |
+| Super-Admin (`AdminPageShell`) | `p-3 md:p-6` | `text-xl md:text-2xl` | `StatsCard` value `text-xl md:text-2xl` |
+| Super-Admin (post editors) | `p-3 md:p-10` | — | Wraps `AdminPostEditor` |
+| Onboarding | `p-4 md:p-6` cards | `text-2xl md:text-3xl` | Button `h-12 md:h-14`, celebration `text-2xl md:text-4xl` |
+| Marketing (Legal: privacy/terms/cookies) | `py-6 md:py-12` | `text-2xl md:text-4xl` | Glass card `p-4 md:p-12`, title `mb-4 md:mb-8` |
+| Marketing (Contact) | `pt-20 md:pt-40` | `text-3xl sm:text-4xl lg:text-6xl` | Address grid `grid-cols-1 md:grid-cols-2` |
+| Marketing (Blog Post) | Glass card `p-4 md:p-12` | `text-2xl sm:text-4xl md:text-5xl` | Description `text-base md:text-xl` |
+| Marketing (System Status) | `px-3 py-12 md:px-6 md:py-24` | `text-3xl md:text-5xl lg:text-6xl` | `StatusCard` `p-4 md:p-6`, grid `gap-4 md:gap-6` |
+| Marketing (Checkout Success) | Glass card `p-6 md:p-12` | `text-2xl md:text-3xl` | Icon `w-16 h-16 md:w-24 md:h-24` |
 
 ### Auth Theme Toggle & Locale Switcher
 
@@ -484,29 +488,29 @@ import { config } from "@/lib/config";
 
 **Feature Gate Helpers** (from `lib/config/app.ts`) — ALWAYS use helpers, NEVER check `config.features.*` directly:
 
-| Helper                         | Controls                                            |
-| :----------------------------- | :-------------------------------------------------- |
-| `isProjectsEnabled()`          | Project management UI                               |
-| `isOrganizationsEnabled()`     | Multi-tenancy UI                                    |
-| `isCreditsEnabled()`           | Usage-based credit UI                               |
-| `isSeatsEnabled()`             | Per-seat billing UI (auto `false` if orgs disabled) |
-| `isSubscriptionsEnabled()`     | Recurring plan UI                                   |
-| `isLifetimePurchasesEnabled()` | Lifetime deal UI                                    |
-| `isDigitalProductsEnabled()`   | Digital products UI                                 |
-| `isTrialEnabled()`             | Trial badge/banner UI                               |
-| `isBlogEnabled()`              | Blog pages and sitemap                              |
-| `isAiChatEnabled()`            | AI chat widget                                      |
-| `isVoiceEnabled()`             | Voice UI                                            |
-| `isSTTEnabled()`               | Speech-to-text UI                                   |
-| `isWaitlistEnabled()`          | Waitlist form UI                                    |
-| `isI18nEnabled()`              | Locale switcher                                     |
-| `isAnalyticsEnabled()`         | Analytics tracking                                  |
-| `isStorageEnabled()`           | Upload UI                                           |
-| `isEmailEnabled()`             | Email-dependent UI                                  |
+| Helper                         | Controls                                                                  |
+| :----------------------------- | :------------------------------------------------------------------------ |
+| `isProjectsEnabled()`          | Project management UI                                                     |
+| `isOrganizationsEnabled()`     | Multi-tenancy UI                                                          |
+| `isCreditsEnabled()`           | Usage-based credit UI                                                     |
+| `isSeatsEnabled()`             | Per-seat billing UI (auto `false` if orgs disabled)                       |
+| `isSubscriptionsEnabled()`     | Recurring plan UI                                                         |
+| `isLifetimePurchasesEnabled()` | Lifetime deal UI                                                          |
+| `isDigitalProductsEnabled()`   | Digital products UI                                                       |
+| `isTrialEnabled()`             | Trial badge/banner UI                                                     |
+| `isBlogEnabled()`              | Blog pages and sitemap                                                    |
+| `isAiChatEnabled()`            | AI chat widget                                                            |
+| `isVoiceEnabled()`             | Voice UI                                                                  |
+| `isSTTEnabled()`               | Speech-to-text UI                                                         |
+| `isWaitlistEnabled()`          | Waitlist form UI                                                          |
+| `isI18nEnabled()`              | Locale switcher                                                           |
+| `isAnalyticsEnabled()`         | Analytics tracking                                                        |
+| `isStorageEnabled()`           | Upload UI                                                                 |
+| `isEmailEnabled()`             | Email-dependent UI                                                        |
 | `isAffiliatesEnabled()`        | Affiliate program UI + admin module, including payout registration fields |
-| `isSupportTicketsEnabled()`    | Support ticket UI + admin module                    |
-| `isDocsEnabled()`              | Fumadocs pages + sidebar/header/footer links        |
-| `isApiReferenceEnabled()`      | API reference page (client-side `useEffect` guard)  |
+| `isSupportTicketsEnabled()`    | Support ticket UI + admin module                                          |
+| `isDocsEnabled()`              | Fumadocs pages + sidebar/header/footer links                              |
+| `isApiReferenceEnabled()`      | API reference page (client-side `useEffect` guard)                        |
 
 ### Server-Driven Feature Stripping
 
@@ -516,12 +520,12 @@ Disabled features are **removed from DOM entirely** — not hidden with CSS. Use
 
 ## SEO Utilities
 
-| Function                       | Use Case                    |
-| :----------------------------- | :-------------------------- |
-| `generatePageMetadata()`       | All standard pages          |
-| `generateArticleMetadata()`    | Blog posts                  |
-| `generateOrganizationSchema()` | Landing page JSON-LD        |
-| `generateProductSchema()`      | Pricing page JSON-LD        |
+| Function                              | Use Case                                  |
+| :------------------------------------ | :---------------------------------------- |
+| `generatePageMetadata()`              | All standard pages                        |
+| `generateArticleMetadata()`           | Blog posts                                |
+| `generateOrganizationSchema()`        | Landing page JSON-LD                      |
+| `generateProductSchema()`             | Pricing page JSON-LD                      |
 | `<JsonLd data={...} nonce={nonce} />` | CSP-compliant JSON-LD injection component |
 
 Marketing pages that render JSON-LD must read the request nonce and pass it into
@@ -583,5 +587,5 @@ without the nonce can be blocked in production.
 
 **_Built with ❤️ by Scale with Alap._**
 © 2026 Scale with Alap. All rights reserved.
-[Website](https://scalewithalap.com) | [Support](mailto:hi@scalewithalap.com)
+[Website](https://scalewithalap.com) | [Support](mailto:alap@vibe44.com)
 [Facebook](https://www.facebook.com/scalewithalap) | [Instagram](https://www.instagram.com/scalewithalap) | [Threads](https://www.threads.com/@scalewithalap) | [YouTube](https://www.youtube.com/@scalewithalap) | [LinkedIn](https://www.linkedin.com/in/scalewithalap) | [TikTok](https://www.tiktok.com/@scalewithalap) | [X / Twitter](https://x.com/scalewithalap)

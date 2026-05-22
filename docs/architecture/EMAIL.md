@@ -22,12 +22,12 @@ Switch providers with one env var. Zero code changes. `EMAIL_PROVIDER` is valida
 
 ## 📦 Providers
 
-| Provider | SDK                 | Env Value    | Batch Limit  | Key Feature                                        |
-| :------- | :------------------ | :----------- | :----------- | :------------------------------------------------- |
+| Provider | SDK               | Env Value  | Batch Limit  | Key Feature                                        |
+| :------- | :---------------- | :--------- | :----------- | :------------------------------------------------- |
 | SendGrid | `@sendgrid/mail`  | `sendgrid` | 1000/request | Default. High deliverability, native parallel send |
 | Resend   | `resend`          | `resend`   | 100/request  | Developer-friendly, auto-chunked batches           |
 | Postmark | `postmark`        | `postmark` | 500/request  | Deliverability-focused, auto-chunking              |
-| Brevo    | `@getbrevo/brevo` | `brevo`    | Sequential   | `Promise.allSettled` metrics                     |
+| Brevo    | `@getbrevo/brevo` | `brevo`    | Sequential   | `Promise.allSettled` metrics                       |
 
 > **Accepted values for `EMAIL_PROVIDER`:** `"sendgrid"` | `"resend"` | `"postmark"` | `"brevo"`
 >
@@ -110,8 +110,8 @@ Typos caught at compile time.
 
 ## 📋 Templates
 
-| Template                  | File                           | Trigger                 | Content                       |
-| :------------------------ | :----------------------------- | :---------------------- | :---------------------------- |
+| Template                | File                         | Trigger                 | Content                       |
+| :---------------------- | :--------------------------- | :---------------------- | :---------------------------- |
 | `welcome`               | `welcome.tsx`                | Post-signup             | Welcome + getting started CTA |
 | `passwordReset`         | `password-reset.tsx`         | Forgot password         | Reset link                    |
 | `subscriptionConfirmed` | `subscription-confirmed.tsx` | Checkout complete       | Confirmation + plan details   |
@@ -170,10 +170,10 @@ await sendEmail({
 
 Settings → Notifications:
 
-| Setting          | Column               | Default  |
-| :--------------- | :------------------- | :------- |
-| Marketing emails | `marketing_emails` | `true` |
-| Security alerts  | `security_emails`  | `true` |
+| Setting          | Column             | Default |
+| :--------------- | :----------------- | :------ |
+| Marketing emails | `marketing_emails` | `true`  |
+| Security alerts  | `security_emails`  | `true`  |
 
 Stored in `notification_preferences`. All send functions respect these.
 
@@ -181,11 +181,11 @@ Stored in `notification_preferences`. All send functions respect these.
 
 ## 📋 Background Safeguards
 
-| Safeguard          | Implementation                                           |
-| :----------------- | :------------------------------------------------------- |
+| Safeguard          | Implementation                                       |
+| :----------------- | :--------------------------------------------------- |
 | XSS prevention     | `escapeHtml()` sanitizes `user.fullName` before HTML |
-| Validated delivery | `result.value.success` checked before stats            |
-| Dynamic pricing    | Plan names from `getPricingTier()`, never hardcoded    |
+| Validated delivery | `result.value.success` checked before stats          |
+| Dynamic pricing    | Plan names from `getPricingTier()`, never hardcoded  |
 
 ---
 
@@ -202,5 +202,5 @@ Follow `.agents/workflows/add-email-template.md`:
 
 **_Built with_ ❤️ _by Scale with Alap._**
 © 2026 Scale with Alap. All rights reserved.
-[Website](https://scalewithalap.com) | [Support](mailto:hi@scalewithalap.com)
+[Website](https://scalewithalap.com) | [Support](mailto:alap@vibe44.com)
 [Facebook](https://www.facebook.com/scalewithalap) | [Instagram](https://www.instagram.com/scalewithalap) | [Threads](https://www.threads.com/@scalewithalap) | [YouTube](https://www.youtube.com/@scalewithalap) | [LinkedIn](https://www.linkedin.com/in/scalewithalap) | [TikTok](https://www.tiktok.com/@scalewithalap) | [X / Twitter](https://x.com/scalewithalap)
