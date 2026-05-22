@@ -52,6 +52,7 @@ jobs:
         run: |
           missing=""
           [ -z "$NEXT_PUBLIC_SUPABASE_URL" ] && missing="$missing TEST_SUPABASE_URL"
+          [ -z "$NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY" ] && missing="$missing TEST_SUPABASE_PUBLISHABLE_KEY"
           [ -z "$SUPABASE_SECRET_KEY" ] && missing="$missing TEST_SUPABASE_SECRET_KEY"
           [ -z "$DATABASE_URL" ] && missing="$missing TEST_DATABASE_URL"
           if [ -n "$missing" ]; then
