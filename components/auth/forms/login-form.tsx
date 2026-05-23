@@ -679,7 +679,7 @@ export function LoginForm() {
                 )}
               />
 
-              <div className="flex justify-end -mt-2.5">
+              <div className="flex justify-end -mt-5">
                 <Link
                   href="/forgot-password"
                   className="text-sm font-medium text-primary hover:underline hover:text-primary/80"
@@ -732,9 +732,7 @@ export function LoginForm() {
 
           <div className="mt-8 text-center text-sm">
             <span className="text-muted-foreground">
-              {isWaitlistEnabled()
-                ? t("notOnWaitlist")
-                : t("noAccount")}{" "}
+              {isWaitlistEnabled() ? t("notOnWaitlist") : t("noAccount")}{" "}
             </span>
             <Link
               href="/signup"
