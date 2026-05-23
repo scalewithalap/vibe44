@@ -60,7 +60,7 @@ export const IMPERSONATION_MAX_AGE_SECONDS = 3600;
  */
 export function shouldEnforceRateLimit(): boolean {
   if (isDevMode()) return false;
-  return true;
+  return isRateLimitConfigured();
 }
 
 /**
