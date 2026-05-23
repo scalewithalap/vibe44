@@ -71,7 +71,10 @@ export function NavUser({
     setIsLoading(true);
     const supabase = createClient();
     await supabase.auth.signOut();
-    router.push("/login");
+    // Hard redirect (not router.push) so the browser sends a fresh request
+    // with cleared auth cookies. Soft navigation would hit the middleware
+    // with stale cookies, causing it to redirect back to /dashboard.
+    window.location.href = "/login";
   };
 
   return (
