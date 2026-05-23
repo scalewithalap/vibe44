@@ -302,8 +302,7 @@ export async function rateLimit(
         : Math.ceil((result.reset - Date.now()) / 1000),
     };
   } catch (error) {
-    // Fail open: allow request when Redis is unavailable for tier-based limiting.
-    // Edge rate limiting (edgeRateLimit) already runs fail-closed as the first defense.
+    // Fail open: allow request when Redis is unavailable.
     log.warn(
       "[RATELIMIT] Redis unavailable for tier rate limit, failing open:",
       error,
@@ -346,10 +345,12 @@ export async function edgeRateLimit(ip: string): Promise<RateLimitResult> {
         : Math.ceil((result.reset - Date.now()) / 1000),
     };
   } catch (error) {
-    // Fail closed: deny request when Redis is unavailable
-    log.error("[RATELIMIT] Redis unavailable, failing closed:", error);
-    captureError(error, "ratelimit_edge_failed_closed");
-    return { success: false, limit: 0, remaining: 0, reset: 0, retryAfter: 60 };
+    // Fail open: allow request when Redis is unavailable.
+    // A broken rate limiter must never block legitimate traffic — availability
+    // takes priority. The Sentry alert still fires so the team can investigate.
+    log.warn("[RATELIMIT] Redis unavailable for edge rate limit, failing open:", error);
+    captureError(error, "ratelimit_edge_redis_unavailable");
+    return { success: true, limit: 0, remaining: 0, reset: 0 };
   }
 }
 
