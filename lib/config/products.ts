@@ -144,22 +144,21 @@ export const DIGITAL_PRODUCTS: Record<string, DigitalProduct> = {
     priceInCents: 19900, // $199.00
     currency: "usd",
 
-    // Provider-specific price ID — keep only your active provider
     stripe: {
       priceId: process.env.STRIPE_FIRST_DIGI_PRODUCT_PRICE_ID,
     },
-    //   polar: {
-    //     productId: process.env.POLAR_FIRST_DIGI_PRODUCT_ID,
-    //   },
-    //   lemonSqueezy: {
-    //     variantId: process.env.LEMONSQUEEZY_FIRST_DIGI_PRODUCT_ID,
-    //   },
-    //   dodo: {
-    //     productId: process.env.DODO_FIRST_DIGI_PRODUCT_ID,
-    //   },
-    //   creem: {
-    //     productId: process.env.CREEM_FIRST_DIGI_PRODUCT_ID,
-    //   },
+    polar: {
+      productId: process.env.POLAR_FIRST_DIGI_PRODUCT_ID,
+    },
+    lemonSqueezy: {
+      variantId: process.env.LEMONSQUEEZY_FIRST_DIGI_PRODUCT_ID,
+    },
+    dodo: {
+      productId: process.env.DODO_FIRST_DIGI_PRODUCT_ID,
+    },
+    creem: {
+      productId: process.env.CREEM_FIRST_DIGI_PRODUCT_ID,
+    },
 
     // Delivery — Supabase Storage (generates time-limited signed URLs)
     downloadFileName: "my-first-product-v1.zip",
@@ -189,22 +188,21 @@ export const DIGITAL_PRODUCTS: Record<string, DigitalProduct> = {
     priceInCents: 4900, // $49.00
     currency: "usd",
 
-    // Provider-specific price ID — keep only your active provider
     stripe: {
       priceId: process.env.STRIPE_SECOND_DIGI_PRODUCT_ID,
     },
-    // polar: {
-    //   productId: process.env.POLAR_SECOND_DIGI_PRODUCT_ID,
-    // },
-    // lemonSqueezy: {
-    //   variantId: process.env.LEMONSQUEEZY_SECOND_DIGI_PRODUCT_ID,
-    // },
-    // dodo: {
-    //   productId: process.env.DODO_SECOND_DIGI_PRODUCT_ID,
-    // },
-    // creem: {
-    //   productId: process.env.CREEM_SECOND_DIGI_PRODUCT_ID,
-    // },
+    polar: {
+      productId: process.env.POLAR_SECOND_DIGI_PRODUCT_ID,
+    },
+    lemonSqueezy: {
+      variantId: process.env.LEMONSQUEEZY_SECOND_DIGI_PRODUCT_ID,
+    },
+    dodo: {
+      productId: process.env.DODO_SECOND_DIGI_PRODUCT_ID,
+    },
+    creem: {
+      productId: process.env.CREEM_SECOND_DIGI_PRODUCT_ID,
+    },
 
     // Delivery — External URL (returned as-is, no signed URL generation)
     downloadFileName: "premium-template-kit-v3.zip",
