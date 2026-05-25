@@ -23,7 +23,6 @@ import {
   INSTALL_FAIL,
   INSTALL_SUCCESS,
   INSTALLING_DEPS,
-  ORGS_PATCH_NOTE,
   summaryBox,
 } from "./messages.js";
 
@@ -80,9 +79,6 @@ export async function runPostSetup(
     });
   }
 
-  if (!answers.orgsEnabled) {
-    p.log.warn(ORGS_PATCH_NOTE);
-  }
 
   maybeRenderSummary(projectDir, answers, options, deps);
   return results;
@@ -155,7 +151,6 @@ function maybeRenderSummary(
       emailProvider: answers.emailProvider,
       analyticsProvider: answers.analyticsProvider,
       backgroundJobsProvider: answers.backgroundJobsProvider,
-      orgsEnabled: answers.orgsEnabled,
       voiceEnabled: answers.voiceEnabled,
       voiceProvider: answers.voiceProvider,
     }),

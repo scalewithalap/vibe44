@@ -13,17 +13,10 @@
 import type { SetupAnswers, WriteEnvOptions } from "./types.js";
 import type { EmailProvider, AiProvider } from "./types.js";
 import type { ConflictAction } from "./messages.js";
-import { ORGS_PATCH_NOTE } from "./messages.js";
 import { FileSystemError } from "./errors.js";
 import { mergeEnvContent } from "./env-parser.js";
 import { isSensitiveEnvKey, redactSecretValue } from "./secrets.js";
-import {
-  writeFileSync,
-  mkdirSync,
-  existsSync,
-  readFileSync,
-  copyFileSync,
-} from "node:fs";
+import { writeFileSync, existsSync, readFileSync, copyFileSync } from "node:fs";
 import { join } from "node:path";
 
 interface EnvLine {
@@ -241,46 +234,6 @@ function buildEnvLines(answers: SetupAnswers): EnvLine[] {
   }
   lines.push({ blank: true });
 
-  if (answers.digitalProductsEnabled) {
-    // ─── DIGITAL PRODUCTS ────────────────────────────────────────────────
-    lines.push({
-      comment:
-        "==============================================================================",
-    });
-    lines.push({ comment: " DIGITAL PRODUCTS (One-time purchases)" });
-    lines.push({
-      comment:
-        "==============================================================================",
-    });
-    lines.push({
-      comment:
-        " Price/Product IDs for digital products — set for your ACTIVE provider only.",
-    });
-
-    switch (answers.paymentProvider) {
-      case "stripe":
-        lines.push({ key: "STRIPE_FIRST_DIGI_PRODUCT_PRICE_ID", value: "" });
-        lines.push({ key: "STRIPE_SECOND_DIGI_PRODUCT_ID", value: "" });
-        break;
-      case "polar":
-        lines.push({ key: "POLAR_FIRST_DIGI_PRODUCT_ID", value: "" });
-        lines.push({ key: "POLAR_SECOND_DIGI_PRODUCT_ID", value: "" });
-        break;
-      case "lemon-squeezy":
-        lines.push({ key: "LEMONSQUEEZY_FIRST_DIGI_PRODUCT_ID", value: "" });
-        lines.push({ key: "LEMONSQUEEZY_SECOND_DIGI_PRODUCT_ID", value: "" });
-        break;
-      case "dodo":
-        lines.push({ key: "DODO_FIRST_DIGI_PRODUCT_ID", value: "" });
-        lines.push({ key: "DODO_SECOND_DIGI_PRODUCT_ID", value: "" });
-        break;
-      case "creem":
-        lines.push({ key: "CREEM_FIRST_DIGI_PRODUCT_ID", value: "" });
-        lines.push({ key: "CREEM_SECOND_DIGI_PRODUCT_ID", value: "" });
-        break;
-    }
-    lines.push({ blank: true });
-  }
 
   // ─── EMAIL PROVIDER ──────────────────────────────────────────────────
   lines.push({
@@ -634,7 +587,9 @@ export function generateEnvContent(answers: SetupAnswers): string {
   return serializeEnvLines(lines);
 }
 
-/** Generate the organizations-disabled patch note */
+/** Generate the organizations-disabled patch note
+ * @deprecated Organizations are now configured directly in lib/config/app.ts
+ */
 export function generateOrgsPatch(): string {
   return [
     "// lib/config/app.ts — set organizations to false",
@@ -642,8 +597,6 @@ export function generateOrgsPatch(): string {
     "//   organizations: true,",
     "// Replace with:",
     "//   organizations: false,",
-    "",
-    ORGS_PATCH_NOTE,
   ].join("\n");
 }
 
@@ -708,14 +661,6 @@ export function planEnvWrites(
         : ".env.local will be created.",
     },
   ];
-
-  if (!answers.orgsEnabled) {
-    entries.push({
-      file: "lib/config/app.ts.patch",
-      action: "create",
-      reason: "Organizations disabled; manual config patch is required.",
-    });
-  }
 
   return {
     entries,
@@ -819,23 +764,6 @@ export function writeEnvFiles(
       throw new FileSystemError(
         "write",
         envPath,
-        err instanceof Error ? err : undefined,
-      );
-    }
-  }
-
-  // ─── Orgs patch (only if disabled) ──────────────────────────────────
-  if (!answers.orgsEnabled) {
-    try {
-      const patchDir = join(projectDir, "lib", "config");
-      mkdirSync(patchDir, { recursive: true });
-      const patchPath = join(patchDir, "app.ts.patch");
-      writeFileSync(patchPath, generateOrgsPatch(), "utf-8");
-      result.filesWritten.push("lib/config/app.ts.patch");
-    } catch (err) {
-      throw new FileSystemError(
-        "write",
-        "lib/config/app.ts.patch",
         err instanceof Error ? err : undefined,
       );
     }

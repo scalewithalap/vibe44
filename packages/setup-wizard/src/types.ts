@@ -89,11 +89,9 @@ export interface SetupAnswers {
   displayName: string;
   emailFrom: string;
   emailReplyTo: string;
-  digitalProductsEnabled: boolean;
   paymentProvider: PaymentProvider;
   aiProvider: AiProvider;
   emailProvider: EmailProvider;
-  orgsEnabled: boolean;
   voiceEnabled: boolean;
   voiceProvider: VoiceProvider;
   analyticsProvider: AnalyticsProvider;

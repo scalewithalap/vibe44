@@ -25,10 +25,10 @@ The wizard runs a preflight-first prompt flow powered by [@clack/prompts](https:
 
 1. **Preflight** - verify project writability, Node.js `>=20`, package-manager detection, `.env.local` conflict status, and Supabase config presence.
 2. **Project Identity** - project slug, display name, and support email.
-3. **Infrastructure** - payment provider (5), AI provider (4), voice toggle, voice provider (2), email provider (4), analytics provider (9), background jobs provider (2 - QStash/Trigger.dev), organization toggle, and Sentry toggle.
+3. **Infrastructure** - payment provider (5), AI provider (4), voice toggle, voice provider (2), email provider (4), analytics provider (9), background jobs provider (2 - QStash/Trigger.dev), and Sentry toggle.
 4. **API Keys** - only the Supabase, provider, voice, background jobs provider, analytics, Sentry, and Upstash Redis keys required by your previous choices. Keys are validated locally against provider-specific patterns.
 5. **Generated Secrets** - inject `CSRF_SECRET` and `NEXT_AUTH_SECRET` when they are absent. Impersonation cookie signing can use those secrets unless `IMPERSONATION_COOKIE_SECRET` is configured separately.
-6. **Write Plan** - preview or write `.env.local` and the optional organization feature patch.
+6. **Write Plan** - preview or write `.env.local`.
 
 The wizard generates:
 

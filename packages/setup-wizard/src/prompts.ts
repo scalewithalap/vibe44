@@ -43,8 +43,7 @@ import {
   EMAIL_PROVIDERS,
   ANALYTICS_PROVIDER_MSG,
   ANALYTICS_PROVIDERS,
-  ORGS_MSG,
-  ORGS_DISABLED_NOTE,
+
   VOICE_MSG,
   VOICE_PROVIDER_MSG,
   VOICE_PROVIDERS,
@@ -82,11 +81,9 @@ const DEFAULTS: SetupAnswers = {
   displayName: "My SaaS",
   emailFrom: "noreply@example.com",
   emailReplyTo: "support@example.com",
-  digitalProductsEnabled: false,
   paymentProvider: "stripe",
   aiProvider: "gemini",
   emailProvider: "resend",
-  orgsEnabled: true,
   voiceEnabled: false,
   voiceProvider: "elevenlabs",
   analyticsProvider: "mixpanel",
@@ -524,11 +521,9 @@ export async function runPrompts(
     aiProvider: AiProvider;
     emailProvider: EmailProvider;
     analyticsProvider: AnalyticsProvider;
-    orgsEnabled: boolean;
     voiceEnabled: boolean;
     voiceProvider: VoiceProvider;
     mockDataEnabled: boolean;
-    digitalProductsEnabled: boolean;
     backgroundJobsProvider: BackgroundJobsProvider;
   };
 
@@ -540,12 +535,9 @@ export async function runPrompts(
       emailProvider: resumeFrom.emailProvider ?? DEFAULTS.emailProvider,
       analyticsProvider:
         resumeFrom.analyticsProvider ?? DEFAULTS.analyticsProvider,
-      orgsEnabled: resumeFrom.orgsEnabled ?? DEFAULTS.orgsEnabled,
       voiceEnabled: resumeFrom.voiceEnabled ?? DEFAULTS.voiceEnabled,
       voiceProvider: resumeFrom.voiceProvider ?? DEFAULTS.voiceProvider,
       mockDataEnabled: resumeFrom.mockDataEnabled ?? DEFAULTS.mockDataEnabled,
-      digitalProductsEnabled:
-        resumeFrom.digitalProductsEnabled ?? DEFAULTS.digitalProductsEnabled,
       backgroundJobsProvider:
         resumeFrom.backgroundJobsProvider ?? DEFAULTS.backgroundJobsProvider,
     };
@@ -569,11 +561,6 @@ export async function runPrompts(
             options: [...AI_PROVIDERS],
             initialValue: "gemini" as AiProvider,
           }),
-        orgsEnabled: () =>
-          p.confirm({
-            message: ORGS_MSG,
-            initialValue: true,
-          }),
         voiceEnabled: () =>
           p.confirm({
             message: VOICE_MSG,
@@ -590,13 +577,7 @@ export async function runPrompts(
         mockDataEnabled: () =>
           p.confirm({
             message:
-              "Enable mock data for testing/demo? (NEXT_PUBLIC_USE_MOCK_DATA)",
-            initialValue: false,
-          }),
-        digitalProductsEnabled: () =>
-          p.confirm({
-            message:
-              "Do you want to enable digital products? (One-time purchases). You have to setup this too in /lib/config/app.ts file.",
+              "Enable mock data for testing/demo? (NEXT_PUBLIC_USE_MOCK_DATA) (Optional)",
             initialValue: false,
           }),
         emailProvider: () =>
@@ -626,19 +607,14 @@ export async function runPrompts(
       aiProvider: infra.aiProvider as AiProvider,
       emailProvider: infra.emailProvider as EmailProvider,
       analyticsProvider: infra.analyticsProvider as AnalyticsProvider,
-      orgsEnabled: infra.orgsEnabled as boolean,
       voiceEnabled: infra.voiceEnabled as boolean,
       voiceProvider: infra.voiceProvider as VoiceProvider,
       mockDataEnabled: infra.mockDataEnabled as boolean,
-      digitalProductsEnabled: infra.digitalProductsEnabled as boolean,
       backgroundJobsProvider:
         infra.backgroundJobsProvider as BackgroundJobsProvider,
     };
 
-    // Show contextual notes
-    if (!infraResult.orgsEnabled) {
-      p.log.info(ORGS_DISABLED_NOTE);
-    }
+
     if (infraResult.voiceEnabled) {
       p.log.info(VOICE_ENABLED_NOTE);
     }
@@ -657,10 +633,10 @@ export async function runPrompts(
     };
     p.log.info(`Restored: Sentry Configuration`);
   } else {
-    p.log.step(stepHeader(3, TOTAL_STEPS, "Sentry Monitoring"));
+    p.log.step(stepHeader(3, TOTAL_STEPS, "Sentry Monitoring (Optional)"));
 
     const sentryEnabled = await p.confirm({
-      message: "Do you want to configure Sentry error monitoring right now?",
+      message: "Do you want to configure Sentry error monitoring right now? (Optional)",
       initialValue: false,
     });
 
@@ -755,12 +731,10 @@ export async function runPrompts(
     displayName: identityResult.displayName,
     emailFrom: identityResult.emailFrom,
     emailReplyTo: identityResult.emailReplyTo,
-    digitalProductsEnabled: infraResult.digitalProductsEnabled,
     paymentProvider: infraResult.paymentProvider,
     aiProvider: infraResult.aiProvider,
     emailProvider: infraResult.emailProvider,
     analyticsProvider: infraResult.analyticsProvider,
-    orgsEnabled: infraResult.orgsEnabled,
     voiceEnabled: infraResult.voiceEnabled,
     voiceProvider: infraResult.voiceProvider,
     backgroundJobsProvider: infraResult.backgroundJobsProvider,

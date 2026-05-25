@@ -165,7 +165,7 @@ export const EMAIL_PROVIDERS = [
 // Q7: ANALYTICS PROVIDER
 // =============================================================================
 
-export const ANALYTICS_PROVIDER_MSG = "Analytics provider";
+export const ANALYTICS_PROVIDER_MSG = "Analytics provider (Optional)";
 export const ANALYTICS_PROVIDERS = [
   {
     value: "mixpanel" as const,
@@ -218,12 +218,8 @@ export const ANALYTICS_PROVIDERS = [
 // Q8–Q9: FEATURE TOGGLES
 // =============================================================================
 
-export const ORGS_MSG = "Enable multi-tenancy / organizations?";
-export const ORGS_DISABLED_NOTE =
-  "You can enable this later via lib/config/app.ts";
-
-export const VOICE_MSG = "Enable voice features (TTS/STT)?";
-export const VOICE_PROVIDER_MSG = "Voice provider";
+export const VOICE_MSG = "Enable voice features (TTS/STT)? (Optional)";
+export const VOICE_PROVIDER_MSG = "Voice provider (Optional)";
 export const VOICE_PROVIDERS = [
   {
     value: "elevenlabs" as const,
@@ -244,7 +240,8 @@ export const VOICE_ENABLED_NOTE =
 // Q10: BACKGROUND JOBS PROVIDER
 // =============================================================================
 
-export const BACKGROUND_JOBS_PROVIDER_MSG = "Background jobs provider";
+export const BACKGROUND_JOBS_PROVIDER_MSG =
+  "Background jobs provider (Optional)";
 export const BACKGROUND_JOBS_PROVIDERS = [
   {
     value: "qstash" as const,
@@ -354,8 +351,6 @@ export const INSTALLING_DEPS = "Installing dependencies...";
 export const INSTALL_SUCCESS = "Dependencies installed.";
 export const INSTALL_FAIL = "npm install failed. Run it manually after setup.";
 
-export const ORGS_PATCH_NOTE = `Apply this patch manually or set config.features.organizations = false in lib/config/app.ts`;
-
 // =============================================================================
 // IDEMPOTENCY / FILE CONFLICT
 // =============================================================================
@@ -427,7 +422,6 @@ export function summaryBox(opts: {
   emailProvider: string;
   analyticsProvider: string;
   backgroundJobsProvider: string;
-  orgsEnabled: boolean;
   voiceEnabled: boolean;
   voiceProvider: string;
   apiKeyCount?: number;
@@ -435,9 +429,6 @@ export function summaryBox(opts: {
 }): string {
   const badge = (label: string, value: string, active = true) =>
     `  ${pc.dim(label.padEnd(14))} ${active ? pc.green(value) : pc.yellow(value)}`;
-
-  const status = (enabled: boolean) =>
-    enabled ? pc.green("● enabled") : pc.dim("○ disabled");
 
   return [
     `✅ ${pc.bold(opts.projectName)} is ready.`,
@@ -448,7 +439,6 @@ export function summaryBox(opts: {
     badge("Email", opts.emailProvider),
     badge("Analytics", opts.analyticsProvider),
     badge("BG Jobs", opts.backgroundJobsProvider),
-    `  ${pc.dim("Orgs".padEnd(14))} ${status(opts.orgsEnabled)}`,
     "",
     `  ${pc.bold("Database Setup:")}`,
     `  ${pc.dim("1.")} Open Supabase Web Dashboard SQL Editor`,

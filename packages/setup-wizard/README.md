@@ -60,7 +60,7 @@ The CLI entrypoint is `src/index.ts`. It executes the setup run in this order:
 9. Generate `CSRF_SECRET` and `NEXT_AUTH_SECRET` when missing. Existing imported or prompted values are preserved. The wizard does not generate `IMPERSONATION_COOKIE_SECRET`; production impersonation signing can use `NEXT_AUTH_SECRET` or `CSRF_SECRET` unless a separate key is configured.
    10: If `--dry-run` is set: - build the env write plan; - print `.env.local`; - redact sensitive values unless `--show-secrets` is set; - clear the checkpoint and exit without writing files or running installs.
 10. Resolve `.env.local` conflict behavior: - no existing file: create; - `--overwrite`: overwrite; - `--yes`: merge; - interactive mode: prompt for merge, backup-and-overwrite, overwrite, or abort.
-    12: Write env artifacts: - `.env.local`; - optional `lib/config/app.ts.patch` when organizations is disabled. - generated analytics comments include both `NEXT_PUBLIC_DATAFAST_WEBSITE_ID` and `NEXT_PUBLIC_DATAFAST_DOMAIN` for the DataFast adapter contract.
+    12: Write env artifacts: - `.env.local`; - generated analytics comments include both `NEXT_PUBLIC_DATAFAST_WEBSITE_ID` and `NEXT_PUBLIC_DATAFAST_DOMAIN` for the DataFast adapter contract.
     13: Run post-setup steps unless skipped: - install project dependencies with the detected package manager.
     14: Convert every operational step to a `StepResult`. Failed post-setup results keep the checkpoint, set exit code `1`, and print remediation. A fully clean run clears the checkpoint.
 
@@ -116,7 +116,6 @@ section whenever `src/index.ts`, `src/prompts.ts`, `src/generator.ts`,
 | Email provider   | Resend, Postmark, SendGrid, Brevo         | Resend     |
 | Analytics prov.  | Google, DataFast, Mixpanel, etc.          | Google     |
 | Background Jobs  | QStash, Trigger.dev                       | QStash     |
-| Organizations    | Enable team/multi-tenant mode             | Enabled    |
 | Sentry           | Enable Sentry Error Monitoring            | Disabled   |
 
 ### Secrets And Keys

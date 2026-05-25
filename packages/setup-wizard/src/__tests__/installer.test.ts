@@ -13,14 +13,12 @@ function answers(apiKeys: Record<string, string> = {}): SetupAnswers {
     paymentProvider: "stripe",
     aiProvider: "gemini",
     emailProvider: "resend",
-    orgsEnabled: true,
     voiceEnabled: false,
     voiceProvider: "elevenlabs",
     analyticsProvider: "mixpanel",
     backgroundJobsProvider: "qstash",
     sentryEnabled: false,
     mockDataEnabled: false,
-    digitalProductsEnabled: false,
     apiKeys,
   };
 }
