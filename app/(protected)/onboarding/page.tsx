@@ -251,7 +251,7 @@ export default function OnboardingPage() {
 
   if (initialLoading) {
     return (
-      <div className="flex h-screen w-full items-center justify-center bg-zinc-50">
+      <div className="flex h-screen w-full items-center justify-center bg-background text-foreground">
         <span className="animate-spin text-3xl">⏳</span>
       </div>
     );
@@ -261,7 +261,7 @@ export default function OnboardingPage() {
   const progress = ((step - 1) / 4) * 100;
 
   return (
-    <div className="flex min-h-screen w-full flex-col bg-[#FAFAFA] font-body text-slate-900">
+    <div className="flex min-h-screen w-full flex-col bg-background font-body text-foreground">
       {/* 1. Top Header */}
       <header className="flex w-full items-center justify-center mt-6 md:mt-10">
         <Image
@@ -317,7 +317,7 @@ export default function OnboardingPage() {
                 }}
               >
                 <div className="text-center space-y-2">
-                  <h1 className="text-2xl md:text-3xl font-extrabold tracking-tight text-slate-900">
+                  <h1 className="text-2xl md:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">
                     {t("welcome.title")}
                   </h1>
                   <p className="text-muted-foreground text-lg">
@@ -420,7 +420,7 @@ export default function OnboardingPage() {
                 }}
               >
                 <div className="text-center space-y-2">
-                  <h1 className="text-2xl md:text-3xl font-extrabold text-slate-900">
+                  <h1 className="text-2xl md:text-3xl font-extrabold text-slate-900 dark:text-white">
                     {t("role.title")}
                   </h1>
                   <p className="text-muted-foreground text-lg">
@@ -430,7 +430,7 @@ export default function OnboardingPage() {
 
                 <div className="space-y-6">
                   <div className="space-y-3">
-                    <Label className="font-semibold text-slate-700">
+                    <Label className="font-semibold text-slate-700 dark:text-slate-300">
                       {t("role.whichBestDescribes")}
                     </Label>
                     <RadioGroup
@@ -445,7 +445,7 @@ export default function OnboardingPage() {
                             "flex flex-col items-center justify-center p-4 rounded-xl border-2 cursor-pointer transition-all hover:bg-gray-50 dark:hover:bg-white/10",
                             role === r.id
                               ? "border-primary bg-primary/5 text-primary"
-                              : "border-gray-100 dark:border-white/10 bg-white dark:bg-white/5 text-slate-600",
+                              : "border-gray-100 dark:border-white/10 bg-white dark:bg-white/5 text-slate-600 dark:text-slate-300",
                           )}
                         >
                           <RadioGroupItem value={r.id} className="sr-only" />
@@ -459,7 +459,7 @@ export default function OnboardingPage() {
                   </div>
 
                   <div className="space-y-3">
-                    <Label className="font-semibold text-slate-700">
+                    <Label className="font-semibold text-slate-700 dark:text-slate-300">
                       {t("role.experienceLevel")}
                     </Label>
                     <RadioGroup
@@ -481,7 +481,7 @@ export default function OnboardingPage() {
                             value={level.id}
                             className="sr-only"
                           />
-                          <span className="font-semibold text-slate-900">
+                          <span className="font-semibold text-slate-900 dark:text-slate-100">
                             {(t as DynamicT)(`role.levels.${level.id}`)}
                           </span>
                         </Label>
@@ -535,7 +535,7 @@ export default function OnboardingPage() {
                 }}
               >
                 <div className="text-center space-y-2">
-                  <h1 className="text-2xl md:text-3xl font-extrabold tracking-tight text-slate-900">
+                  <h1 className="text-2xl md:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">
                     {t("goals.title")}
                   </h1>
                   <p className="text-muted-foreground text-lg">
@@ -560,12 +560,12 @@ export default function OnboardingPage() {
                             "p-2 rounded-full",
                             goals.includes(goal.id)
                               ? "bg-primary/20 text-primary"
-                              : "bg-gray-100 dark:bg-white/10 text-slate-500",
+                              : "bg-gray-100 dark:bg-white/10 text-slate-500 dark:text-slate-400",
                           )}
                         >
                           <goal.icon className="h-5 w-5" />
                         </div>
-                        <span className="font-semibold text-slate-800 text-lg">
+                        <span className="font-semibold text-slate-800 dark:text-slate-100 text-lg">
                           {(t as DynamicT)(`goals.items.${goal.id}`)}
                         </span>
                       </div>
@@ -623,7 +623,7 @@ export default function OnboardingPage() {
                 }}
               >
                 <div className="text-center space-y-2">
-                  <h1 className="text-2xl md:text-3xl font-extrabold tracking-tight text-slate-900">
+                  <h1 className="text-2xl md:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">
                     {t("usage.title", { app_name: config.app.shortName })}
                   </h1>
                   <p className="text-muted-foreground text-lg">
@@ -648,10 +648,10 @@ export default function OnboardingPage() {
                     >
                       <RadioGroupItem value={type.id} className="mt-1.25" />
                       <div className="space-y-0.5">
-                        <span className="block font-bold text-slate-900 text-base">
+                        <span className="block font-bold text-slate-900 dark:text-white text-base">
                           {(t as DynamicT)(`usage.types.${type.id}.label`)}
                         </span>
-                        <span className="block text-slate-500 leading-relaxed">
+                        <span className="block text-slate-500 dark:text-slate-400 leading-relaxed">
                           {(t as DynamicT)(`usage.types.${type.id}.desc`)}
                         </span>
                       </div>
@@ -703,12 +703,12 @@ export default function OnboardingPage() {
                   if (!loading) updateStep(5, true);
                 }}
               >
-                <div className="mx-auto flex h-24 w-24 items-center justify-center rounded-full bg-green-100 mb-6 animate-pulse">
-                  <CheckCircle2 className="h-12 w-12 text-green-600" />
+                <div className="mx-auto flex h-24 w-24 items-center justify-center rounded-full bg-green-100 dark:bg-green-950/30 mb-6 animate-pulse">
+                  <CheckCircle2 className="h-12 w-12 text-green-600 dark:text-green-400" />
                 </div>
 
                 <div className="space-y-4">
-                  <h1 className="text-3xl md:text-4xl font-extrabold tracking-tight text-slate-900">
+                  <h1 className="text-3xl md:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white">
                     {t("completion.title", { name: fullName.split(" ")[0] })}
                   </h1>
                   <p className="text-muted-foreground text-lg md:text-xl max-w-md mx-auto">

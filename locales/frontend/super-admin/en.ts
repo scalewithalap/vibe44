@@ -285,6 +285,9 @@ const messages = {
         copySuccess: "Email copied",
         copiedEmails: "Copied {count} emails",
         emailCopied: "Email copied",
+        searchPlaceholder: "Search newsletter subscribers...",
+        email: "Email",
+        date: "Date Joined",
       },
     },
 

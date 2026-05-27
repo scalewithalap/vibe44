@@ -196,6 +196,9 @@ const messages = {
         copySuccess: "Correo copiado",
         copiedEmails: "{count} correos copiados",
         emailCopied: "Correo copiado",
+        searchPlaceholder: "Buscar suscriptores del boletín...",
+        email: "Correo electrónico",
+        date: "Fecha de registro",
       },
     },
     contacts: {

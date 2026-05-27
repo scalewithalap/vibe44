@@ -290,6 +290,9 @@ const messages = {
         copySuccess: "Email copié",
         copiedEmails: "{count} emails copiés",
         emailCopied: "Email copié",
+        searchPlaceholder: "Rechercher des abonnés à la newsletter...",
+        email: "Adresse e-mail",
+        date: "Date d'inscription",
       },
     },
 

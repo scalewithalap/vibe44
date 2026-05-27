@@ -437,6 +437,7 @@ CREATE TABLE IF NOT EXISTS waitlist_subscribers (
   full_name TEXT,
   source TEXT DEFAULT 'landing',
   status TEXT DEFAULT 'pending' NOT NULL,
+  locale TEXT DEFAULT 'en' NOT NULL,
   approved_at TIMESTAMPTZ,
   created_at TIMESTAMPTZ DEFAULT now()
 );
@@ -496,10 +497,13 @@ CREATE TABLE IF NOT EXISTS contact_submissions (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   name TEXT NOT NULL,
   email TEXT NOT NULL,
+  phone TEXT,
   subject TEXT NOT NULL,
   message TEXT NOT NULL,
   status TEXT NOT NULL DEFAULT 'new',
   admin_notes TEXT,
+  browser TEXT,
+  os TEXT,
   created_at TIMESTAMPTZ DEFAULT now()
 );
 
@@ -515,6 +519,7 @@ CREATE POLICY "Anyone can insert contact submissions"
     AND email ~* '^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$'
     AND length(subject) BETWEEN 1 AND 500
     AND length(message) BETWEEN 1 AND 5000
+    AND (phone IS NULL OR length(phone) <= 30)
   );
 
 -- Admin and service_role can read submissions
