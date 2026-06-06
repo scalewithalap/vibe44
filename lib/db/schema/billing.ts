@@ -1,5 +1,5 @@
 /**
- * Invoices table.
+ * Billing schema: invoices and tier credit limits.
  */
 import { pgTable, uuid, text, timestamp, integer, index, check, sql } from "./_drizzle";
 import { profiles } from "./users";
@@ -65,3 +65,29 @@ export type Invoice = typeof invoices.$inferSelect;
  * New Invoice type definition.
  */
 export type NewInvoice = typeof invoices.$inferInsert;
+
+// =============================================================================
+// TIER CREDITS LOOKUP TABLE
+// =============================================================================
+
+/**
+ * Database-side mirror of PRICING_TIERS[*].credits from lib/config/pricing.ts.
+ * Used by deduct_credits RPC to avoid hardcoding tier names/limits.
+ * Managed by application migrations — NOT by end users.
+ *
+ * SYNC: Rows must match PRICING_TIERS[*].credits in lib/config/pricing.ts
+ */
+export const tierCredits = pgTable("tier_credits", {
+  tierId: text("tier_id").primaryKey(),
+  creditsLimit: integer("credits_limit").notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow(),
+});
+
+/**
+ * TierCredit type definition.
+ */
+export type TierCredit = typeof tierCredits.$inferSelect;
+/**
+ * New TierCredit type definition.
+ */
+export type NewTierCredit = typeof tierCredits.$inferInsert;

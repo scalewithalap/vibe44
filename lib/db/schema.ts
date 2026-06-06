@@ -11,7 +11,7 @@
  * - schema/blog.ts           — blogCategories, posts
  * - schema/marketing.ts      — waitlistSubscribers, contactSubmissions
  * - schema/projects.ts       — projects
- * - schema/billing.ts        — invoices
+ * - schema/billing.ts        — invoices, tierCredits
  * - schema/notifications.ts  — notificationPreferences
  * - schema/activity.ts       — activityLogs, apiKeys, apiUsageLogs
  * - schema/support.ts        — aiConversations, aiMessages, supportTickets, ticketReplies, knowledgeBase
@@ -66,8 +66,8 @@ export { projects } from "./schema/projects";
 export type { Project, NewProject } from "./schema/projects";
 
 // Billing
-export { invoices } from "./schema/billing";
-export type { Invoice, NewInvoice } from "./schema/billing";
+export { invoices, tierCredits } from "./schema/billing";
+export type { Invoice, NewInvoice, TierCredit, NewTierCredit } from "./schema/billing";
 
 // Notifications
 export { notificationPreferences } from "./schema/notifications";
