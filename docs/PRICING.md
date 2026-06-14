@@ -6,7 +6,7 @@ One-time purchase. No monthly fees. No per-seat SaaS tax. Pay once, own forever,
 
 |                               | 🔥**Starter**     | ⭐**Growth** _(BEST SELLER)_ | 💸**Agency** _(Best Value)_ |
 | :---------------------------- | :---------------- | :--------------------------- | :-------------------------- |
-| **Price**                     | **$287** ~~$471~~ | **$687** ~~$1,250~~          | **$1,187** ~~$2,424~~       |
+| **Price**                     | **$197** ~~$329~~ | **$497** ~~$929~~            | **$997** ~~$2,035~~         |
 |                               | Save 39%+         | Save 45%+                    | Save 51%+                   |
 | **Developer Seats**           | 1                 | 6                            | 12                          |
 | **Deployed Projects**         | **UNLIMITED**     | **UNLIMITED**                | **UNLIMITED**               |
@@ -25,7 +25,7 @@ One-time purchase. No monthly fees. No per-seat SaaS tax. Pay once, own forever,
 | **Private Discord Community** | ✅                | ✅                           | ✅                          |
 | **Consultation Call**         | ❌                | **30-min**                   | **30-min**                  |
 | **White-Label Rights**        | ❌                | ❌                           | ✅                          |
-| **Cost per Developer**        | $287              | **$114** _(60% off)_         | **$99** _(65% off)_         |
+| **Cost per Developer**        | $197              | **$114** _(60% off)_         | **$99** _(65% off)_         |
 | **Cost per Hour Saved**       | $0.60             | **$0.24**                    | **$0.21**                   |
 | **Ideal For**                 | Solo Founders     | Small Dev Teams              | Agencies                    |
 
@@ -54,7 +54,7 @@ Built this yourself? Here's what you'd pay for each module separately:
 | **ElevenLabs Voice**            | $800+        | Real-time TTS/STT with audio wave visualization               |
 | **super-admin Dashboard & CMS** | $1,000+      | Full CRUD for users, tickets, content. Not a DB viewer.       |
 | **OWASP Security Audit**        | $3,000+      | Published PDF for enterprise sales closings                   |
-| **Total Value**                 | **$8,800+**  | **You pay: $287** (Starter) — **96.74% off**                  |
+| **Total Value**                 | **$8,800+**  | **You pay: $197** (Starter) — **96.74% off**                  |
 
 ---
 

@@ -53,7 +53,7 @@ Built this yourself? Here's what you'd pay for each module separately:
 | **ElevenLabs Voice**            | $800+        | Real-time TTS/STT with audio wave visualization               |
 | **super-admin Dashboard & CMS** | $1,000+      | Full CRUD for users, tickets, content. Not a DB viewer.       |
 | **OWASP Security Audit**        | $3,000+      | Published PDF for enterprise sales closings                   |
-| **Total Value**                 | **$8,800+**  | **You pay: $287** (Starter) — **96.74% off**                  |
+| **Total Value**                 | **$8,800+**  | **You pay: $197** (Starter) — **96.74% off**                  |
 
 ---
 
