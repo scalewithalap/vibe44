@@ -154,7 +154,7 @@ import { CHART_COLORS } from "@/lib/chart-colors";
 Mandate the use of the centralized `ChartContainer` for all visualizations to inherently manage responsive scaling and hydration stability. Remove any deprecated `ResponsiveContainer` usages with manual `mounted` guards.
 
 ``tsx
-<ChartContainer config={chartConfig} className="min-h-[320px] w-full">
+<ChartContainer config={chartConfig} className="min-h-80 w-full">
   <AreaChart data={data}>{/* ... */}</AreaChart>
 </ChartContainer>
 ``

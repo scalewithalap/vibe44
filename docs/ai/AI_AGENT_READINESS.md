@@ -207,7 +207,7 @@ SKILL.md declares it. Every existing action reinforces it.
 - [x] i18n validation scripts — automated parity checks
 - [x] 4-step Server Action pattern — enforced across 25 files
 - [x] CI gating — lint + type-check before build
-- [x] 890 tests across 84 unit test files + 9 E2E suites — AI output validated
+- [x] 900+ tests across 87 unit test files + 9 E2E suites — AI output validated
 - [x] Graphify knowledge graph — 2,085 nodes, 3,795 edges, 48 reported community hubs ([setup guide](/docs/ai/graphify))
 
 ---

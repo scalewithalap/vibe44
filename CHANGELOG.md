@@ -4,35 +4,41 @@
 
 ---
 
-## [1.0.0] - 22nd May, 2026
+## [1.0.0] - 17th August, 2026
 
 ### 🚀 Core Architecture & Developer Experience
 
 - **Agent-Native Architecture** — Integrates Graphify AST-level codebase mapping to eliminate AI agent hallucination and reduce AI token usage by up to 71.5x.
 - **AI Developer Tooling** — Includes dedicated `.agents/` skills and workflows alongside `AGENTS.md` and `CLAUDE.md` for zero-hallucination AI-assisted development.
-- **Strict Tech Stack** — Utilizes Next.js 16 App Router, TypeScript 6 (Strict), Drizzle ORM, and Zod validation. Guarantees testing parity with 890 unit tests and comprehensive E2E Playwright coverage.
+- **Strict Tech Stack** — Utilizes Next.js 16 App Router (v16.3.1), TypeScript 6 (Strict), Drizzle ORM, and Zod validation. Guarantees testing parity with 900+ unit tests and comprehensive E2E Playwright coverage.
 - **Interactive Setup Wizard** — Provides a robust CLI with interactive prompts, automatic environment variable generation, and manual database bootstrapping instructions. Generates exclusively `.env.local` to avoid clutter, wraps special-character values in double quotes, and guarantees clean builds.
 - **Universal Background Jobs** — Decouples transport logic into swappable Upstash QStash and Trigger.dev adapters with unified dependency health checks.
-- **Modular Background Jobs** — Decoupled configuration validation (`lib/jobs/config.ts`) from dynamic Database/handler pathways to safeguard system health endpoints without side effects.
+- **Modular Background Jobs** — Decouples configuration validation (`lib/jobs/config.ts`) from dynamic Database/handler pathways to safeguard system health endpoints without side effects.
 - **Performance Optimization** — Employs `Promise.all` for parallel database queries, cursor-based pagination, request-level React `cache()`, and dynamic imports to ensure high performance.
+- **Safe Sitemap Fallbacks** — Hardens dynamic blog queries in `app/sitemap.ts` to log non-blocking warnings during static generation and offline database builds, preventing build-time failure cascades.
+- **Drizzle Explicit Projections** — Enforces explicit column projections across all Drizzle ORM queries, including organization management server actions, eliminating bare select operations.
+- **Middleware Feature Gates** — Standardizes middleware route guards in `proxy.ts` using centralized `is[Feature]Enabled()` helpers from `@/lib/config/app`.
+- **Zero-Vulnerability Overrides** — Remediates sub-dependency security advisories across OpenTelemetry, Axios, Engine.IO, and Nanoid to guarantee 0 vulnerabilities on `npm audit` and `npm run security:audit`.
 - **Avatar Storage RLS Bypass** — Uses service role client for avatar upload URL generation and deletion to bypass `storage.objects` RLS, with session identity validated first.
 - **Middleware Profile Fallback** — Profile resolution queries the user-authenticated client first, falling back to service role only when the profile is not found and a valid `SUPABASE_SECRET_KEY` is present.
-- **Locale Scoping & Type Integrity** — Hardened AI legal page publishing and configuration transitions to isolate workflows completely by locale and type, preventing accidental cross-locale state conflicts.
+- **Locale Scoping & Type Integrity** — Hardens AI legal page publishing and configuration transitions to isolate workflows completely by locale and type, preventing accidental cross-locale state conflicts.
 
 ### 🎨 Design System & UI
 
 - **Glassmorphism 2.0** — Delivers premium crystal surfaces (`bg-white/50 backdrop-blur-2xl`), tri-font typography (Space Grotesk, DM Sans, Fragment Mono), and OKLCH color tokens.
+- **Lighthouse 100/100 Tuning** — Achieves 100/100 on desktop and mobile audits across Performance, Accessibility, Best Practices, SEO, and Agentic Browsing with zero failed checks.
 - **Touch-First Ergonomics** — Enforces strict 44px minimum tap targets, fluid Bento Grid layouts, and iOS safe-area integration for mobile perfection.
 - **Dynamic Interactions** — Features animated GlowCards, emoji loaders, spring-physics collapsible navigation, and smart sticky headers using `motion/react`.
 - **Super-Admin Dashboard** — Supplies 17 modular management tools for users, billing, support tickets, waitlists, and AI-powered legal document generation, all featuring standardized UI and centralized CSV exports.
-- **Internationalization (i18n)** — Maintains 100% key parity across EN, ES, and FR locales with localized marketing forms and transactional emails.
+- **Internationalization (i18n)** — Maintains 100% key parity across EN, ES, and FR locales with automated regression suite (`locale-parity.test.ts`), localized marketing forms, and transactional emails.
 - **Avatar Aspect Ratio** — Global `AvatarImage` uses `object-cover object-center` for automatic 1:1 cropping and normalizes empty `src` to `undefined` to prevent browser warnings.
-- **Testimonials Network Optimization** — Eliminated remote dependencies on external random avatar providers, adopting dynamic high-fidelity CSS-native glassmorphic gradients and initials, alongside an explicitly hardened Next.js `allowedPatterns` image configuration.
+- **Testimonials Network Optimization** — Eliminates remote dependencies on external random avatar providers, adopting dynamic high-fidelity CSS-native glassmorphic gradients and initials, alongside an explicitly hardened Next.js `allowedPatterns` image configuration.
 - **Core Web Vitals Tuning** — Dynamic progressive loading separates marketing page components into Server and Client lazy wrappers (`BelowFoldSections.tsx`) to drastically cut main-thread blocking time.
 
 ### 🔐 Security & Authentication
 
 - **Enterprise Authentication** — Supports passkeys, magic links, OAuth (Google/GitHub), and TOTP MFA with step-up verification, secure email verification, PKCE-style server-side verification, and fail-closed middleware enforcement.
+- **Supabase Storage Isolation** — Implements user-scoped folder `SELECT` policies for `avatars` and `post-images` buckets (`(storage.foldername(name))[1] = (select auth.uid())::text`) to enable safe quota calculations while preventing directory enumeration.
 - **Email Verification Redirect** — Server-side OTP confirmation immediately redirects to `/verified`, eliminating duplicate page renders and client-side flash.
 - **OWASP Compliance** — Enforces Row-Level Security (RLS) on all 32 tables, strict CSP nonce policies, SSRF URL sanitization, and cryptographic safety (zero `Math.random()` in server code).
 - **Edge Rate Limiting** — Integrates Upstash Redis to provide route-level rate limiting, brute-force bans, and circuit breakers across 56+ public and authenticated API routes.

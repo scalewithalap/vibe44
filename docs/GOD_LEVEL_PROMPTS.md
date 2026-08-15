@@ -191,7 +191,7 @@ Adapters:
 ## Verification
 
 - Run `npm run type-check`, relevant tests, and build before marking implementation complete unless blocked or forbidden.
-- Current unit test baseline: 890 tests across 84 unit test files.
+- Current unit test baseline: 900+ tests across 87 unit test files.
 
 ## Agent File Maintenance
 

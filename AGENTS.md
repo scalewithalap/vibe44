@@ -11,7 +11,7 @@ This is the shared root instruction file for agents working on Vibe44. Keep it c
 
 ## Project Shape
 
-Vibe44 is a Next.js 16, React 19, TypeScript 6 application with Supabase Auth, Drizzle ORM, next-intl, Tailwind CSS 4, Fumadocs MDX content, and adapter-based integrations for payments, AI, email, analytics, and voice. Guarantees testing parity with 900 unit tests and E2E Playwright coverage.
+Vibe44 is a Next.js 16, React 19, TypeScript 6 application with Supabase Auth, Drizzle ORM, next-intl, Tailwind CSS 4, Fumadocs MDX content, and adapter-based integrations for payments, AI, email, analytics, and voice. Guarantees testing parity with 900+ unit tests across 87 test files and E2E Playwright coverage.
 
 Key paths:
 

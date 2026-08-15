@@ -57,8 +57,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       }));
     } catch (error) {
       captureError(error, "sitemap");
-      log.error("[Sitemap] Failed to fetch blog posts:", error);
-      // Continue with static pages only
+      const message = error instanceof Error ? error.message : String(error);
+      log.warn(`[Sitemap] Could not query dynamic blog posts (${message}). Proceeding with static routes.`);
     }
   }
 

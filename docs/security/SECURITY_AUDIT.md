@@ -16,7 +16,7 @@
 | Server Actions      | 28                                       |
 | API Routes          | 21 (groups)                              |
 | Webhook Endpoints   | 5 (one per payment provider)             |
-| Unit Tests          | 890 tests across 84 unit test files      |
+| Unit Tests          | 900+ tests across 87 unit test files     |
 | E2E Tests           | 9 suites (Playwright)                    |
 | Result              | **PASS — Zero Critical Vulnerabilities** |
 
@@ -406,18 +406,18 @@ Backend reads use explicit Drizzle projections instead of bare `.select()`. Dash
 
 ## 🧪 Testing Coverage
 
-| Suite            | Tool       | Files | Tests | Coverage                                                       |
-| :--------------- | :--------- | ----: | ----: | :------------------------------------------------------------- |
-| Unit             | Vitest     |    84 |   890 | Actions, utilities, config, payments, auth, security, services |
-| E2E: Auth        | Playwright |     1 |     — | Signup, login, reset, sessions                                 |
-| E2E: Super-Admin | Playwright |     1 |     — | Users, impersonation, RBAC                                     |
-| E2E: Billing     | Playwright |     1 |     — | Checkout, subscriptions, portal                                |
-| E2E: Checkout    | Playwright |     1 |     — | Guest checkout, tier selection                                 |
-| E2E: Orgs        | Playwright |     1 |     — | Org CRUD, invitations, members                                 |
-| E2E: Account     | Playwright |     1 |     — | Deletion, cleanup, session termination                         |
-| E2E: MFA         | Playwright |     1 |     — | TOTP enrollment, QR code, OTP input                            |
-| E2E: Passkeys    | Playwright |     1 |     — | WebAuthn registration, security tab UI                         |
-| E2E: Example     | Playwright |     1 |     — | Template for new E2E tests                                     |
+| Suite            | Tool       | Files | Tests | Coverage                                                             |
+| :--------------- | :--------- | ----: | ----: | :------------------------------------------------------------------- |
+| Unit             | Vitest     |    87 |  900+ | Actions, utilities, config, payments, auth, security, services, i18n |
+| E2E: Auth        | Playwright |     1 |     — | Signup, login, reset, sessions                                       |
+| E2E: Super-Admin | Playwright |     1 |     — | Users, impersonation, RBAC                                           |
+| E2E: Billing     | Playwright |     1 |     — | Checkout, subscriptions, portal                                      |
+| E2E: Checkout    | Playwright |     1 |     — | Guest checkout, tier selection                                       |
+| E2E: Orgs        | Playwright |     1 |     — | Org CRUD, invitations, members                                       |
+| E2E: Account     | Playwright |     1 |     — | Deletion, cleanup, session termination                               |
+| E2E: MFA         | Playwright |     1 |     — | TOTP enrollment, QR code, OTP input                                  |
+| E2E: Passkeys    | Playwright |     1 |     — | WebAuthn registration, security tab UI                               |
+| E2E: Example     | Playwright |     1 |     — | Template for new E2E tests                                           |
 
 ### CI Pipeline
 

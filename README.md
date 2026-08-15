@@ -664,7 +664,7 @@ Edit this file → entire app updates. Header logo to email footer. No search-an
 | **oRPC Type-Safe API**          | ✅ Built-in                                                     | ❌ N/A            | ✅ Hono/oRPC             | ❌ N/A     |
 | **AI Legal Generator**          | ✅ Gemini-powered                                               | ❌ N/A            | ❌ N/A                   | ❌ N/A     |
 | **super-admin Dashboard**       | ✅ 17 Modules + Impersonation                                   | ⚠️ Basic          | ✅ Admin + Impersonation | ❌ N/A     |
-| **E2E + Unit Tests + CI**       | ✅ 890 tests across 84 files + CI                               | ❌ N/A            | ✅ Playwright            | ❌ N/A     |
+| **E2E + Unit Tests + CI**       | ✅ 900+ tests across 87 files + CI                              | ❌ N/A            | ✅ Playwright            | ❌ N/A     |
 | **Rate Limiting + Breaker**     | ✅ Edge Redis + Circuit Breaker                                 | ❌ N/A            | ❌ N/A                   | ❌ N/A     |
 | **Seat-Based Billing**          | ✅ Stripe-native + DB                                           | ❌ N/A            | ✅ Built-in              | ❌ N/A     |
 | **Universal Email Adapter**     | ✅ 4 providers + 13 templates                                   | ⚠️ Mailgun/Resend | ✅ Built-in              | ⚠️ Basic   |
