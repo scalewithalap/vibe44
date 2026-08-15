@@ -1,0 +1,39 @@
+# 🎨 Frontend
+
+> 14 nodes · cohesion 0.19
+
+## Key Concepts
+
+- **carousel.tsx** (17 connections) — `components/ui/carousel.tsx`
+- **useCarousel()** (5 connections) — `components/ui/carousel.tsx`
+- **CarouselContent()** (3 connections) — `components/ui/carousel.tsx`
+- **CarouselItem()** (3 connections) — `components/ui/carousel.tsx`
+- **CarouselNext()** (3 connections) — `components/ui/carousel.tsx`
+- **CarouselPrevious()** (3 connections) — `components/ui/carousel.tsx`
+- **Carousel()** (2 connections) — `components/ui/carousel.tsx`
+- **CarouselApi** (1 connections) — `components/ui/carousel.tsx`
+- **CarouselContext** (1 connections) — `components/ui/carousel.tsx`
+- **CarouselContextProps** (1 connections) — `components/ui/carousel.tsx`
+- **CarouselOptions** (1 connections) — `components/ui/carousel.tsx`
+- **CarouselPlugin** (1 connections) — `components/ui/carousel.tsx`
+- **CarouselProps** (1 connections) — `components/ui/carousel.tsx`
+- **UseCarouselParameters** (1 connections) — `components/ui/carousel.tsx`
+
+## Relationships
+
+- [cn](cn.md) (7 shared connections)
+- [logger.ts](logger.ts.md) (2 shared connections)
+
+## Source Files
+
+- `components/ui/carousel.tsx`
+
+## Audit Trail
+
+- EXTRACTED: 26 (100%)
+- INFERRED: 0 (0%)
+- AMBIGUOUS: 0 (0%)
+
+---
+
+*Part of the graphify knowledge wiki. See [index](index.md) to navigate.*
