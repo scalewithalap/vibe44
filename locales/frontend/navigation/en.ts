@@ -46,6 +46,9 @@ const messages = {
     logoAlt: "{company} Logo",
     helpSupport: "Help & Support",
     overview: "Overview",
+    toggleMenu: "Toggle navigation menu",
+    openMenu: "Open navigation menu",
+    closeMenu: "Close navigation menu",
   },
   Footer: {
     copyright: "Copyright © {year} {company}. All rights reserved.",

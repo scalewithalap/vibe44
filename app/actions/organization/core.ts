@@ -298,7 +298,20 @@ export async function getOrganization(
     }
 
     const [org] = await db
-      .select()
+      .select({
+        id: organizations.id,
+        name: organizations.name,
+        slug: organizations.slug,
+        logoUrl: organizations.logoUrl,
+        ownerId: organizations.ownerId,
+        subscriptionTier: organizations.subscriptionTier,
+        maxMembers: organizations.maxMembers,
+        seatCount: organizations.seatCount,
+        seatPriceId: organizations.seatPriceId,
+        settings: organizations.settings,
+        createdAt: organizations.createdAt,
+        updatedAt: organizations.updatedAt,
+      })
       .from(organizations)
       .where(eq(organizations.id, orgId));
 

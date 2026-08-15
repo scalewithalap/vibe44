@@ -79,6 +79,7 @@ export function NewsletterForm({
         type="submit"
         disabled={isPending || isSuccess || !email}
         size={isStacked ? "default" : "icon"}
+        aria-label={isSuccess ? "Subscribed to newsletter" : "Subscribe to newsletter"}
         className={cn(
           "bg-slate-900 dark:bg-slate-100 hover:bg-slate-800 dark:hover:bg-white text-white dark:text-slate-900 rounded-xl shrink-0 h-12 shadow-sm transition-transform flex items-center justify-center font-bold",
           !isStacked && "w-full sm:w-12 active:scale-95",

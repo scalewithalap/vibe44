@@ -125,7 +125,7 @@ export function Hero({ children }: HeroProps) {
           {/* Primary CTA */}
           <Link
             href={primaryCta.href}
-            className="group relative inline-flex h-12 items-center font-bold justify-center overflow-hidden rounded-full bg-primary px-8 text-primary-foreground transition-all duration-300 hover:bg-primary/90 hover:scale-105 hover:shadow-[0_0_40px_-10px_rgba(var(--primary),0.5)]"
+            className="group relative inline-flex h-12 items-center font-bold justify-center overflow-hidden rounded-full bg-primary px-8 text-primary-foreground transition-[transform,background-color,box-shadow,color] duration-300 hover:bg-primary/90 hover:scale-105 hover:shadow-[0_0_40px_-10px_rgba(var(--primary),0.5)]"
           >
             <span className="mr-2">
               {isWaitlistEnabled() ? tWaitlist("join") : primaryCta.text}
@@ -149,9 +149,10 @@ export function Hero({ children }: HeroProps) {
                   src="/dashboard-mockup.png"
                   alt={t("altMockup")}
                   width={1920}
-                  height={1080}
+                  height={911}
                   className="hidden dark:block w-full h-auto"
                   priority
+                  fetchPriority="high"
                   sizes="(max-width: 768px) 100vw, (max-width: 1200px) 90vw, 1152px"
                   style={{ width: "100%", height: "auto" }}
                 />
@@ -160,9 +161,10 @@ export function Hero({ children }: HeroProps) {
                   src="/dashboard-mockup-light.png"
                   alt={t("altMockup")}
                   width={1920}
-                  height={1080}
+                  height={911}
                   className="block dark:hidden w-full h-auto"
                   priority
+                  fetchPriority="high"
                   sizes="(max-width: 768px) 100vw, (max-width: 1200px) 90vw, 1152px"
                   style={{ width: "100%", height: "auto" }}
                 />

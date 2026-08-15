@@ -2069,7 +2069,15 @@ USING (
 -- =============================================================================
 -- AVATARS (Public)
 -- =============================================================================
--- Hardening: No SELECT policy to prevent directory listing.
+-- Scoped SELECT policy allows users to list/select only their own avatar folder.
+
+CREATE POLICY "Users can view own avatar objects"
+ON storage.objects FOR SELECT
+TO authenticated
+USING (
+  bucket_id = 'avatars'
+  AND (storage.foldername(name))[1] = (select auth.uid())::text
+);
 
 CREATE POLICY "Users can upload own avatar"
 ON storage.objects FOR INSERT
@@ -2098,7 +2106,15 @@ USING (
 -- =============================================================================
 -- POST IMAGES (Public)
 -- =============================================================================
--- Hardening: No SELECT policy to prevent directory listing.
+-- Scoped SELECT policy allows users to list/select only their own post-images folder.
+
+CREATE POLICY "Users can view own post images"
+ON storage.objects FOR SELECT
+TO authenticated
+USING (
+  bucket_id = 'post-images'
+  AND (storage.foldername(name))[1] = (select auth.uid())::text
+);
 
 CREATE POLICY "Authenticated users can upload post images"
 ON storage.objects FOR INSERT

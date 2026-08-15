@@ -55,7 +55,11 @@ function ViewportGate({
   }, [rootMargin]);
 
   return (
-    <div ref={ref} style={{ minHeight: visible ? undefined : "200px" }}>
+    <div
+      ref={ref}
+      className="content-visibility-auto"
+      style={{ minHeight: visible ? undefined : "200px" }}
+    >
       {visible ? children : <SectionSkeleton />}
     </div>
   );

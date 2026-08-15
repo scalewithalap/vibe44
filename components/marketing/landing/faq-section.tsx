@@ -116,10 +116,10 @@ export function FAQ({
     <section className="py-18 relative" id="faq">
       <div className="container mx-auto px-4 md:px-8 max-w-7xl">
         <div className="text-center mb-6">
-          <h2 className="font-heading text-3xl font-bold tracking-tight sm:text-4xl mb-2">
+          <h2 className="font-heading text-3xl font-bold tracking-tight sm:text-4xl mb-2 text-foreground">
             {displayTitle}
           </h2>
-          <p className="text-lg text-slate-250 dark:text-slate-750">
+          <p className="text-lg text-muted-foreground">
             {displayDescription}
           </p>
         </div>
@@ -137,7 +137,7 @@ export function FAQ({
                     <CircleQuestionMark className="w-5 h-5" /> {faq.question}
                   </div>
                 </AccordionTrigger>
-                <AccordionContent className="text-slate-250 dark:text-slate-750 leading-relaxed tracking-tight text-lg">
+                <AccordionContent className="text-muted-foreground leading-relaxed tracking-tight text-lg">
                   {faq.answer}
                 </AccordionContent>
               </AccordionItem>

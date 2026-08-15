@@ -271,7 +271,7 @@ export function Header() {
             /* Authenticated: Show "Go to Dashboard" */
             <Button
               asChild
-              className={`group min-w-[100px] sm:min-w-[200px] relative overflow-hidden rounded-full bg-primary h-9 sm:h-10 text-sm sm:text-base font-bold text-primary-foreground transition-all duration-300 hover:bg-primary/90 hover:shadow-[0_0_40px_-10px_rgba(var(--primary),0.5)] shadow-xl ${
+              className={`group min-w-25 sm:min-w-50 relative overflow-hidden rounded-full bg-primary h-9 sm:h-10 text-sm sm:text-base font-bold text-primary-foreground transition-all duration-300 hover:bg-primary/90 hover:shadow-[0_0_40px_-10px_rgba(var(--primary),0.5)] shadow-xl ${
                 isOpen ? "hidden md:flex" : "flex"
               }`}
             >
@@ -292,7 +292,7 @@ export function Header() {
 
               <Button
                 asChild
-                className={`group min-w-[90px] sm:min-w-[110px] relative overflow-hidden rounded-full bg-primary h-9 sm:h-10 text-sm sm:text-base font-bold text-primary-foreground transition-all duration-300 hover:bg-primary/90 hover:shadow-[0_0_40px_-10px_rgba(var(--primary),0.5)] shadow-xl ${
+                className={`group min-w-22.5 sm:min-w-27.5 relative overflow-hidden rounded-full bg-primary h-9 sm:h-10 text-sm sm:text-base font-bold text-primary-foreground transition-all duration-300 hover:bg-primary/90 hover:shadow-[0_0_40px_-10px_rgba(var(--primary),0.5)] shadow-xl ${
                   isOpen ? "hidden md:flex" : "flex"
                 }`}
               >
@@ -310,7 +310,11 @@ export function Header() {
 
           {/* Mobile Menu Toggle */}
           <button
-            className="md:hidden p-2.5 sm:p-3 min-w-[40px] h-[40px] sm:min-w-[44px] sm:min-h-[44px] flex items-center justify-center text-muted-foreground hover:text-foreground bg-background/50 backdrop-blur-md rounded-full border border-border/40"
+            type="button"
+            aria-label={isOpen ? t("closeMenu") : t("openMenu")}
+            aria-expanded={isOpen}
+            aria-controls="mobile-navigation-menu"
+            className="md:hidden min-w-11 min-h-11 w-11 h-11 flex items-center justify-center text-muted-foreground hover:text-foreground bg-background/50 backdrop-blur-md rounded-full border border-border/40 transition-colors focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none"
             onClick={() => setIsOpen(!isOpen)}
           >
             {isOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
@@ -322,6 +326,9 @@ export function Header() {
       <AnimatePresence>
         {isOpen && (
           <m.div
+            id="mobile-navigation-menu"
+            role="region"
+            aria-label={t("overview")}
             initial={{ opacity: 0, y: -20, scale: 0.95 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -20, scale: 0.95 }}

@@ -59,7 +59,7 @@ export function LogoTicker({ logos, title, className }: LogoTickerProps) {
           {[...logos, ...logos].map((logo, index) => (
             <div
               key={index}
-              className="group flex items-center justify-center grayscale opacity-50 transition-all duration-300 hover:grayscale-0 hover:opacity-100 dark:brightness-0 dark:invert dark:opacity-60 dark:hover:opacity-100 cursor-pointer"
+              className="group flex items-center justify-center grayscale opacity-50 transition-[filter,opacity] duration-300 hover:grayscale-0 hover:opacity-100 dark:brightness-0 dark:invert dark:opacity-60 dark:hover:opacity-100 cursor-pointer"
             >
               <div className="relative h-8 w-32">
                 {/* Placeholder Logic: In production, these should be real SVGs. 

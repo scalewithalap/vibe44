@@ -418,7 +418,7 @@ export function RoiCalculator() {
               </div>
 
               {/* ROI multiple pill */}
-              <div className="inline-flex items-center gap-2 bg-emerald-50 border border-emerald-200/60 text-emerald-700 rounded-full px-4 py-1.5 text-sm font-medium">
+              <div className="inline-flex items-center gap-2 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200/60 dark:border-emerald-800/60 text-emerald-700 dark:text-emerald-300 rounded-full px-4 py-1.5 text-sm font-medium">
                 <TrendingUp className="w-3.5 h-3.5" />
                 {roiMultiple}× {t("roiMultiple")}
               </div>

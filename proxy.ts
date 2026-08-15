@@ -39,7 +39,14 @@ import {
   createBannedResponse,
 } from "@/lib/ratelimit";
 import { logAuthEvent } from "@/lib/security/alerts";
-import { config as appConfig } from "@/lib/config";
+import {
+  isBlogEnabled,
+  isProjectsEnabled,
+  isOrganizationsEnabled,
+  isAffiliatesEnabled,
+  isSupportTicketsEnabled,
+  isDocsEnabled,
+} from "@/lib/config/app";
 import { log } from "@/lib/system/logger";
 import { validateCSRFToken } from "@/lib/auth/csrf";
 import { getClientIp } from "@/lib/utils";
@@ -249,7 +256,7 @@ export async function proxy(request: NextRequest) {
     // CSP
     const fastCsp = [
       "default-src 'self'",
-      `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${isDev ? " 'unsafe-eval'" : ""}`,
+      `script-src 'self' 'nonce-${nonce}' 'strict-dynamic' 'unsafe-inline' https: http:${isDev ? " 'unsafe-eval'" : ""}`,
       "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
       "font-src 'self' https://fonts.gstatic.com",
       "img-src 'self' data: blob: https:",
@@ -268,6 +275,8 @@ export async function proxy(request: NextRequest) {
     ].join("; ");
 
     fastResponse.headers.set("Content-Security-Policy", fastCsp);
+    fastResponse.headers.set("Cross-Origin-Opener-Policy", "same-origin");
+    fastResponse.headers.set("Origin-Agent-Cluster", "?1");
     fastResponse.headers.set("x-nonce", nonce);
     fastResponse.headers.set("x-pathname", pathname);
 
@@ -637,32 +646,32 @@ export async function proxy(request: NextRequest) {
     redirect: string;
   }> = [
     {
-      flag: appConfig.features.blog,
+      flag: isBlogEnabled(),
       routes: ["/blog"],
       redirect: "/",
     },
     {
-      flag: appConfig.features.projects,
+      flag: isProjectsEnabled(),
       routes: ["/dashboard/projects"],
       redirect: "/dashboard",
     },
     {
-      flag: appConfig.features.organizations,
+      flag: isOrganizationsEnabled(),
       routes: ["/dashboard/organizations"],
       redirect: "/dashboard",
     },
     {
-      flag: appConfig.features.affiliates,
+      flag: isAffiliatesEnabled(),
       routes: ["/dashboard/affiliates"],
       redirect: "/dashboard",
     },
     {
-      flag: appConfig.features.supportTickets,
+      flag: isSupportTicketsEnabled(),
       routes: ["/dashboard/support-tickets"],
       redirect: "/dashboard",
     },
     {
-      flag: appConfig.features.docs,
+      flag: isDocsEnabled(),
       routes: ["/docs"],
       redirect: "/",
     },
@@ -773,7 +782,7 @@ export async function proxy(request: NextRequest) {
   // ---------------------------------------------------------------------------
   const cspHeaderValue = [
     "default-src 'self'",
-    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${isDev ? " 'unsafe-eval'" : ""}`,
+    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic' 'unsafe-inline' https: http:${isDev ? " 'unsafe-eval'" : ""}`,
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
     "font-src 'self' https://fonts.gstatic.com",
     "img-src 'self' data: blob: https:",
@@ -792,6 +801,8 @@ export async function proxy(request: NextRequest) {
   ].join("; ");
 
   supabaseResponse.headers.set("Content-Security-Policy", cspHeaderValue);
+  supabaseResponse.headers.set("Cross-Origin-Opener-Policy", "same-origin");
+  supabaseResponse.headers.set("Origin-Agent-Cluster", "?1");
   supabaseResponse.headers.set("x-nonce", nonce);
 
   // 10. Continue with the request (session cookies updated)

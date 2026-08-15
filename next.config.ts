@@ -97,6 +97,10 @@ const nextConfig: NextConfig = {
           { key: "X-Content-Type-Options", value: "nosniff" },
           // Control referrer information
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          // Cross-Origin-Opener-Policy (isolate browsing context)
+          { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
+          // Origin-Agent-Cluster
+          { key: "Origin-Agent-Cluster", value: "?1" },
           // XSS protection (legacy, but still useful for older browsers)
           { key: "X-XSS-Protection", value: "1; mode=block" },
           // Permissions Policy (disable unnecessary features)

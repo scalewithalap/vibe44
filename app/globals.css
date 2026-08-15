@@ -322,27 +322,67 @@
 }
 
 /* =============================================================================
-   6. SCROLLBAR STYLING
+   6. SCROLLBAR & MODERN CSS UTILITIES
    ============================================================================= */
 
+@layer base {
+  html {
+    interpolate-size: allow-keywords;
+  }
+  
+  h1, h2, h3, h4, h5, h6 {
+    text-wrap: balance;
+  }
+  
+  p {
+    text-wrap: pretty;
+  }
+}
+
 @layer utilities {
-  /* Cross-browser scrollbar styling */
-  * {
+  /* Targeted scrollbar styling (scoped to prevent non-composited animation penalties) */
+  html,
+  body,
+  .custom-scrollbar,
+  [data-radix-scroll-area-viewport],
+  .overflow-y-auto,
+  .overflow-x-auto {
     scrollbar-width: thin;
     scrollbar-color: var(--border) transparent;
   }
 
   /* Webkit (Chrome, Edge, Safari) */
-  *::-webkit-scrollbar {
+  html::-webkit-scrollbar,
+  body::-webkit-scrollbar,
+  .custom-scrollbar::-webkit-scrollbar,
+  [data-radix-scroll-area-viewport]::-webkit-scrollbar,
+  .overflow-y-auto::-webkit-scrollbar,
+  .overflow-x-auto::-webkit-scrollbar {
     width: 6px;
     height: 6px;
   }
 
-  *::-webkit-scrollbar-track {
+  html::-webkit-scrollbar-track,
+  body::-webkit-scrollbar-track,
+  .custom-scrollbar::-webkit-scrollbar-track,
+  [data-radix-scroll-area-viewport]::-webkit-scrollbar-track,
+  .overflow-y-auto::-webkit-scrollbar-track,
+  .overflow-x-auto::-webkit-scrollbar-track {
     background: transparent;
   }
 
-  *::-webkit-scrollbar-thumb {
+  html::-webkit-scrollbar-thumb,
+  body::-webkit-scrollbar-thumb,
+  .custom-scrollbar::-webkit-scrollbar-thumb,
+  [data-radix-scroll-area-viewport]::-webkit-scrollbar-thumb,
+  .overflow-y-auto::-webkit-scrollbar-thumb,
+  .overflow-x-auto::-webkit-scrollbar-thumb {
     @apply bg-border rounded-full hover:bg-muted-foreground/50 transition-colors;
+  }
+
+  /* Performance: Content visibility for below-the-fold optimization */
+  .content-visibility-auto {
+    content-visibility: auto;
+    contain-intrinsic-size: 1px 700px;
   }
 }

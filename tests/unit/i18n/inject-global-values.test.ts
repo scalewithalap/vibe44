@@ -1,7 +1,22 @@
+/**
+ * =============================================================================
+ * i18n GLOBAL VALUES INJECTION TESTS
+ * =============================================================================
+ *
+ * Unit tests for `injectGlobalValues` utility.
+ *
+ * PURPOSE:
+ * Replaces global app configuration placeholders (e.g. `{company}`, `{app_name}`)
+ * across flat and deeply nested translation dictionaries before messages are
+ * passed to next-intl, ensuring consistent dynamic branding without hardcoding.
+ * =============================================================================
+ */
+
 import { describe, it, expect } from "vitest";
 import { injectGlobalValues } from "@/lib/i18n/inject-global-values";
 
 describe("injectGlobalValues", () => {
+  // Test global branding values to interpolate
   const values = { company: "Scale with Alap", app_name: "Vibe44" };
 
   it("replaces placeholders in flat string values", () => {

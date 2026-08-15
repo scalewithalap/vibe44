@@ -182,9 +182,9 @@ export function Footer() {
           <div
             className="col-span-1 lg:col-span-2 space-y-6"
           >
-            <h4 className="font-semibold text-slate-900 dark:text-slate-100 tracking-tight">
+            <h3 className="font-semibold text-slate-900 dark:text-slate-100 tracking-tight text-base">
               {tCommon("nav.product")}
-            </h4>
+            </h3>
             <ul className="space-y-4 text-sm font-medium">
               <FooterLink href="/#features">{t("features")}</FooterLink>
               <FooterLink href="/pricing">{t("pricing")}</FooterLink>
@@ -198,9 +198,9 @@ export function Footer() {
           <div
             className="col-span-1 lg:col-span-2 space-y-6"
           >
-            <h4 className="font-semibold text-slate-900 dark:text-slate-100 tracking-tight">
+            <h3 className="font-semibold text-slate-900 dark:text-slate-100 tracking-tight text-base">
               {tCommon("nav.company")}
-            </h4>
+            </h3>
             <ul className="space-y-4 text-sm font-medium">
               <FooterLink href="/#dx">{t("about")}</FooterLink>
               <FooterLink href="/contact">{t("contact")}</FooterLink>
@@ -219,9 +219,9 @@ export function Footer() {
             transition={{ delay: 0.3 }}
             className="col-span-2 lg:col-span-4 text-center bg-slate-50 dark:bg-slate-950 border border-slate-100 dark:border-slate-700 p-8 rounded-3xl shadow-sm"
           >
-            <h2 className="font-semibold text-2xl text-slate-900 dark:text-slate-100 mb-3 tracking-tight">
+            <h3 className="font-semibold text-2xl text-slate-900 dark:text-slate-100 mb-3 tracking-tight">
               {t("newsletterTitle")}
-            </h2>
+            </h3>
             <p className="text-sm text-slate-500 dark:text-slate-400 mb-6 leading-relaxed">
               {t("newsletterDesc")}
             </p>
@@ -230,7 +230,7 @@ export function Footer() {
         </div>
 
         {/* Bottom Bar */}
-        <div className="flex flex-col md:flex-row justify-between items-center gap-5 -mt-4 text-sm text-slate-500">
+        <div className="flex flex-col md:flex-row justify-between items-center gap-5 -mt-4 text-sm text-slate-600 dark:text-slate-400">
           <p className="font-medium text-[16px] text-center md:text-left">
             {t("copyright", {
               year: currentYear,
@@ -240,19 +240,19 @@ export function Footer() {
           <div className="flex flex-row flex-wrap justify-center items-center gap-x-4">
             <Link
               href="/privacy"
-              className="hover:text-slate-900 dark:hover:text-slate-100 transition-colors"
+              className="text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 transition-colors"
             >
               {tCommon("legal.privacyPolicy")}
             </Link>
             <Link
               href="/terms"
-              className="hover:text-slate-900 dark:hover:text-slate-100 transition-colors"
+              className="text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 transition-colors"
             >
               {tCommon("legal.termsOfService")}
             </Link>
             <Link
               href="/cookies"
-              className="hover:text-slate-900 dark:hover:text-slate-100 transition-colors"
+              className="text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 transition-colors"
             >
               {tCommon("legal.cookiePolicy")}
             </Link>
