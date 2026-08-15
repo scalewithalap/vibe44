@@ -78,7 +78,7 @@ export default function OnboardingPage() {
     try {
       const result = await skipOnboarding("Skipped from step 1");
       if (result.success) {
-        window.location.href = "/dashboard";
+        window.location.assign("/dashboard");
       } else {
         toast.error(tCommon("error"));
         setSkipping(false);
@@ -97,7 +97,7 @@ export default function OnboardingPage() {
           const data = await res.json();
           if (data.completed) {
             // Use hard navigation to force server layout re-render with sidebar
-            window.location.href = "/dashboard";
+            window.location.assign("/dashboard");
           } else {
             setStep(data.currentStep || 1);
             const profileRes = await csrfFetch("/api/user/profile");
@@ -179,7 +179,7 @@ export default function OnboardingPage() {
               t("completion.title", { name: fullName.split(" ")[0] }),
             );
             // Use hard navigation to force server layout re-render with sidebar
-            window.location.href = "/dashboard";
+            window.location.assign("/dashboard");
           }, 1500);
         } else {
           setStep(newStep);

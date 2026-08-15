@@ -151,7 +151,7 @@ export function SettingsForm({ initialData }: SettingsFormProps) {
 
       if (res.ok) {
         toast.success(t("toasts.accountDeleted"));
-        window.location.href = "/login";
+        window.location.assign("/login");
       } else {
         toast.error(t("toasts.deleteFailed"));
         setDeletingAccount(false);

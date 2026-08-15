@@ -783,7 +783,7 @@ export class DodoProvider implements PaymentProvider {
       return {
         id: sub.subscription_id ?? subscriptionId,
         customerId: sub.customer?.customer_id ?? "",
-        userId: sub.metadata?.userId ?? "",
+        userId: sub.metadata?.userId ? String(sub.metadata.userId) : "",
         status: mapDodoStatus(sub.status ?? ""),
         priceId: sub.product_id ?? "",
         currentPeriodStart: sub.previous_billing_date

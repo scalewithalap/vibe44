@@ -8,7 +8,8 @@
  * @module lib/email/providers/sendgrid
  */
 
-import sgMail, { type MailDataRequired } from "@sendgrid/mail";
+import sgMail from "@sendgrid/mail";
+import type { MailDataRequired } from "@sendgrid/helpers/classes/mail";
 import { render } from "react-email";
 import { mapConcurrent } from "@/lib/utils";
 import type {

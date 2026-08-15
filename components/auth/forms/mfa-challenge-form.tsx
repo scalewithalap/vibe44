@@ -101,7 +101,7 @@ export function MfaChallenge({
           // Destroy the aal1 session so the attacker can't retry
           await supabase.auth.signOut();
           // Hard redirect with error param — toast is shown on /login page
-          window.location.href = "/login?error=mfa_locked";
+          window.location.assign("/login?error=mfa_locked");
           return;
         }
 
@@ -116,7 +116,7 @@ export function MfaChallenge({
       if (failedAttempts.current >= MAX_FAILED_ATTEMPTS) {
         const supabase = createClient();
         await supabase.auth.signOut();
-        window.location.href = "/login?error=mfa_locked";
+        window.location.assign("/login?error=mfa_locked");
         return;
       }
 

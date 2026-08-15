@@ -50,7 +50,7 @@ export function ImpersonationBanner({
       if (result.success) {
         toast.success(t("stopSuccess"));
         // Force hard refresh to clear any cached data
-        window.location.href = "/super-admin/users";
+        window.location.assign("/super-admin/users");
       } else {
         toast.error(t("stopError"));
       }

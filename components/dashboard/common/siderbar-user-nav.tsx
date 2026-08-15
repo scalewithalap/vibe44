@@ -74,7 +74,7 @@ export function NavUser({
     // Hard redirect (not router.push) so the browser sends a fresh request
     // with cleared auth cookies. Soft navigation would hit the middleware
     // with stale cookies, causing it to redirect back to /dashboard.
-    window.location.href = "/login";
+    window.location.assign("/login");
   };
 
   return (
@@ -148,7 +148,7 @@ export function NavUser({
                 </div>
               </div>
             </DropdownMenuLabel>
-            <DropdownMenuSeparator className="bg-white/10 mx-[-8px]" />
+            <DropdownMenuSeparator className="bg-white/10 -mx-2" />
             <DropdownMenuGroup>
               <DropdownMenuItem
                 onClick={() => router.push("/pricing")}
@@ -162,7 +162,7 @@ export function NavUser({
                 </div>
               </DropdownMenuItem>
             </DropdownMenuGroup>
-            <DropdownMenuSeparator className="bg-white/10 mx-[-8px]" />
+            <DropdownMenuSeparator className="bg-white/10 -mx-2" />
             <DropdownMenuGroup className="space-y-1">
               <DropdownMenuItem
                 onClick={() => router.push("/dashboard/settings")}
@@ -192,7 +192,7 @@ export function NavUser({
                 </span>
               </DropdownMenuItem>
             </DropdownMenuGroup>
-            <DropdownMenuSeparator className="bg-white/10 mx-[-8px]" />
+            <DropdownMenuSeparator className="bg-white/10 -mx-2" />
             <DropdownMenuItem
               onClick={handleLogout}
               disabled={isLoading}
