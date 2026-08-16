@@ -1,0 +1,109 @@
+---
+title: Security & Privacy
+description: How we protect your data with strong authentication, access controls, and privacy practices.
+---
+
+# Security & Privacy
+
+Your data security is our top priority. This page outlines the measures we take to protect your information.
+
+## Data Encryption
+
+- **In Transit** — All data is encrypted using TLS 1.3 (HTTPS) between your browser and our servers.
+- **At Rest** — Your stored account data is encrypted using AES-256 encryption.
+
+## Authentication
+
+We use industry-standard authentication to keep your account safe:
+
+- **Email & Password** — Passwords are protected by the authentication provider; we never store plain-text passwords. A password strength meter helps you create strong passwords.
+- **Social Login** — Sign in with Google or GitHub via secure OAuth 2.0 flows.
+- **Magic Links** — Passwordless email login with single-use links.
+- **Passkeys (WebAuthn)** — Passwordless biometric login using fingerprint or face recognition.
+- **Multi-Factor Authentication (MFA)** — Optional TOTP-based second factor via authenticator apps. When enabled, MFA is **enforced universally** — across email login, social login, magic links, and passkeys.
+- **Email Verification** — New accounts require email verification before full access. Verification links are protected by an intermediate confirmation step to prevent security scanners and email prefetchers from unintentionally consuming tokens.
+
+> **Note:** MFA cannot be bypassed regardless of your login method. This applies to all authentication vectors.
+
+## Security Hardening
+
+- **Content Security Policy (CSP)** — Nonce-based CSP with `strict-dynamic` prevents cross-site scripting (XSS) attacks.
+- **Form and Account Change Protection** — Security checks help prevent other websites from submitting account, billing, upload, or support actions as you.
+- **HSTS** — Strict Transport Security with a 2-year max-age, including subdomains and preload.
+- **Abuse Protection** — Automated limits help block brute-force attempts and high-volume abuse.
+- **Circuit Breaker** — Automatic IP banning after repeated rate limit violations (5 strikes → temporary ban).
+- **Payment Event Verification** — Payment updates are verified before they can change billing status.
+- **Billing Status Refresh** — Returning from a payment portal refreshes your latest plan and payment status before the Billing page displays account actions.
+- **Input Validation** — The app checks submitted forms, uploads, and requests before accepting them. Invalid or malformed data is rejected.
+- **Safe External Requests** — When the app needs to retrieve external media, it blocks unsafe private-network and unsupported URL targets.
+- **Step-Up Authentication** — High-risk actions (such as password changes or MFA disablement) require identity re-verification using your current password to prevent unauthorized account takeover.
+
+## Access Control
+
+- **Account-Level Data Access** — Server-side access controls ensure you can only access data that belongs to you or to organizations where you are a member.
+- **Role-Based Permissions** — Organization features use role-based access (Owner, Admin, Member) to control who can do what. → [Full permissions table](/docs/organizations#roles--permissions)
+
+## OWASP Compliance
+
+The platform is audited against the **OWASP Top 10 (2025)** security risks with zero critical vulnerabilities:
+
+- ✅ Broken Access Control — Account and organization access checks on protected data
+- ✅ Security Misconfiguration — Build-time environment validation
+- ✅ Supply Chain — Automated dependency auditing
+- ✅ Cryptographic Failures — Secure random generation for sensitive operations
+- ✅ Unsafe external requests — Defense-in-depth blocks unsafe network targets
+- ✅ Insecure Design — Threat model with abuse case scenarios
+- ✅ Auth Failures — Password strength meter + universal MFA enforcement
+- ✅ Data Integrity — Subresource integrity on external scripts
+- ✅ Logging & Alerting — Append-only auth event logging with brute-force detection
+- ✅ Exceptional Conditions — Fail-closed MFA, rate limiter, and payment timeouts
+
+## Privacy Practices
+
+### What We Collect
+
+- Account information (name, email)
+- Usage data (feature interactions, page views)
+- Payment information (processed securely by our payment provider — we never store card details)
+
+### What We Don't Do
+
+- ❌ Sell your personal data to third parties
+- ❌ Share your data with advertisers
+- ❌ Store personally identifiable information from affiliate click tracking (IP addresses and browser user agents are hashed before storage)
+
+### Analytics Privacy
+
+Our analytics system excludes personally identifiable information (PII) from tracking:
+
+- Email addresses are never included in signup tracking events.
+- IP addresses, user agents, and error messages are excluded from frontend-facing data.
+
+### Data Retention
+
+- Your data is retained as long as your account is active.
+- Upon account deletion, your personal data and uploaded files are permanently removed per our retention policy. If an active paid subscription cannot be canceled first, deletion pauses so your paid account is not removed in a broken state.
+
+## Your Rights
+
+You have the right to:
+
+- **Access** your personal data at any time via your account settings
+- **Export** your data upon request
+- **Delete** your account and all associated data directly from **Dashboard → Settings** → [Full guide](/docs/account#delete-account)
+- **Opt out** of non-essential communications
+
+## Legal Documents
+
+- [Privacy Policy](/privacy) — Full privacy policy details
+- [Terms of Service](/terms) — Terms governing use of the platform
+- [Cookie Policy](/cookies) — How we use cookies
+
+## Reporting Security Concerns
+
+If you discover a security vulnerability or have a concern about your data:
+
+- [Contact our support team](/contact) immediately
+- Our team will investigate and respond within 24 hours
+
+> **Note:** We appreciate responsible disclosure. If you find a security issue, please report it privately rather than publicly.

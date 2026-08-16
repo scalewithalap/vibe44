@@ -1,0 +1,110 @@
+---
+title: Organizations & Teams
+description: Create organizations, invite team members, manage roles, seat billing, and context switching.
+---
+
+# Organizations & Teams
+
+Organizations let you collaborate with others. Invite team members, assign roles, and work together on shared projects.
+
+## Availability
+
+Organizations is available on **Starter** and **Pro** plans. If you're on the Free plan, [upgrade](/docs/billing) to unlock team features.
+
+> **Note:** The maximum number of members in your organization depends on your subscription tier. Seat limits are configurable per plan.
+
+## Creating an Organization
+
+1. Go to **Dashboard → Organization**.
+2. Click **Create Organization**.
+3. Enter your organization name.
+4. Click **Create** (or press **Enter**).
+
+You're automatically assigned the **Owner** role for any organization you create.
+
+## Inviting Members
+
+1. Go to **Dashboard → Organization**.
+2. Click **Invite Member**.
+3. Enter the team member's email address.
+4. Select their role: **Admin** or **Member**.
+5. Click **Send Invitation**.
+
+The invited person receives an email with a link to join your organization. After they sign in with the invited email address, they can click **Accept** on the invitation page to join the organization. The invitation expires after 7 days.
+
+If the organization reaches its seat limit before the invitation is accepted,
+the invite cannot be accepted until you remove a member or upgrade the plan.
+
+## Roles & Permissions
+
+| Permission          | Owner | Admin | Member |
+| ------------------- | ----- | ----- | ------ |
+| View organization   | ✓     | ✓     | ✓      |
+| Manage projects     | ✓     | ✓     | ✓      |
+| Invite members      | ✓     | ✓     | —      |
+| Remove members      | ✓     | ✓     | —      |
+| Change member roles | ✓     | ✓     | —      |
+| Manage billing      | ✓     | ✓     | —      |
+| Delete organization | ✓     | —     | —      |
+
+> **Note:** The **Owner** is the organization creator and has full control. Owners cannot be removed or demoted by Admins.
+
+## Context Switching
+
+You can switch between your **personal context** and any **organization context** using the sidebar dropdown:
+
+1. Click the organization/user switcher in the sidebar.
+2. Select the context you want to work in — personal or any of your organizations.
+3. The dashboard, projects, and features update to reflect the selected context.
+
+This lets you maintain separate projects and settings for personal use and each organization you belong to.
+
+## Seat Billing
+
+If seat-based billing is enabled, your organization is billed per member:
+
+- Each member in the organization counts as a **seat**.
+- Your plan tier determines the maximum number of seats.
+- When you reach the seat limit, you'll need to [upgrade your plan](/docs/billing) or remove a member to invite someone new.
+- Seat availability is checked again when an invitation is accepted, so concurrent joins cannot exceed the plan limit.
+
+> **Note:** Seat billing is automatically disabled if organizations is disabled in the platform configuration.
+
+## Managing Members
+
+### Changing a Member's Role
+
+1. Go to **Dashboard → Organization**.
+2. Find the member in the members list.
+3. Click the role dropdown next to their name.
+4. Select the new role.
+
+### Removing a Member
+
+1. Go to **Dashboard → Organization**.
+2. Find the member you want to remove.
+3. Click **Remove** and confirm.
+
+> **Note:** Removing a member does not delete their account. They simply lose access to the organization.
+
+## Leaving an Organization
+
+If you're a member (not the owner):
+
+1. Go to **Dashboard → Organization**.
+2. Click **Leave Organization**.
+3. Confirm your decision.
+
+## Deleting an Organization
+
+Only the organization **Owner** can delete it:
+
+1. Go to **Dashboard → Organization**.
+2. Click **Delete Organization** in the danger zone.
+3. Confirm the deletion.
+
+> **Warning:** This is irreversible. All organization data and member associations are permanently removed.
+
+## Feature Independence
+
+Organizations and Projects are **independently toggleable**. Disabling organizations has zero effect on your projects, and vice versa.

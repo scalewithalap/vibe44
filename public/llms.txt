@@ -1,0 +1,21 @@
+# Vibe44 Next.js Boilerplate
+
+> The production-ready Next.js 16 SaaS and AI starter kit built with Supabase Auth, Drizzle ORM, Universal Payment Adapters, i18n, and Glassmorphism 2.0.
+
+## Overview
+Vibe44 is an enterprise-grade developer platform designed to launch modern SaaS applications in hours instead of months. It features multi-provider payment support (Stripe, Lemon Squeezy, Polar, Creem, Dodo), enterprise RBAC, multi-tenancy, AI capabilities with streaming RAG, internationalization (EN, ES, FR), transactional emails, and full testing parity.
+
+## Core Capabilities
+- **Universal Payment Adapter**: Switch between Stripe, Lemon Squeezy, Polar, Creem, and Dodo via environment variables.
+- **Enterprise Auth & Security**: Supabase Auth with passkeys, MFA, RBAC, RLS policies, rate limiting, and CSRF protection.
+- **Agentic & AI Infrastructure**: AI SDK integration, streaming chat, embeddings, vector database search, and audio transcriptions.
+- **Design System**: Glassmorphism 2.0 crafted with Tailwind CSS 4 and fluid spring physics.
+- **Developer Experience**: End-to-end type safety with Next.js 16 App Router, React 19, TypeScript 6, and Drizzle ORM.
+
+## Documentation & Links
+- [Documentation](/docs): Complete setup guides, architecture overviews, and developer workflows.
+- [Full LLM Specification](/llms-full.txt): Complete detailed text specification for LLMs and AI Answer Engines.
+- [Pricing](/pricing): Transparent, flexible billing plans and lifetime licenses.
+- [System Status](/system): Live system operational health and latency diagnostics.
+- [Blog](/blog): Technical deep dives and product updates.
+- [GitHub Repository](https://github.com/scalewithalap/vibe44): Source code and issue tracking.

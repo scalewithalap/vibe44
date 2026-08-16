@@ -1,0 +1,209 @@
+/**
+ * =============================================================================
+ * ACTIVITY LOGS CARD
+ * =============================================================================
+ *
+ * UI Component.
+ *
+ * =============================================================================
+ */
+
+"use client";
+
+import { useTranslations, useFormatter } from "next-intl";
+import { useEffect, useState, useCallback } from "react";
+import { log } from "@/lib/system/logger";
+import { captureError } from "@/lib/system/sentry";
+import { CardContent } from "@/components/ui/card";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { Activity } from "lucide-react";
+import { SettingsSkeleton } from "./settings-skeleton";
+
+// -----------------------------------------------------------------------------
+// TYPES
+// -----------------------------------------------------------------------------
+
+interface ActivityLog {
+  id: string;
+  action: string;
+  description: string | null;
+  ipAddress: string | null;
+  createdAt: string;
+}
+
+// =============================================================================
+// COMPONENT
+// =============================================================================
+
+/**
+ * @component ActivityLogsCard
+ * @description Displays a timeline of account actions for security auditing.
+ *
+ * Features:
+ * - **Auto-Formatting**: formatAction() converts snake_case to Title Case.
+ * - **Relative Time**: "Just now", "2 hours ago" helper.
+ * - **Smart Badges**: "Crystal Pill" styled badges with status colors (Emerald/Rose).
+ * - **Visuals**: "Crystal Prismatic" style with Emerald/Green theme.
+ */
+export function ActivityLogsCard() {
+  const t = useTranslations("Security.ActivityLogs");
+  const tCommon = useTranslations("Common");
+  const format = useFormatter();
+  // --- STATE ---
+  const [logs, setLogs] = useState<ActivityLog[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  const fetchLogs = useCallback(async () => {
+    try {
+      const res = await fetch("/api/user/activity");
+      if (res.ok) {
+        const data = await res.json();
+        setLogs(data);
+      }
+    } catch (error) {
+      log.error("Failed to fetch activity logs:", error);
+      captureError(error, "activity_logs_fetch_failed");
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    fetchLogs();
+  }, [fetchLogs]);
+
+  // Format action for display
+  const formatAction = (action: string) => {
+    return action
+      .split("_")
+      .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+      .join(" ");
+  };
+
+  // Format relative time
+  const formatRelativeTime = (dateString: string) => {
+    const date = new Date(dateString);
+    const now = new Date();
+    const diffMs = now.getTime() - date.getTime();
+    const diffMins = Math.floor(diffMs / 60000);
+    const diffHours = Math.floor(diffMs / 3600000);
+    const diffDays = Math.floor(diffMs / 86400000);
+
+    if (diffMins < 1) return tCommon("Time.justNow");
+    if (diffMins < 60) return t("time.minutesAgo", { count: diffMins });
+    if (diffHours < 24) return t("time.hoursAgo", { count: diffHours });
+    if (diffDays < 7) return t("time.daysAgo", { count: diffDays });
+    return format.dateTime(date, {
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+    });
+  };
+
+  // Determine status from action type
+  const getStatus = (action: string): "success" | "warning" => {
+    const warningActions = [
+      "failed_login",
+      "password_reset_request",
+      "api_key_deleted",
+    ];
+    return warningActions.includes(action) ? "warning" : "success";
+  };
+
+  if (loading) {
+    return <SettingsSkeleton rows={4} />;
+  }
+
+  return (
+    <div className="rounded-3xl border border-border/50 p-6 bg-background/50 backdrop-blur-xl transition-all duration-500 hover:bg-background/80 shadow-xl w-full h-[calc(100vh-220px)] flex flex-col relative overflow-hidden group">
+      {/* Subtle Mesh Gradient Background */}
+      <div
+        className="absolute -top-20 -right-20 h-64 w-64 rounded-full opacity-10 blur-3xl transition-transform duration-700 group-hover:scale-150"
+        style={{ background: "#10b981" }} // Emerald-500
+      />
+
+      <div className="flex-none flex items-center gap-4 mb-6 relative z-10 w-full">
+        <div className="flex items-center justify-center p-3 rounded-2xl bg-background/80 shadow-sm border border-border/50 backdrop-blur-md group-hover:rotate-12 transition-transform duration-500">
+          <Activity className="size-6 text-emerald-600" strokeWidth={2.5} />
+        </div>
+        <div>
+          <h3 className="text-xl font-bold font-heading text-foreground tracking-tight">
+            {t("title")}
+          </h3>
+          <p className="text-sm font-semibold tracking-wide text-muted-foreground uppercase font-heading">
+            {t("subtitle")}
+          </p>
+        </div>
+      </div>
+      <CardContent className="relative z-10 p-0 flex-1 min-h-0 w-full overflow-hidden">
+        {logs.length === 0 ? (
+          <div className="flex flex-col items-center justify-center py-8 text-center h-full">
+            <Activity className="h-10 w-10 text-muted-foreground/50 mb-3" />
+            <p className="text-sm text-muted-foreground font-body">
+              {t("empty.title")}
+            </p>
+            <p className="text-xs text-muted-foreground/70 font-body">
+              {t("empty.description")}
+            </p>
+          </div>
+        ) : (
+          <ScrollArea className="h-full pr-4 w-full">
+            <div className="space-y-0 w-full">
+              {logs.map((log) => {
+                const status = getStatus(log.action);
+                return (
+                  <div
+                    key={log.id}
+                    className="flex items-center justify-between py-3 border-b border-black/5 dark:border-white/5 last:border-0 w-full"
+                  >
+                    <div className="space-y-1">
+                      <div className="flex items-center gap-2">
+                        <span
+                          className={`inline-flex items-center px-2 py-0.5 rounded-full text-[10px] uppercase tracking-wider font-heading font-bold border backdrop-blur-md transition-colors ${
+                            status === "warning"
+                              ? "bg-rose-600/10 border-rose-600/20 text-rose-700 dark:text-rose-400"
+                              : "bg-emerald-600/10 border-emerald-600/20 text-emerald-700 dark:text-emerald-400"
+                          }`}
+                        >
+                          <span
+                            className={`w-1 h-1 rounded-full mr-1.5 ${
+                              status === "warning"
+                                ? "bg-rose-600"
+                                : "bg-emerald-600"
+                            }`}
+                          />
+                          {status === "warning"
+                            ? t("status.warning")
+                            : t("status.success")}
+                        </span>
+                        <p className="text-sm font-semibold leading-none font-heading">
+                          {formatAction(log.action)}
+                        </p>
+                      </div>
+                      <div className="flex items-center font-body gap-2 text-xs text-muted-foreground">
+                        {log.ipAddress && <span>{log.ipAddress}</span>}
+                        {log.description && (
+                          <>
+                            {log.ipAddress && <span>•</span>}
+                            <span className="truncate max-w-[200px] sm:max-w-[400px]">
+                              {log.description}
+                            </span>
+                          </>
+                        )}
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-1.5 justify-center">
+                      <span className="text-sm text-muted-foreground font-body">
+                        {formatRelativeTime(log.createdAt)}
+                      </span>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </ScrollArea>
+        )}
+      </CardContent>
+    </div>
+  );
+}

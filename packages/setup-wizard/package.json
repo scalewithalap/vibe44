@@ -1,0 +1,39 @@
+{
+  "name": "setup-wizard",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Interactive setup wizard — configure your SaaS in minutes, not hours.",
+  "bin": {
+    "setup-wizard": "./dist/index.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsup src/index.ts --format esm --clean",
+    "dev": "tsup src/index.ts --format esm --watch",
+    "test": "vitest run",
+    "test:contracts": "vitest run src/__tests__/state-machine.test.ts src/__tests__/secrets.test.ts src/__tests__/package-manager.test.ts src/__tests__/preflight.test.ts src/__tests__/installer.test.ts",
+    "test:installer": "vitest run src/__tests__/installer.test.ts src/__tests__/exec.test.ts",
+    "type-check": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@clack/prompts": "^1.7.0",
+    "commander": "^15.0.0",
+    "picocolors": "^1.1.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.2.0",
+    "tsup": "^8.5.1",
+    "typescript": "^6.0.3",
+    "vitest": "^4.1.10"
+  },
+  "overrides": {
+    "esbuild": "^0.28.1"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "license": "UNLICENSED",
+  "private": true
+}

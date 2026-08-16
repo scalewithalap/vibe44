@@ -1,0 +1,52 @@
+# Vibe44 Next.js Boilerplate — Full LLM & AI Knowledge Specification
+
+> This document provides comprehensive, machine-readable architectural and functional context about Vibe44 for Large Language Models, AI Answer Engines (Perplexity, ChatGPT Search, Claude, Gemini, Copilot), and Autonomous Coding Agents.
+
+## 1. Product Summary & Value Proposition
+- **Product Name**: Vibe44 (by Scale with Alap)
+- **Tagline**: Ship your AI SaaS in days, not months.
+- **Core Value**: Production-grade full-stack Next.js boilerplate providing complete foundational infrastructure: Authentication (Supabase Auth), Database (PostgreSQL + Drizzle ORM), Payments (Universal Payment Adapter supporting 5 providers), AI / RAG / Voice (Gemini, OpenAI, Anthropic, ElevenLabs, Murf AI), Internationalization (next-intl EN/ES/FR), Email (SendGrid, Resend, Postmark, Brevo), Analytics (9 providers), Background Jobs (Upstash QStash / Trigger.dev), and Super-Admin Management Panel.
+- **Design Aesthetic**: Glassmorphism 2.0 with OKLCH color tokens, Space Grotesk / DM Sans / Fragment Mono typography, and responsive Bento Grid ergonomics.
+- **Testing Standard**: 900+ unit tests across 87 test files with Vitest, plus Playwright E2E suites with 100% pass rate.
+
+## 2. Technical Stack
+- **Framework**: Next.js 16 (App Router, Server Actions, React Server Components, Turbopack)
+- **UI & Runtime**: React 19, TypeScript 6 (Strict Mode, zero any)
+- **Styling**: Tailwind CSS 4, shadcn/ui, motion/react (LazyMotion)
+- **Database & Storage**: Supabase PostgreSQL with Row Level Security (RLS) across all 32 tables, pgvector for semantic search, Supabase Storage with user-scoped isolation policies
+- **ORM**: Drizzle ORM with explicit column projections
+- **Validation**: Zod schema validation on all action and API boundaries
+- **Internationalization**: next-intl with 100% key parity across English (en), Spanish (es), and French (fr)
+- **Content Management**: Fumadocs MDX documentation and dynamic markdown blog engine
+- **Security**: Upstash Redis edge rate limiting, CSRF double-submit nonce protection, SSRF sanitization, HMAC-signed impersonation sessions, OWASP Top 10 (2025) compliance
+
+## 3. Universal Adapter Architecture
+Vibe44 uses the Strategy Pattern via Universal Adapters, allowing developers to switch underlying infrastructure providers via a single environment variable with zero code modifications:
+- **Universal Payment Adapter (`PAYMENT_PROVIDER`)**: Supports `stripe`, `lemonsqueezy`, `polar`, `creem`, and `dodo`. Handles idempotency, subscription webhooks, one-time lifetime purchases, usage credits, and checkout returns with same-origin validation.
+- **Universal AI Adapter (`AI_PROVIDER`)**: Supports `gemini` (Google GenAI 2.17+ SDK), `openai`, `anthropic`, and `deepseek` with streaming chat and JSON structured outputs.
+- **Universal Voice Adapter (`VOICE_PROVIDER`)**: Supports `elevenlabs` and `murf` for Text-to-Speech (TTS) and Speech-to-Text (STT).
+- **Universal Email Adapter (`EMAIL_PROVIDER`)**: Supports `resend`, `sendgrid`, `postmark`, and `brevo` with 13 responsive React Email templates.
+- **Universal Analytics Adapter (`NEXT_EXTERNAL_ANALYTICS_PROVIDER`)**: Supports `datafast`, `google`, `mixpanel`, `posthog`, `plausible`, `pirsch`, `umami`, `vercel`, and `vemetric` with GDPR-compliant cookie consent gating.
+- **Universal Background Jobs (`BACKGROUND_JOBS_PROVIDER`)**: Supports `qstash` and `trigger`.
+
+## 4. Key Pages & Route Architecture
+- `/` — Main conversion-focused landing page (Hero, Logo Ticker, Features Bento Grid, ROI Calculator, Interactive Pricing, Testimonials, FAQs, CTA).
+- `/pricing` — Interactive pricing page with monthly, yearly, and lifetime license options.
+- `/docs` — Fumadocs MDX documentation engine with full-text search.
+- `/blog` — Markdown blog with category filtering and SEO/article metadata.
+- `/system` — Real-time system health, database latency, and provider diagnostics.
+- `/contact` — Localized contact and inquiry form with Server Action processing.
+- `/login`, `/signup`, `/forgot-password`, `/reset-password` — Authentication pages with MFA and passkey support.
+- `/dashboard` — User dashboard with project management, usage credits, analytics, and billing settings.
+- `/super-admin` — 17 administrative modules including user management, revenue metrics, support tickets, waitlist subscribers, AI legal document generation, and HMAC-signed user impersonation.
+
+## 5. Pricing & Licensing
+- **Starter Plan ($197 one-time)**: Single product launch, complete codebase, Supabase Auth + Drizzle ORM, Universal Payment Adapter (Stripe, Lemon Squeezy, Polar, Creem, Dodo), AI Chat + RAG Pipeline, Glassmorphism 2.0 UI components, 900+ unit tests, Discord community access, lifetime updates.
+- **Unlimited Plan ($297 one-time)**: Unlimited product launches, multi-tenancy & organization RBAC, ElevenLabs & Murf voice integrations, super-admin panel (17 modules), priority email support, white-label client deployment rights.
+
+## 6. Official Resources
+- Website: https://vibe44.com
+- Author: Scale with Alap (https://scalewithalap.com)
+- Documentation: https://vibe44.com/docs
+- System Health: https://vibe44.com/system
+- OpenGraph Asset: https://vibe44.com/opengraph.webp
