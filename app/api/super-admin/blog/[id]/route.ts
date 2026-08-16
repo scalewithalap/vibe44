@@ -21,6 +21,7 @@ import { getTranslations } from "next-intl/server";
 import { isBlogEnabled } from "@/lib/config/app";
 import { checkRateLimit } from "@/lib/ratelimit/with-rate-limit";
 import { createRateLimitResponse } from "@/lib/ratelimit";
+import { log } from "@/lib/system/logger";
 
 export const dynamic = "force-dynamic";
 
@@ -115,7 +116,7 @@ export async function GET(
 
     return NextResponse.json(post);
   } catch (error) {
-    console.error("Admin post GET error:", error);
+    log.error("Admin post GET error:", error);
     return NextResponse.json(
       { error: "Failed to fetch post" }, // Fallback: tAdmin("fetchPostError")
       { status: 500 },
@@ -181,7 +182,7 @@ export async function PATCH(
       .update(posts)
       .set(updates)
       .where(eq(posts.id, parsedParams.data.id))
-      .returning();
+      .returning({ id: posts.id, title: posts.title, slug: posts.slug, published: posts.published, updatedAt: posts.updatedAt });
 
     if (!updatedPost) {
       return NextResponse.json(
@@ -192,7 +193,7 @@ export async function PATCH(
 
     return NextResponse.json(updatedPost);
   } catch (error) {
-    console.error("Admin post PATCH error:", error);
+    log.error("Admin post PATCH error:", error);
     return NextResponse.json(
       { error: "Failed to update post" }, // Fallback: tAdmin("updatePostError")
       { status: 500 },
@@ -241,7 +242,7 @@ export async function DELETE(
     const [deleted] = await db
       .delete(posts)
       .where(eq(posts.id, parsedParams.data.id))
-      .returning();
+      .returning({ id: posts.id });
 
     if (!deleted) {
       return NextResponse.json(
@@ -252,7 +253,7 @@ export async function DELETE(
 
     return NextResponse.json({ success: true });
   } catch (error) {
-    console.error("Admin post DELETE error:", error);
+    log.error("Admin post DELETE error:", error);
     return NextResponse.json(
       { error: "Failed to delete post" }, // Fallback: tAdmin("deletePostError")
       { status: 500 },

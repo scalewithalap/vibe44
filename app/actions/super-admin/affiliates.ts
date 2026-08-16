@@ -1,5 +1,7 @@
 "use server";
 
+import { log } from "@/lib/system/logger";
+
 /**
  * Admin — Affiliate Management
  * Server actions for managing affiliate applications and payouts.
@@ -131,7 +133,7 @@ export async function getAffiliateApplications(
       },
     };
   } catch (error) {
-    console.error("[getAffiliateApplications] Error:", error);
+    log.error("[getAffiliateApplications] Error:", error);
     const t = await getTranslations("SuperAdmin.serverActions");
     return { success: false, error: t("fetchAppsError") };
   }
@@ -193,7 +195,7 @@ export async function approveAffiliate(
 
     return { success: true, data: undefined };
   } catch (error) {
-    console.error("[approveAffiliate] Error:", error);
+    log.error("[approveAffiliate] Error:", error);
     return { success: false, error: t("approveAffiliateError") };
   }
 }
@@ -234,7 +236,7 @@ export async function rejectAffiliate(
 
     return { success: true, data: undefined };
   } catch (error) {
-    console.error("[rejectAffiliate] Error:", error);
+    log.error("[rejectAffiliate] Error:", error);
     const t = await getTranslations("SuperAdmin.serverActions");
     return { success: false, error: t("rejectAffiliateError") };
   }
@@ -290,7 +292,7 @@ export async function getAffiliatePendingPayouts(): Promise<
       })),
     };
   } catch (error) {
-    console.error("[getAffiliatePendingPayouts] Error:", error);
+    log.error("[getAffiliatePendingPayouts] Error:", error);
     const t = await getTranslations("SuperAdmin.serverActions");
     return { success: false, error: t("fetchPayoutsError") };
   }
@@ -348,7 +350,7 @@ export async function processAffiliatePayout(
 
     return { success: true, data: undefined };
   } catch (error) {
-    console.error("[processAffiliatePayout] Error:", error);
+    log.error("[processAffiliatePayout] Error:", error);
     const t = await getTranslations("SuperAdmin.serverActions");
     return { success: false, error: t("processPayoutError") };
   }

@@ -13,6 +13,7 @@
  */
 
 import { NextRequest, NextResponse } from "next/server";
+import { z } from "zod";
 import { db } from "@/lib/db";
 import { generatedLegalDocs } from "@/lib/db/schema/legal";
 import { eq, and } from "drizzle-orm";
@@ -20,45 +21,54 @@ import { edgeRateLimit } from "@/lib/ratelimit";
 import { log } from "@/lib/system/logger";
 import { captureError } from "@/lib/system/sentry";
 import { getClientIp } from "@/lib/utils";
+import { getTranslations } from "next-intl/server";
+
+export const dynamic = "force-dynamic";
+
+// Zod schema for query param validation — never reflect these values in errors
+const legalQuerySchema = z.object({
+  type: z.enum([
+    "privacy_policy",
+    "terms_of_service",
+    "cookie_policy",
+    "refund_policy",
+  ]),
+  locale: z.string().min(2).max(5).default("en"),
+});
 
 // -----------------------------------------------------------------------------
 // GET — Fetch published legal document
 // -----------------------------------------------------------------------------
 
 export async function GET(req: NextRequest) {
+  const t = await getTranslations("Common.serverErrors");
+
   // Rate limit by IP — generous for public legal pages
   const ip = getClientIp(req);
   const rateLimitResult = await edgeRateLimit(ip);
 
   if (!rateLimitResult.success) {
     return NextResponse.json(
-      { error: "Too many requests" },
+      { error: t("tooManyRequests") },
       { status: 429 },
     );
   }
 
-  // Extract query params
+  // Extract and validate query params with Zod — never reflect user input
   const { searchParams } = new URL(req.url);
-  const type = searchParams.get("type");
-  const locale = searchParams.get("locale") || "en";
+  const parsed = legalQuerySchema.safeParse({
+    type: searchParams.get("type"),
+    locale: searchParams.get("locale") || "en",
+  });
 
-  // Validate type
-  const validTypes = [
-    "privacy_policy",
-    "terms_of_service",
-    "cookie_policy",
-    "refund_policy",
-  ];
-
-  if (!type || !validTypes.includes(type)) {
+  if (!parsed.success) {
     return NextResponse.json(
-      {
-        error: "Invalid or missing 'type' parameter.",
-        validTypes,
-      },
+      { error: t("invalidRequest") },
       { status: 400 },
     );
   }
+
+  const { type, locale } = parsed.data;
 
   try {
     // Fetch the published document
@@ -82,8 +92,9 @@ export async function GET(req: NextRequest) {
       .limit(1);
 
     if (!doc) {
+      // SECURITY: Do not reflect type or locale values in error response
       return NextResponse.json(
-        { error: `No published ${type} found for locale '${locale}'.` },
+        { error: t("documentNotFound") },
         { status: 404 },
       );
     }
@@ -97,7 +108,7 @@ export async function GET(req: NextRequest) {
     log.error("[GET /api/legal] Error:", error);
     captureError(error, "get_legal_list");
     return NextResponse.json(
-      { error: "Internal server error" },
+      { error: t("unexpectedError") },
       { status: 500 },
     );
   }

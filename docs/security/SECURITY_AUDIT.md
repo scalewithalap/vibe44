@@ -332,7 +332,7 @@ List queries are bounded before execution. Cursor-based reads cap at 100 rows pe
 
 ### Data Minimization
 
-Backend reads use explicit Drizzle projections instead of bare `.select()`. Dashboard sales profile reads, webhook log queries, and background subscription/trial reminder profile reads return only the columns consumed by the caller.
+Backend reads and mutations use explicit Drizzle projections instead of bare `.select()` or bare `.returning()`. Dashboard sales profile reads, webhook log queries, API key generation (`apiKeys`), profile mutations, project operations, and background reminder queries return only the specific columns consumed by the caller, preventing accidental exposure of sensitive fields (such as `keyHash`).
 
 ### Atomic Operations
 
@@ -362,7 +362,9 @@ Backend reads use explicit Drizzle projections instead of bare `.select()`. Dash
 
 ### Sanitization
 
-- API errors return user-friendly messages — never stack traces or internal paths
+- API errors return user-friendly, localized messages — never stack traces, raw error messages, or internal paths
+- Legal API routes (`/api/legal`, `/api/legal/[type]`) validate query parameters with Zod enums and avoid reflecting user parameters or enum keys in error bodies
+- All server actions and API routes use structured logging via `@/lib/system/logger` (`log.error`) and Sentry `captureError()` instead of unformatted `console.error`
 - oRPC uses `ORPCError` with typed codes and i18n messages
 - Sentry captures full details server-side; clients see safe messages only
 - Session Replay remains disabled unless `NEXT_PUBLIC_SENTRY_REPLAY_ENABLED=true`

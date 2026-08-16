@@ -65,7 +65,8 @@ Never speculate about code you have not opened.
 - NEVER hardcode UI strings; use translation keys.
 - NEVER pass `defaultTranslationValues` to `NextIntlClientProvider`; use `i18n.ts` `getRequestConfig()`.
 - NEVER read `config.features.*` directly in app code; use `is[Feature]Enabled()` helpers.
-- NEVER use bare Drizzle `.select()`; project explicit columns.
+- NEVER use bare Drizzle `.select()` or bare `.returning()`; project explicit columns.
+- NEVER use raw `console.error` in server code; use `log.error` from `@/lib/system/logger` and `captureError` from `@/lib/system/sentry`.
 - NEVER import AI, email, payment, voice, or background-job provider SDKs directly; use factories (`lib/jobs/` for background jobs).
 - NEVER pass user-provided external redirect URLs to payment providers; use same-origin allowlisted paths.
 - NEVER trust caller-provided support `conversationId` until resolved for the effective user.
@@ -87,6 +88,7 @@ Follow `.agents/skills/frontend/SKILL.md`. Essentials:
 - Charts: `ChartContainer` to ensure hydration stability and proper responsive scaling without manual mounted guards.
 - Buttons: minimum 44px hit target.
 - Super-Admin Modules: Use standardized Glassmorphism 2.0 `CardHeader` layouts and the `exportToCsv` (`lib/utils`) utility for data extraction.
+- SEO & AEO: Use `generatePageMetadata()` / `generateArticleMetadata()` and schema.org JSON-LD helpers from `lib/seo` with `/opengraph.webp` (1200x630).
 
 ## Backend Patterns
 

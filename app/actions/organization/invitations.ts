@@ -165,7 +165,7 @@ export async function createInvitation(
         invitedBy: effectiveUserId,
         expiresAt,
       })
-      .returning();
+      .returning({ id: orgInvitations.id, token: orgInvitations.token, email: orgInvitations.email });
 
     const [inviter] = await db
       .select({ fullName: profiles.fullName, email: profiles.email })

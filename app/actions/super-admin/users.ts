@@ -1,5 +1,7 @@
 "use server";
 
+import { log } from "@/lib/system/logger";
+
 /**
  * Admin — User Management
  * Server actions for managing users from the admin panel.
@@ -153,7 +155,7 @@ export async function getUsers(
       },
     };
   } catch (error) {
-    console.error("[getUsers] Error:", error);
+    log.error("[getUsers] Error:", error);
     const t = await getTranslations("SuperAdmin.serverActions");
     return { success: false, error: t("fetchUsersError") };
   }
@@ -274,7 +276,7 @@ export async function deleteUserAction(userId: string): Promise<ActionResult> {
 
     return { success: true };
   } catch (error) {
-    console.error("[deleteUserAction] Error:", error);
+    log.error("[deleteUserAction] Error:", error);
     const t = await getTranslations("SuperAdmin.serverActions");
     return { success: false, error: t("deleteUserError") };
   }

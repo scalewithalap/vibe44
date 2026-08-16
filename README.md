@@ -190,6 +190,16 @@ Looks like you had a dedicated design team. You didn't.
 
 > 💡 Built on Tailwind v4 CSS custom properties. Override any design token in global CSS — no component files touched.
 
+### 🌐 Search & Answer Engine Optimization (SEO & AEO)
+
+Engineered for both traditional search indexing and modern AI answer engines:
+
+- 🖼️ **Social Sharing Preview** — `public/opengraph.webp` (1200x630) generates high-contrast OpenGraph and Twitter cards across X/Twitter, LinkedIn, Facebook, Slack, Discord, WhatsApp, Telegram, and iMessage.
+- 🤖 **AEO Structured Data** — Emits `WebSite`, `SoftwareApplication`, `Organization`, and `FAQPage` JSON-LD schemas on marketing surfaces for Google Rich Snippets, Perplexity, and ChatGPT search.
+- 🔍 **AI Search Crawler Rules** — `app/robots.ts` includes rule groups for `GPTBot`, `ChatGPT-User`, `PerplexityBot`, `ClaudeBot`, `anthropic-ai`, `Google-Extended`, `Applebot-Extended`, `cohere-ai`, `Diffbot`, and `Bytespider`.
+- 📄 **LLM Context Files** — Standardized `public/llms.txt` and `public/llms-full.txt` files provide machine-readable documentation, route indexes, and architecture summaries for AI agents and LLM scrapers.
+- 🗺️ **Dynamic Sitemap** — `app/sitemap.ts` indexes all public routes, docs, and published blog posts with graceful offline build fallbacks.
+
 ### ⚖️ AI Legal Compliance Engine
 
 Traditional cost: $2,000–5,000+ in legal fees. Vibe44 includes AI-powered generation:
@@ -293,6 +303,9 @@ Security isn't a feature you add later. It's in every layer:
 | **Avatar Storage**       | `api/user/avatar` uses service role client for presigned URL generation and file deletion, bypassing `storage.objects` RLS after session identity validation                                                                    | Storage RLS blocking avatar uploads                      |
 | **CI Build Gating**      | `build: needs: [quality]` — lint + type-check first                                                                                                                                                                             | Deploying broken code                                    |
 | **Deletion Safety**      | Mandatory `AlertDialog` confirmation guards + fail-closed paid account deletion                                                                                                                                                 | Prevents accidental data loss and paid entitlement drift |
+| **Explicit Projections** | Explicit column projection across Drizzle `.select()` and `.returning()`                                                                                                                                                        | Unintended column leaks (hashes, internal IDs)           |
+| **Legal API Hardening**  | Zod enum parameter validation with zero user input reflection in errors                                                                                                                                                         | Content injection, enum enumeration, stack fingerprinting|
+| **Structured Logging**   | `@/lib/system/logger` (`log.error`) + Sentry `captureError` replacing `console.error`                                                                                                                                            | Unmonitored runtime exceptions and log stream fragmentation|
 | **Resource Gating**      | Tier-based limits enforced in UI + server-side                                                                                                                                                                                  | Prevents resource exhaustion                             |
 
 > 🔒 **Zero critical vulnerabilities.** Full OWASP Top 10 (2025) compliance. See [SECURITY_AUDIT.md](docs/security/SECURITY_AUDIT.md) · [THREAT_MODEL.md](docs/security/THREAT_MODEL.md)
@@ -672,6 +685,7 @@ Edit this file → entire app updates. Header logo to email footer. No search-an
 | **OWASP Top 10 Compliance**     | ✅ Full (2025 edition)                                          | ❌ N/A            | ❌ N/A                   | ❌ N/A     |
 | **Newsletter System**           | ✅ Built-in + source tracking                                   | ❌ N/A            | ❌ N/A                   | ❌ N/A     |
 | **Background Jobs**             | ✅ Swappable (QStash / Trigger.dev)                             | ❌ N/A            | ✅ trigger.dev           | ❌ N/A     |
+| **SEO & AEO Engine**            | ✅ OpenGraph 1200x630, JSON-LD, AEO Robots, llms.txt            | ⚠️ Basic meta     | ⚠️ Basic meta            | ⚠️ Basic   |
 | **In-App Notifications**        | ⚠️ Coming Soon                                                  | ❌ N/A            | ✅ Built-in              | ❌ N/A     |
 
 > [!NOTE]

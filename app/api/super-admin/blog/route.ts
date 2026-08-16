@@ -21,6 +21,7 @@ import { isBlogEnabled } from "@/lib/config/app";
 
 import { checkRateLimit } from "@/lib/ratelimit/with-rate-limit";
 import { createRateLimitResponse } from "@/lib/ratelimit";
+import { log } from "@/lib/system/logger";
 
 export const dynamic = "force-dynamic";
 
@@ -98,7 +99,7 @@ export async function GET(request: NextRequest) {
 
     return NextResponse.json(allPosts);
   } catch (error) {
-    console.error("Admin posts GET error:", error);
+    log.error("Admin posts GET error:", error);
     return NextResponse.json(
       { error: "Failed to fetch posts" }, // Fallback to localized: tAdmin("fetchPostsError")
       { status: 500 },
@@ -159,11 +160,11 @@ export async function POST(request: NextRequest) {
         authorId: admin.userId,
         categoryId: categoryId || null,
       })
-      .returning();
+      .returning({ id: posts.id, title: posts.title, slug: posts.slug, published: posts.published, createdAt: posts.createdAt });
 
     return NextResponse.json(newPost, { status: 201 });
   } catch (error) {
-    console.error("Admin posts POST error:", error);
+    log.error("Admin posts POST error:", error);
     return NextResponse.json(
       { error: "Failed to create post" }, // Fallback: tAdmin("createPostError")
       { status: 500 },

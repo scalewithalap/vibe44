@@ -58,14 +58,21 @@ export const config = {
 
     /** SEO configuration */
     seo: {
-      ogImage: "/og-image.png",
+      ogImage: "/opengraph.webp",
       twitterHandle: "@scalewithalap",
       keywords: [
-        "SaaS boilerplate",
-        "Next.js starter",
-        "indie hacker",
-        "solo founder",
-        "startup template",
+        "Next.js 16 boilerplate",
+        "React 19 SaaS starter",
+        "AI SaaS boilerplate",
+        "Supabase Auth starter",
+        "Drizzle ORM template",
+        "Universal Payment Adapter",
+        "Stripe Lemon Squeezy Polar Dodo",
+        "AI agents native starter kit",
+        "Glassmorphism 2.0 UI",
+        "full stack SaaS template",
+        "indie hacker boilerplate",
+        "solo founder startup template",
       ] as string[],
     },
 

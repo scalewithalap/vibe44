@@ -225,7 +225,7 @@ proxy.ts                  # Root middleware (auth, rate limit, CSRF, i18n)
 >
 > 1. **NEVER return raw `error.message`** — use generic/translated errors only. Sanitize Zod error details in API and Server Action responses to prevent internal schema disclosure.
 > 2. **Validate ALL query params with Zod** before Drizzle `eq()`
-> 3. **Select only required columns** — NEVER use `.select()` without explicit fields. Replace all insecure bare `.select()` queries with explicit column projections.
+> 3. **Select and return only required columns** — NEVER use `.select()` or `.returning()` without explicit fields. Bare `.select()` and `.returning()` queries leak internal/sensitive columns (such as `keyHash`).
 > 4. **Guard env vars in factory clients** — throw if `SUPABASE_SECRET_KEY` missing
 > 5. **Use atomic SQL for counters** — `sql\`COALESCE(${column}, 0) + 1\`` prevents TOCTOU
 > 6. **NEVER send PII to AI providers** — exclude `userId` and `email` from prompts
@@ -238,6 +238,7 @@ proxy.ts                  # Root middleware (auth, rate limit, CSRF, i18n)
 > 13. **Redirect Security** — All checkout and billing portal return URLs MUST be constructed using `buildSameOriginUrl()` from `@/lib/security/redirects` to prevent open-redirect vulnerabilities.
 > 14. **Provider Media SSRF** — Provider-returned media URLs, including Murf `audioFile`, MUST pass `sanitizeUrl()` before server-side fetches.
 > 15. **Billing Resource Idempotency** — Payment sync must preserve unique `(provider, provider_subscription_id)` and `(provider, provider_payment_id)` semantics.
+> 16. **Structured Logging** — All server action and API route errors MUST use `log.error()` from `@/lib/system/logger` and `captureError()` from `@/lib/system/sentry` rather than unformatted `console.error`.
 >
 > 📖 **Full 22-rule list:** [docs/security/SECURITY_AUDIT.md](../../docs/security/SECURITY_AUDIT.md)
 >
@@ -673,9 +674,10 @@ This skill follows the Agent Skills progressive-disclosure model:
 6. ✅ Generic error messages to client
 7. ✅ `(select auth.uid())` in RLS (cached, 1 eval vs per-row)
 8. ✅ No `as any` — use union types or `z.enum()`
-9. ✅ Explicit Drizzle projections — never bare `.select()`
-10. ✅ `useCallback`/`useEffect` deps include all closures
-11. ✅ Client `fetch()` to mutating endpoints uses `csrfFetch()`
+9. ✅ Explicit Drizzle projections — never bare `.select()` or bare `.returning()`
+10. ✅ Structured logging — `log.error()` + `captureError()`, no raw `console.error`
+11. ✅ `useCallback`/`useEffect` deps include all closures
+12. ✅ Client `fetch()` to mutating endpoints uses `csrfFetch()`
 
 > 📖 **Full audit:** [docs/security/SECURITY_AUDIT.md](../../docs/security/SECURITY_AUDIT.md)
 

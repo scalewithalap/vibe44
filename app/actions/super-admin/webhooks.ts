@@ -1,5 +1,7 @@
 "use server";
 
+import { log } from "@/lib/system/logger";
+
 /**
  * Admin — Webhook Management
  * Server actions for monitoring and retrying webhook deliveries.
@@ -116,7 +118,7 @@ export async function getWebhookLogsAction(options?: {
 
     return { success: true, data: logs };
   } catch (error) {
-    console.error("[getWebhookLogsAction] Error:", error);
+    log.error("[getWebhookLogsAction] Error:", error);
     const t = await getTranslations("SuperAdmin.serverActions");
     return { success: false, error: t("fetchWebhookLogsError") };
   }
@@ -152,7 +154,7 @@ export async function getWebhookStatsAction(): Promise<
 
     return { success: true, data: stats };
   } catch (error) {
-    console.error("[getWebhookStatsAction] Error:", error);
+    log.error("[getWebhookStatsAction] Error:", error);
     const t = await getTranslations("SuperAdmin.serverActions");
     return { success: false, error: t("fetchWebhookStatsError") };
   }
@@ -220,7 +222,7 @@ export async function retryWebhookAction(
     await markWebhookFailed(webhookLogId, result.error || t("retryError"));
     return { success: true, data: { newStatus: "failed" } };
   } catch (error) {
-    console.error("[retryWebhookAction] Error:", error);
+    log.error("[retryWebhookAction] Error:", error);
     return { success: false, error: t("retryWebhookError") };
   }
 }

@@ -91,9 +91,17 @@ export function generatePageMetadata(options: PageMetadataOptions): Metadata {
   } = options;
 
   const fullTitle = `${title} | ${siteConfig.shortName}`;
-  const imageUrl = ogImage.startsWith("http")
+  const normalizedOgImage = ogImage.startsWith("http")
     ? ogImage
-    : `${siteConfig.url}${ogImage}`;
+    : `${siteConfig.url}${ogImage.startsWith("/") ? ogImage : `/${ogImage}`}`;
+
+  const imageType = ogImage.endsWith(".webp")
+    ? "image/webp"
+    : ogImage.endsWith(".png")
+      ? "image/png"
+      : ogImage.endsWith(".jpg") || ogImage.endsWith(".jpeg")
+        ? "image/jpeg"
+        : undefined;
 
   return {
     title,
@@ -108,16 +116,17 @@ export function generatePageMetadata(options: PageMetadataOptions): Metadata {
     openGraph: {
       type: "website",
       locale: "en_US",
-      url: siteConfig.url,
+      url: canonical || siteConfig.url,
       title: fullTitle,
       description,
       siteName: siteConfig.name,
       images: [
         {
-          url: imageUrl,
+          url: normalizedOgImage,
           width: 1200,
           height: 630,
-          alt: title,
+          alt: `${title} - ${siteConfig.shortName}`,
+          ...(imageType && { type: imageType }),
         },
       ],
     },
@@ -125,12 +134,23 @@ export function generatePageMetadata(options: PageMetadataOptions): Metadata {
       card: "summary_large_image",
       title: fullTitle,
       description,
-      images: [imageUrl],
+      images: [normalizedOgImage],
       creator: siteConfig.twitterHandle,
+      site: siteConfig.twitterHandle,
     },
     robots: noIndex
       ? { index: false, follow: false }
-      : { index: true, follow: true },
+      : {
+          index: true,
+          follow: true,
+          googleBot: {
+            index: true,
+            follow: true,
+            "max-video-preview": -1,
+            "max-image-preview": "large",
+            "max-snippet": -1,
+          },
+        },
   };
 }
 
@@ -165,22 +185,94 @@ export function generateArticleMetadata(
 }
 
 // =============================================================================
-// JSON-LD HELPERS
+// JSON-LD & AEO SCHEMAS
 // =============================================================================
+
+/**
+ * Generates WebSite JSON-LD schema for search and answer engines.
+ */
+export function generateWebsiteSchema() {
+  return {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    name: siteConfig.name,
+    alternateName: siteConfig.shortName,
+    url: siteConfig.url,
+    description: siteConfig.description,
+    inLanguage: ["en-US", "es-ES", "fr-FR"],
+  };
+}
+
+/**
+ * Generates SoftwareApplication JSON-LD schema for software discovery & AI engines.
+ */
+export function generateSoftwareApplicationSchema() {
+  return {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    name: siteConfig.name,
+    operatingSystem: "All",
+    applicationCategory: "DeveloperApplication",
+    description: siteConfig.description,
+    url: siteConfig.url,
+    image: `${siteConfig.url}/opengraph.webp`,
+    offers: {
+      "@type": "Offer",
+      price: "197.00",
+      priceCurrency: "USD",
+      availability: "https://schema.org/InStock",
+    },
+    author: {
+      "@type": "Organization",
+      name: siteConfig.creator,
+      url: config.app.author.url,
+    },
+  };
+}
 
 /**
  * Generates Organization JSON-LD schema.
  */
 export function generateOrganizationSchema() {
+  const socialLinks = [
+    config.app.social.github,
+    config.app.social.x,
+    config.app.social.youtube,
+    config.app.social.linkedin,
+    config.app.social.instagram,
+  ].filter(Boolean);
+
   return {
     "@context": "https://schema.org",
     "@type": "Organization",
     name: siteConfig.name,
+    alternateName: siteConfig.shortName,
     url: siteConfig.url,
     logo: `${siteConfig.url}/logo.png`,
-    sameAs: [
-      `https://twitter.com/${siteConfig.twitterHandle.replace("@", "")}`,
-    ],
+    image: `${siteConfig.url}/opengraph.webp`,
+    description: siteConfig.description,
+    email: config.app.supportEmail,
+    sameAs: socialLinks.length > 0
+      ? socialLinks
+      : [`https://twitter.com/${siteConfig.twitterHandle.replace("@", "")}`],
+  };
+}
+
+/**
+ * Generates FAQPage JSON-LD schema for rich snippets and AI Answer Engine Optimization.
+ */
+export function generateFAQSchema(faqs: { question: string; answer: string }[]) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: faqs.map((faq) => ({
+      "@type": "Question",
+      name: faq.question,
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: faq.answer,
+      },
+    })),
   };
 }
 

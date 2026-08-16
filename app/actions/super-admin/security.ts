@@ -1,5 +1,7 @@
 "use server";
 
+import { log } from "@/lib/system/logger";
+
 /**
  * Admin — Security Dashboard
  * Server actions for security monitoring and event analysis.
@@ -216,7 +218,7 @@ export async function getSecurityOverview(
       },
     };
   } catch (error) {
-    console.error("[getSecurityOverview] Error:", error);
+    log.error("[getSecurityOverview] Error:", error);
     const t = await getTranslations("SuperAdmin.serverActions");
     return { success: false, error: t("fetchSecurityOverviewError") };
   }
@@ -288,7 +290,7 @@ export async function getSecurityEvents(options: {
       },
     };
   } catch (error) {
-    console.error("[getSecurityEvents] Error:", error);
+    log.error("[getSecurityEvents] Error:", error);
     const t = await getTranslations("SuperAdmin.serverActions");
     return { success: false, error: t("fetchSecurityEventsError") };
   }

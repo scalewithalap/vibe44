@@ -90,7 +90,7 @@ export async function createOrganization(
         subscriptionTier: tier,
         maxMembers,
       })
-      .returning();
+      .returning({ id: organizations.id, name: organizations.name, slug: organizations.slug });
 
     await db.insert(orgMembers).values({
       orgId: org.id,

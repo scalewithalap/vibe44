@@ -14,6 +14,7 @@ Vibe44 is an enterprise-grade developer platform designed to launch modern SaaS 
 
 ## Documentation & Links
 - [Documentation](/docs): Complete setup guides, architecture overviews, and developer workflows.
+- [Full LLM Specification](/llms-full.txt): Complete detailed text specification for LLMs and AI Answer Engines.
 - [Pricing](/pricing): Transparent, flexible billing plans and lifetime licenses.
 - [System Status](/system): Live system operational health and latency diagnostics.
 - [Blog](/blog): Technical deep dives and product updates.

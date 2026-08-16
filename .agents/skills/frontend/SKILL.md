@@ -263,19 +263,19 @@ const itemVariants = {
 
 ### Micro-Interactions
 
-| Interaction          | Animation                                                             |
+| Interaction | Animation |
 | :------------------- | :-------------------------------------------------------------------- | -------------------------------------------------------------------------- |
-| Button Click         | `scale: 0.98` → `scale: 1`                                            |
-| Card Hover           | `scale: 1.02`, `bg-white/10`                                          |
-| Modal Open           | `spring` with `stiffness: 50`                                         |
-| Loading State        | Spinning `⏳` emoji (`animate-spin`)                                  |
-| Toggle Hover         | `whileHover={{ scale: 1.1 }}` with contextual glow drop-shadow        |
-| Toggle Tap           | `whileTap={{ scale: 0.9 }}` with spring snap-back                     |
-| Theme Rotation       | Spring: `stiffness: 300`, `damping: 20` for icon rotation transitions |
-| **Granular Loading** | `pendingTicketId` pattern (state-aware transition tracking)           | Isolates feedback to single items in lists; prevents universal UI blocking |
-| **Defensive Delete** | `AlertDialog` with `pendingId` state tracking                         | Mandatory for administrative deletions; replaces browser-native alerts     |
-| **CSV Export**       | Streamed Blob with BOM and double-quote escaping                      | Standardized pattern for administrative data extraction                    |
-| **Identity Lookup**  | Identity-aware profile resolution (Avatar/Name) via email lookup      | Enhances administrative oversight with real-world user identification      |
+| Button Click | `scale: 0.98` → `scale: 1` |
+| Card Hover | `scale: 1.02`, `bg-white/10` |
+| Modal Open | `spring` with `stiffness: 50` |
+| Loading State | Spinning `⏳` emoji (`animate-spin`) |
+| Toggle Hover | `whileHover={{ scale: 1.1 }}` with contextual glow drop-shadow |
+| Toggle Tap | `whileTap={{ scale: 0.9 }}` with spring snap-back |
+| Theme Rotation | Spring: `stiffness: 300`, `damping: 20` for icon rotation transitions |
+| **Granular Loading** | `pendingTicketId` pattern (state-aware transition tracking) | Isolates feedback to single items in lists; prevents universal UI blocking |
+| **Defensive Delete** | `AlertDialog` with `pendingId` state tracking | Mandatory for administrative deletions; replaces browser-native alerts |
+| **CSV Export** | Streamed Blob with BOM and double-quote escaping | Standardized pattern for administrative data extraction |
+| **Identity Lookup** | Identity-aware profile resolution (Avatar/Name) via email lookup | Enhances administrative oversight with real-world user identification |
 
 ---
 
@@ -518,19 +518,26 @@ Disabled features are **removed from DOM entirely** — not hidden with CSS. Use
 
 ---
 
-## SEO Utilities
+## SEO & AEO Utilities
 
-| Function                              | Use Case                                  |
-| :------------------------------------ | :---------------------------------------- |
-| `generatePageMetadata()`              | All standard pages                        |
-| `generateArticleMetadata()`           | Blog posts                                |
-| `generateOrganizationSchema()`        | Landing page JSON-LD                      |
-| `generateProductSchema()`             | Pricing page JSON-LD                      |
-| `<JsonLd data={...} nonce={nonce} />` | CSP-compliant JSON-LD injection component |
+| Function                              | Use Case                                                    |
+| :------------------------------------ | :---------------------------------------------------------- |
+| `generatePageMetadata()`              | All standard pages (resolves `/opengraph.webp` 1200x630)    |
+| `generateArticleMetadata()`           | Blog posts                                                  |
+| `generateOrganizationSchema()`        | Organization JSON-LD schema                                 |
+| `generateWebsiteSchema()`             | WebSite JSON-LD schema with alternate languages             |
+| `generateSoftwareApplicationSchema()` | SoftwareApplication JSON-LD schema                          |
+| `generateFAQSchema()`                 | FAQPage JSON-LD schema for rich snippets and answer engines |
+| `generateProductSchema()`             | Pricing page JSON-LD                                        |
+| `<JsonLd data={...} nonce={nonce} />` | CSP-compliant JSON-LD injection component                   |
 
 Marketing pages that render JSON-LD must read the request nonce and pass it into
 `JsonLd`. Strict CSP uses `script-src 'nonce-...' 'strict-dynamic'`, so JSON-LD
-without the nonce can be blocked in production.
+without the nonce will be blocked in production.
+
+Social preview images default to `public/opengraph.webp` (1200x630, `image/webp`). For AI Answer Engine Optimization (AEO),
+machine-readable summaries are maintained in `public/llms.txt` and `public/llms-full.txt`,
+and crawler directives are configured in `app/robots.ts`.
 
 > 📖 **Deep Dive:** [docs/architecture/FRONTEND.md](../../docs/architecture/FRONTEND.md)
 

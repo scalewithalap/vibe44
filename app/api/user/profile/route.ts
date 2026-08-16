@@ -165,7 +165,14 @@ export async function PATCH(request: NextRequest) {
       .update(profiles)
       .set({ ...updates, updatedAt: new Date() })
       .where(eq(profiles.id, effectiveUserId))
-      .returning();
+      .returning({
+        id: profiles.id,
+        email: profiles.email,
+        fullName: profiles.fullName,
+        avatarUrl: profiles.avatarUrl,
+        onboardingCompleted: profiles.onboardingCompleted,
+        updatedAt: profiles.updatedAt,
+      });
 
     // Log activity for profile updates
     const { logActivity } = await import("@/lib/activity");

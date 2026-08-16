@@ -203,6 +203,7 @@ const messages = {
       generic: "Ocurrió un error inesperado",
       rateLimit:
         "Demasiadas solicitudes. Por favor inténtelo de nuevo más tarde.",
+      tooManyRequests: "Demasiadas solicitudes",
       invalidEmail: "Dirección de correo inválida",
       emailRegistered: "Correo electrónico ya registrado",
       userNotFound: "Usuario no encontrado",

@@ -17,6 +17,7 @@ import { z } from "zod";
 import { getTranslations } from "next-intl/server";
 import { checkRateLimit } from "@/lib/ratelimit/with-rate-limit";
 import { createRateLimitResponse } from "@/lib/ratelimit";
+import { log } from "@/lib/system/logger";
 
 export const dynamic = "force-dynamic";
 
@@ -82,7 +83,7 @@ export async function POST(
       messageId,
     });
   } catch (error) {
-    console.error("[Admin Conversation Reply] Error:", error);
+    log.error("[Admin Conversation Reply] Error:", error);
     return NextResponse.json(
       { error: tAdmin("sendReplyError") },
       { status: 500 },

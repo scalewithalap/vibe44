@@ -21,6 +21,7 @@ import { isBlogEnabled } from "@/lib/config/app";
 
 import { checkRateLimit } from "@/lib/ratelimit/with-rate-limit";
 import { createRateLimitResponse } from "@/lib/ratelimit";
+import { log } from "@/lib/system/logger";
 
 export const dynamic = "force-dynamic";
 
@@ -77,7 +78,7 @@ export async function GET(request: NextRequest) {
 
     return NextResponse.json(categories);
   } catch (error) {
-    console.error("Blog categories GET error:", error);
+    log.error("Blog categories GET error:", error);
     return NextResponse.json(
       { error: "Failed to fetch categories" }, // Fallback: tAdmin("fetchCategoriesError")
       { status: 500 },
@@ -132,11 +133,11 @@ export async function POST(request: NextRequest) {
         slug,
         icon: icon || "📄",
       })
-      .returning();
+      .returning({ id: blogCategories.id, name: blogCategories.name, slug: blogCategories.slug, icon: blogCategories.icon });
 
     return NextResponse.json(newCategory, { status: 201 });
   } catch (error) {
-    console.error("Blog categories POST error:", error);
+    log.error("Blog categories POST error:", error);
     return NextResponse.json(
       { error: "Failed to create category" }, // Fallback: tAdmin("createCategoryError")
       { status: 500 },

@@ -32,6 +32,7 @@ import {
 import { logActivity } from "@/lib/activity";
 import { eq, and, desc, gte } from "drizzle-orm";
 import { getEffectiveUserId } from "@/lib/super-admin/impersonation";
+import { log } from "@/lib/system/logger";
 import { captureError } from "@/lib/system/sentry";
 import { getTranslations } from "next-intl/server";
 import type { ActionResult } from "@/lib/types/action-result";
@@ -194,7 +195,24 @@ export async function applyForAffiliate(
             payoutMethod: parsed.data.payoutMethod,
             payoutEmail: parsed.data.payoutEmail,
           })
-          .returning();
+          .returning({
+            id: affiliates.id,
+            userId: affiliates.userId,
+            code: affiliates.code,
+            status: affiliates.status,
+            commissionRate: affiliates.commissionRate,
+            totalClicks: affiliates.totalClicks,
+            totalConversions: affiliates.totalConversions,
+            totalEarnings: affiliates.totalEarnings,
+            pendingEarnings: affiliates.pendingEarnings,
+            applicationNote: affiliates.applicationNote,
+            rejectionReason: affiliates.rejectionReason,
+            payoutMethod: affiliates.payoutMethod,
+            payoutEmail: affiliates.payoutEmail,
+            approvedAt: affiliates.approvedAt,
+            createdAt: affiliates.createdAt,
+            updatedAt: affiliates.updatedAt,
+          });
         affiliate = result;
         break; // Success — exit retry loop
       } catch (insertError: unknown) {
@@ -239,7 +257,7 @@ export async function applyForAffiliate(
     revalidateAffiliateViews();
     return { success: true, data: { affiliateId: affiliate.id } };
   } catch (error) {
-    console.error("[applyForAffiliate] Error:", error);
+    log.error("[applyForAffiliate] Error:", error);
     return { success: false, error: t("generic") };
   }
 }
@@ -304,7 +322,7 @@ export async function getAffiliateStatus(): Promise<
       },
     };
   } catch (error) {
-    console.error("[getAffiliateStatus] Error:", error);
+    log.error("[getAffiliateStatus] Error:", error);
     return { success: false, error: t("generic") };
   }
 }
@@ -394,7 +412,7 @@ export async function getAffiliateStats(): Promise<
       },
     };
   } catch (error) {
-    console.error("[getAffiliateStats] Error:", error);
+    log.error("[getAffiliateStats] Error:", error);
     return { success: false, error: t("generic") };
   }
 }
@@ -454,7 +472,7 @@ export async function getAffiliatePayouts(): Promise<
 
     return { success: true, data: payouts };
   } catch (error) {
-    console.error("[getAffiliatePayouts] Error:", error);
+    log.error("[getAffiliatePayouts] Error:", error);
     return { success: false, error: t("generic") };
   }
 }
@@ -579,7 +597,7 @@ export async function requestPayout(
             paymentMethod: payoutMethod,
             paymentDetails: payoutEmail,
           })
-          .returning();
+          .returning({ id: affiliatePayouts.id, amount: affiliatePayouts.amount, status: affiliatePayouts.status, requestedAt: affiliatePayouts.requestedAt });
 
         return {
           success: true as const,
@@ -628,7 +646,7 @@ export async function requestPayout(
     return { success: true, data: { payoutId: payout.id } };
   } catch (error) {
     captureError(error, "requestPayout");
-    console.error("[requestPayout] Error:", error);
+    log.error("[requestPayout] Error:", error);
     return { success: false, error: t("generic") };
   }
 }
@@ -673,7 +691,7 @@ export async function getAffiliateLink(): Promise<ActionResult<string>> {
 
     return { success: true, data: link.toString() };
   } catch (error) {
-    console.error("[getAffiliateLink] Error:", error);
+    log.error("[getAffiliateLink] Error:", error);
     return { success: false, error: t("generic") };
   }
 }

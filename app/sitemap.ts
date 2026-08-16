@@ -26,7 +26,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const now = new Date();
 
   // Static pages (exclude /blog if blog is disabled)
-  const staticRoutes = ["", "/pricing", "/contact", "/system", "/privacy", "/terms"];
+  const staticRoutes = [
+    "",
+    "/pricing",
+    "/contact",
+    "/system",
+    "/privacy",
+    "/terms",
+    "/cookies",
+    "/docs",
+  ];
   if (isBlogEnabled()) staticRoutes.push("/blog");
 
   const staticPages = staticRoutes.map((route) => ({

@@ -175,14 +175,17 @@ NEXT_EXTERNAL_ANALYTICS_PROVIDER=datafast
 
 ---
 
-## 🔍 SEO
-
-| Function                       | Use Case        |
-| :----------------------------- | :-------------- |
-| `generatePageMetadata()`       | Standard pages  |
-| `generateArticleMetadata()`    | Blog posts      |
-| `generateOrganizationSchema()` | Landing JSON-LD |
-| `generateProductSchema()`      | Pricing JSON-LD |
+## 🔍 SEO & AEO (Answer Engine Optimization)
+ 
+| Function                              | Use Case                                                    |
+| :------------------------------------ | :---------------------------------------------------------- |
+| `generatePageMetadata()`              | Standard pages (resolves `/opengraph.webp` 1200x630)        |
+| `generateArticleMetadata()`           | Blog posts with article timestamps and tags                 |
+| `generateOrganizationSchema()`        | Organization JSON-LD schema                                 |
+| `generateWebsiteSchema()`             | WebSite JSON-LD schema with alternate languages             |
+| `generateSoftwareApplicationSchema()` | SoftwareApplication JSON-LD schema                          |
+| `generateFAQSchema()`                 | FAQPage JSON-LD schema for rich snippets and answer engines |
+| `generateProductSchema()`             | Pricing page JSON-LD                                        |
 
 ```typescript
 import { generatePageMetadata } from "@/lib/seo";

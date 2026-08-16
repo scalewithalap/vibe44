@@ -178,7 +178,14 @@ export async function POST(request: NextRequest) {
         scopes: scopes || "read",
         expiresAt,
       })
-      .returning();
+      .returning({
+        id: apiKeys.id,
+        name: apiKeys.name,
+        keyPrefix: apiKeys.keyPrefix,
+        scopes: apiKeys.scopes,
+        expiresAt: apiKeys.expiresAt,
+        createdAt: apiKeys.createdAt,
+      });
 
     // Log activity
     await logActivity({

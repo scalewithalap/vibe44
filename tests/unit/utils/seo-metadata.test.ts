@@ -75,7 +75,7 @@ describe("generatePageMetadata", () => {
 
   it("should set robots to index:true, follow:true by default", () => {
     const meta = generatePageMetadata({ title: "Test" });
-    expect(meta.robots).toEqual({ index: true, follow: true });
+    expect(meta.robots).toMatchObject({ index: true, follow: true });
   });
 
   it("should set robots to noindex when noIndex is true", () => {
@@ -165,5 +165,37 @@ describe("generateArticleMetadata", () => {
     const meta = generateArticleMetadata(baseArticle);
     expect(meta.title).toBe("Blog Post Title");
     expect(meta.description).toBe("A great blog post");
+  });
+});
+
+// =============================================================================
+// JSON-LD / AEO Schema Generators
+// =============================================================================
+
+describe("AEO and JSON-LD Schemas", () => {
+  it("should generate valid WebSite schema", async () => {
+    const { generateWebsiteSchema } = await import("@/lib/seo");
+    const schema = generateWebsiteSchema();
+    expect(schema["@type"]).toBe("WebSite");
+    expect(schema.url).toBe(siteConfig.url);
+  });
+
+  it("should generate valid SoftwareApplication schema", async () => {
+    const { generateSoftwareApplicationSchema } = await import("@/lib/seo");
+    const schema = generateSoftwareApplicationSchema();
+    expect(schema["@type"]).toBe("SoftwareApplication");
+    expect(schema.name).toBe(siteConfig.name);
+    expect(schema.image).toContain("/opengraph.webp");
+  });
+
+  it("should generate valid FAQPage schema", async () => {
+    const { generateFAQSchema } = await import("@/lib/seo");
+    const faqs = [
+      { question: "What is Vibe44?", answer: "A Next.js 16 boilerplate." },
+    ];
+    const schema = generateFAQSchema(faqs);
+    expect(schema["@type"]).toBe("FAQPage");
+    expect(schema.mainEntity).toHaveLength(1);
+    expect(schema.mainEntity[0].name).toBe("What is Vibe44?");
   });
 });

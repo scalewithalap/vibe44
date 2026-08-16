@@ -709,24 +709,33 @@ export const metadata = generatePageMetadata({
 });
 ```
 
-| Function                       | Use Case                              |
-| :----------------------------- | :------------------------------------ |
-| `generatePageMetadata()`       | Standard pages                        |
-| `generateArticleMetadata()`    | Blog posts                            |
-| `generateOrganizationSchema()` | Landing JSON-LD                       |
-| `generateProductSchema()`      | Pricing JSON-LD                       |
-| `<JsonLd nonce={nonce} />`     | CSP-compliant structured data scripts |
+| Function                              | Use Case                                                     |
+| :------------------------------------ | :----------------------------------------------------------- |
+| `generatePageMetadata()`              | Standard pages (resolves `/opengraph.webp` 1200x630)         |
+| `generateArticleMetadata()`           | Blog posts with article timestamps and author data           |
+| `generateOrganizationSchema()`        | Organization JSON-LD schema with social profile links        |
+| `generateWebsiteSchema()`             | WebSite JSON-LD schema with multilingual language alternates |
+| `generateSoftwareApplicationSchema()` | SoftwareApplication JSON-LD schema for software discovery    |
+| `generateFAQSchema()`                 | FAQPage JSON-LD schema for rich snippets and answer engines  |
+| `generateProductSchema()`             | Pricing JSON-LD                                              |
+| `<JsonLd nonce={nonce} />`            | CSP-compliant structured data scripts                        |
 
 Marketing pages read the request nonce from `next/headers` and pass it into
-`JsonLd`; this keeps Organization, WebSite, Product, and FAQ structured data
-compatible with the strict `script-src 'nonce-...' 'strict-dynamic'` policy.
+`JsonLd`; this keeps Organization, WebSite, SoftwareApplication, Product, and FAQ structured data
+compatible with the strict `script-src 'nonce-...' 'strict-dynamic'` Content Security Policy.
+
+### OpenGraph & AEO Knowledge Specifications
+
+- **Social Previews**: Default social preview card is configured as `public/opengraph.webp` (1200x630).
+- **AI Crawlers**: `app/robots.ts` includes dedicated rule groups for AI answer engines (`GPTBot`, `PerplexityBot`, `ClaudeBot`, `Google-Extended`, `Applebot-Extended`, `cohere-ai`, `Diffbot`).
+- **LLM Context**: Standardized `public/llms.txt` and `public/llms-full.txt` files describe system architecture, routes, adapters, and pricing for LLMs.
 
 ### Dynamic Sitemap Generation
 
 The application implements dynamic sitemap generation via Next.js `app/sitemap.ts` to ensure search engines can index all dynamically generated routes, including:
 
-- Marketing pages
-- Dynamic blog posts
+- Marketing pages (`/`, `/pricing`, `/contact`, `/system`, `/cookies`, `/docs`)
+- Dynamic blog posts (`/blog/[slug]`) with non-fatal offline database fallbacks
 - Legal documents (Privacy Policy, Terms of Service)
 
 ---

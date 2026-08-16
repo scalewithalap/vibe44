@@ -133,7 +133,14 @@ export async function PATCH(
       .update(projects)
       .set({ ...updates, updatedAt: new Date() })
       .where(and(eq(projects.id, id), eq(projects.userId, user.id)))
-      .returning();
+      .returning({
+        id: projects.id,
+        userId: projects.userId,
+        title: projects.title,
+        description: projects.description,
+        status: projects.status,
+        updatedAt: projects.updatedAt,
+      });
 
     if (!updated) {
       return NextResponse.json({ error: t("notFound") }, { status: 404 });

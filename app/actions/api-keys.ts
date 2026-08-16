@@ -10,6 +10,7 @@
 
 "use server";
 
+import { log } from "@/lib/system/logger";
 import { captureError } from "@/lib/system/sentry";
 import {
   generateApiKey,
@@ -101,7 +102,14 @@ export async function createApiKey(input: CreateApiKeyInput) {
         scopes,
         expiresAt,
       })
-      .returning();
+      .returning({
+        id: apiKeys.id,
+        name: apiKeys.name,
+        keyPrefix: apiKeys.keyPrefix,
+        scopes: apiKeys.scopes,
+        expiresAt: apiKeys.expiresAt,
+        createdAt: apiKeys.createdAt,
+      });
 
     // Log activity
     await logActivity({
@@ -140,7 +148,7 @@ export async function createApiKey(input: CreateApiKeyInput) {
     };
   } catch (error) {
     captureError(error, "createApiKey");
-    console.error("[createApiKey] Error:", error);
+    log.error("[createApiKey] Error:", error);
     const tCommon = await getTranslations("Common.serverErrors");
     return { success: false, error: tCommon("generic") };
   }
@@ -217,7 +225,7 @@ export async function revokeApiKey(input: RevokeApiKeyInput) {
     return { success: true };
   } catch (error) {
     captureError(error, "revokeApiKey");
-    console.error("[revokeApiKey] Error:", error);
+    log.error("[revokeApiKey] Error:", error);
     const tCommon = await getTranslations("Common.serverErrors");
     return { success: false, error: tCommon("generic") };
   }
@@ -277,7 +285,15 @@ export async function updateApiKey(input: UpdateApiKeyInput) {
         updatedAt: new Date(),
       })
       .where(eq(apiKeys.id, id))
-      .returning();
+      .returning({
+        id: apiKeys.id,
+        name: apiKeys.name,
+        keyPrefix: apiKeys.keyPrefix,
+        scopes: apiKeys.scopes,
+        isActive: apiKeys.isActive,
+        expiresAt: apiKeys.expiresAt,
+        createdAt: apiKeys.createdAt,
+      });
 
     // Log activity
     await logActivity({
@@ -304,7 +320,7 @@ export async function updateApiKey(input: UpdateApiKeyInput) {
     return { success: true, apiKey };
   } catch (error) {
     captureError(error, "updateApiKey");
-    console.error("[updateApiKey] Error:", error);
+    log.error("[updateApiKey] Error:", error);
     const tCommon = await getTranslations("Common.serverErrors");
     return { success: false, error: tCommon("generic") };
   }
@@ -352,7 +368,7 @@ export async function getApiKeys() {
     return { success: true, apiKeys: userApiKeys };
   } catch (error) {
     captureError(error, "getApiKeys");
-    console.error("[getApiKeys] Error:", error);
+    log.error("[getApiKeys] Error:", error);
     const tCommon = await getTranslations("Common.serverErrors");
     return { success: false, error: tCommon("generic"), apiKeys: [] };
   }
@@ -388,7 +404,7 @@ export async function validateApiKey(
     };
   } catch (error) {
     captureError(error, "validateApiKey");
-    console.error("[validateApiKey] Error:", error);
+    log.error("[validateApiKey] Error:", error);
     return { valid: false };
   }
 }

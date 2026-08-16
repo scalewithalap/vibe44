@@ -129,7 +129,15 @@ export async function createProject(input: CreateProjectInput) {
         description: description || null,
         status,
       })
-      .returning();
+      .returning({
+        id: projects.id,
+        userId: projects.userId,
+        title: projects.title,
+        description: projects.description,
+        status: projects.status,
+        createdAt: projects.createdAt,
+        updatedAt: projects.updatedAt,
+      });
 
     // Log activity
     await logActivity({
@@ -221,7 +229,15 @@ export async function updateProject(input: UpdateProjectInput) {
         updatedAt: new Date(),
       })
       .where(eq(projects.id, id))
-      .returning();
+      .returning({
+        id: projects.id,
+        userId: projects.userId,
+        title: projects.title,
+        description: projects.description,
+        status: projects.status,
+        createdAt: projects.createdAt,
+        updatedAt: projects.updatedAt,
+      });
 
     // Log activity
     await logActivity({

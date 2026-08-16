@@ -4,7 +4,7 @@
 
 ---
 
-## [1.0.0] - 17th August, 2026
+## [1.0.0] - 16th August, 2026
 
 ### 🚀 Core Architecture & Developer Experience
 
@@ -26,6 +26,11 @@
 ### 🎨 Design System & UI
 
 - **Glassmorphism 2.0** — Delivers premium crystal surfaces (`bg-white/50 backdrop-blur-2xl`), tri-font typography (Space Grotesk, DM Sans, Fragment Mono), and OKLCH color tokens.
+- **OpenGraph & Twitter Social Previews** — Configures `public/opengraph.webp` (1200x630) as the default preview image for link sharing across social platforms, messaging apps, and web crawlers.
+- **AEO & Structured JSON-LD Data** — Generates `WebSite`, `SoftwareApplication`, `Organization`, and `FAQPage` schema.org markup on the landing page to support rich search snippets and AI answer engine extraction (Perplexity, ChatGPT, Claude, Gemini).
+- **AI Crawler Directives (`robots.ts`)** — Configures dedicated robot rules for major AI search bots (`GPTBot`, `ChatGPT-User`, `PerplexityBot`, `ClaudeBot`, `anthropic-ai`, `Google-Extended`, `Applebot-Extended`, `cohere-ai`, `Diffbot`, `Bytespider`), allowing access to public pages, docs, and LLM text files while keeping authenticated routes protected.
+- **LLM Knowledge Specifications** — Provides `public/llms.txt` and `public/llms-full.txt` files containing full architectural overviews, adapter interfaces, pricing tiers, and route trees for LLMs and AI agents.
+- **Sitemap Expansion** — Expands `app/sitemap.ts` to include `/cookies`, `/docs`, and all core marketing routes with dynamic fallback handling.
 - **Lighthouse 100/100 Tuning** — Achieves 100/100 on desktop and mobile audits across Performance, Accessibility, Best Practices, SEO, and Agentic Browsing with zero failed checks.
 - **Touch-First Ergonomics** — Enforces strict 44px minimum tap targets, fluid Bento Grid layouts, and iOS safe-area integration for mobile perfection.
 - **Dynamic Interactions** — Features animated GlowCards, emoji loaders, spring-physics collapsible navigation, and smart sticky headers using `motion/react`.
@@ -42,6 +47,11 @@
 - **Email Verification Redirect** — Server-side OTP confirmation immediately redirects to `/verified`, eliminating duplicate page renders and client-side flash.
 - **OWASP Compliance** — Enforces Row-Level Security (RLS) on all 32 tables, strict CSP nonce policies, SSRF URL sanitization, and cryptographic safety (zero `Math.random()` in server code).
 - **Edge Rate Limiting** — Integrates Upstash Redis to provide route-level rate limiting, brute-force bans, and circuit breakers across 56+ public and authenticated API routes.
+- **Explicit Drizzle Return Projections** — Replaces bare `.returning()` operations across 17 database write paths with explicit column projections to prevent accidental data leaks such as hashed API keys.
+- **Legal API Query Parameter Hardening** — Validates legal document query parameters with Zod enums and removes user input reflection and valid type enumeration from error responses in `/api/legal` and `/api/legal/[type]`.
+- **Structured Error Logging** — Replaces unformatted `console.error` calls across 13 server action and super-admin route files with structured logger calls (`log.error`) and Sentry error captures (`captureError`).
+- **CSRF Double-Submit Documentation** — Clarifies the deliberate omission of `HttpOnly` on `__csrf_token` in `proxy.ts`, documenting reliance on double-submit header verification and nonce-based Content Security Policy.
+- **Error String Internationalization** — Replaces hardcoded English error strings with localized `next-intl` translation keys and adds `tooManyRequests` translations across English, Spanish, and French catalogs.
 - **Impersonation Safety** — Enables super-admin user impersonation backed by HMAC-signed cookies, auto-expiry, and instantaneous UI layout synchronization.
 - **Defensive Deletion** — Implements fail-closed account deletion to securely cancel all active payment provider subscriptions before wiping user profiles and storage.
 

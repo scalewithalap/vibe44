@@ -11,6 +11,7 @@
 
 "use server";
 
+import { log } from "@/lib/system/logger";
 import { captureError } from "@/lib/system/sentry";
 import { getTranslations } from "next-intl/server";
 import { requireAdmin } from "./_shared";
@@ -121,7 +122,7 @@ export async function generateLegalDocAction(
     return { success: true as const, doc };
   } catch (error) {
     captureError(error, "generateLegalDocAction");
-    console.error("[generateLegalDocAction] Error:", error);
+    log.error("[generateLegalDocAction] Error:", error);
     return {
       success: false as const,
       error: "Failed to generate legal document. Check AI configuration.",
@@ -196,7 +197,7 @@ export async function publishLegalDocAction(
     return { success: true as const };
   } catch (error) {
     captureError(error, "publishLegalDocAction");
-    console.error("[publishLegalDocAction] Error:", error);
+    log.error("[publishLegalDocAction] Error:", error);
     return { success: false as const, error: "Failed to publish document." };
   }
 }
@@ -231,7 +232,7 @@ export async function getLegalDocsAction() {
     return { success: true as const, docs };
   } catch (error) {
     captureError(error, "getLegalDocsAction");
-    console.error("[getLegalDocsAction] Error:", error);
+    log.error("[getLegalDocsAction] Error:", error);
     return {
       success: false as const,
       error: "Failed to fetch legal documents.",

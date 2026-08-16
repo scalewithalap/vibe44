@@ -1,5 +1,7 @@
 "use server";
 
+import { log } from "@/lib/system/logger";
+
 /**
  * Admin — Organization Management
  * Server actions for managing organizations from the admin panel.
@@ -126,7 +128,7 @@ export async function getOrganizations(
       },
     };
   } catch (error) {
-    console.error("[getOrganizations] Error:", error);
+    log.error("[getOrganizations] Error:", error);
     const t = await getTranslations("SuperAdmin.serverActions");
     return { success: false, error: t("fetchOrgsError") };
   }
@@ -175,7 +177,7 @@ export async function adminDeleteOrganization(
 
     return { success: true, data: undefined };
   } catch (error) {
-    console.error("[adminDeleteOrganization] Error:", error);
+    log.error("[adminDeleteOrganization] Error:", error);
     return { success: false, error: t("deleteOrgError") };
   }
 }

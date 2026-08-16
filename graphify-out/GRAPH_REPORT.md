@@ -1,16 +1,16 @@
 # Graph Report - vibe44-dev  (2026-08-16)
 
 ## Corpus Check
-- 775 files · ~579,186 words
+- 775 files · ~582,170 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 5293 nodes · 13216 edges · 349 communities (225 shown, 124 thin omitted)
+- 5296 nodes · 13227 edges · 360 communities (237 shown, 123 thin omitted)
 - Extraction: 100% EXTRACTED · 0% INFERRED · 0% AMBIGUOUS · INFERRED: 32 edges (avg confidence: 0.68)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `6216847b`
+- Built from commit: `127eff8e`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -19,25 +19,25 @@
 - ticket-list.tsx
 - captureError
 - schema.ts
-- app.ts
+- button.tsx
 - logger.ts
 - ai/index.ts
 - sidebar.tsx
 - ratelimit/index.ts
-- getEffectiveUserId
+- createClient
 - dashboard.ts
-- core.ts
-- post-editor.tsx
+- invitations.ts
+- dashboard/settings/page.tsx
 - creem.ts
-- csrf-provider.tsx
+- use-chat.ts
 - chat/route.ts
 - AnalyticsAdapter
 - WebhookResult
-- verifyAdmin
+- createClient
 - voice/index.ts
 - getDefaultTierId
 - prompts.ts
-- super-admin/system/page.tsx
+- card.tsx
 - 🔒 Security Audit
 - postmark.ts
 - below-fold-sections.tsx
@@ -99,26 +99,26 @@
 - features-section.tsx
 - Steps
 - system/health.ts
-- glow-card.tsx
+- (protected)/error.tsx
 - analytics/index.ts
-- isDevMode
+- signup-form.tsx
 - 🤖 AI Agent Readiness
-- developer.ts
-- rpc/server.ts
+- routers/support.ts
+- routers/health.ts
 - state.ts
 - Step 2: Update 6 consumer files
 - 🏗️ Architecture
-- isCreditsEnabled
+- usage.ts
 - constants/onboarding.ts
 - Visual Language
-- pricing/page.tsx
+- _relations.ts
 - Security & Privacy
 - 🔗 Webhook Setup
 - ☁️ Vercel (Recommended)
-- PolarProvider
+- PaymentProvider
 - setup-wizard
 - Steps
-- (marketing)/page.tsx
+- actions/user.ts
 - knowledge-base-manager.tsx
 - carousel.tsx
 - Organizations & Teams
@@ -131,17 +131,17 @@
 - AI Agent Configuration
 - Add Feature
 - Add OAuth Provider
-- (marketing)/blog/page.tsx
+- org-switcher.tsx
 - config
 - Account & Profile
 - Plans & Billing
 - 📧 Email
-- csrf.ts
+- (protected)/layout.tsx
 - security-config-check.ts
 - Payment Architecture (Universal Adapter)
 - Steps
 - Debugging
-- [1.0.0] - 17th August, 2026
+- [1.0.0] - 16th August, 2026
 - 📱 Mobile Responsiveness & Touch Architecture
 - 🛡️ OWASP Audit 2025 (Top 10)
 - CreemProvider
@@ -151,8 +151,8 @@
 - AGENTS.md
 - Component Inventory
 - Testing
-- (protected)/layout.tsx
-- chart.tsx
+- schema/users.ts
+- lib/utils.ts
 - AI Chat & Voice
 - Quick Start Guide
 - 🚀 Getting Started
@@ -164,18 +164,18 @@
 - Add Payment Provider
 - Database Migration
 - [[...rest]]/route.ts
-- docs/layout.tsx
+- footer.tsx
 - Support Tickets
 - Systems
 - 🧠 LLM Security
 - MixpanelAdapter
 - PostHogAdapter
-- receiver.ts
+- updateProfileSubscription
 - fixtures.ts
 - Add Email Template
-- users/page.tsx
-- super-admin/tickets/page.tsx
-- system-status.tsx
+- affiliates-client.tsx
+- ai/types.ts
+- AIMessage
 - Affiliate Program
 - 📖 Browse by Topic
 - 📦 Supply Chain Security
@@ -185,7 +185,7 @@
 - middleware.test.ts
 - passkeys.test.ts
 - dodo-webhook.test.ts
-- affiliate-internal.test.ts
+- digital-products-section.tsx
 - Database Schema Reference (32 tables)
 - api-references/page.tsx
 - authenticate/route.ts
@@ -194,37 +194,37 @@
 - 🎨 Color Palette
 - env-parser.ts
 - Manage Support Tickets
-- rpc/client.ts
+- router.ts
 - mfa.test.ts
 - provider-factory.test.ts
-- Deploy
-- getSecurityOverview
+- schema/affiliates.ts
+- super-admin/security.ts
 - 🧩 Component Inventory
 - validation-schemas.test.ts
 - validator.ts
 - user-profile.test.ts
-- ai-embedding-fallback.test.ts
+- api-usage.ts
 - ai-provider-factory.test.ts
 - Code Commenting Policy
-- contact/page.tsx
-- delete-project.test.ts
-- csrf.test.ts
+- AIProvider
+- app.ts
+- impersonation-cookie.ts
 - 💸 Pricing
-- alerts.ts
+- downloads/index.ts
 - locale-parity.test.ts
-- super-admin-affiliates.test.ts
+- super-admin/affiliates.ts
 - stats.test.ts
 - email.test.ts
 - Color Palette (OKLCH)
 - graphify.md
-- getAdminTransactionsAction
+- transactions.ts
 - ⚡ SSR / RSC Patterns
 - ✨ Design System: Glassmorphism 2.0
 - 🎬 Motion & Animation
 - package.json
 - auth.setup.ts
-- affiliate-track-route.test.ts
-- portal/route.test.ts
+- Add API Route
+- newsletter/page.tsx
 - type-check.mjs
 - Mobile & Responsive Standards
 - Glass 2.0 Surface System
@@ -232,8 +232,9 @@
 - onboarding/layout.tsx
 - 🔤 Typography
 - handleResetUsage
+- ssrf.ts
 - validations.test.ts
-- routes.test.ts
+- health/route.ts
 - knowledge-base.test.ts
 - upload.test.ts
 - activity/route.test.ts
@@ -261,7 +262,7 @@
 - @elevenlabs/elevenlabs-js
 - embla-carousel-react
 - eslint.config.mjs
-- eslint-config-next
+- readiness.ts
 - fumadocs-core
 - fumadocs-mdx
 - fumadocs-ui
@@ -344,6 +345,17 @@
 - setup-wizard/vitest.config.ts
 - postcss.config.mjs
 - source.config.ts
+- schema/organizations.ts
+- developer-experience-section.tsx
+- upload.ts
+- seat-limits.test.ts
+- getContactSubmissionById
+- GeminiProvider
+- invoices
+- blog.ts
+- schema/legal.ts
+- auth.ts
+- @types/react
 
 ## God Nodes (most connected - your core abstractions)
 1. `cn()` - 354 edges
@@ -360,14 +372,14 @@
 ## Surprising Connections (you probably didn't know these)
 - `generateMetadata()` --calls--> `generatePageMetadata()`  [EXTRACTED]
   app/(marketing)/blog/page.tsx → lib/seo/index.ts
-- `generateMetadata()` --calls--> `generatePageMetadata()`  [EXTRACTED]
-  app/(marketing)/contact/page.tsx → lib/seo/index.ts
-- `CookiePolicyPage()` --calls--> `getPublishedLegalDocument()`  [EXTRACTED]
-  app/(marketing)/cookies/page.tsx → lib/legal-generator/index.ts
-- `generateMetadata()` --calls--> `generatePageMetadata()`  [EXTRACTED]
-  app/(marketing)/page.tsx → lib/seo/index.ts
-- `generateMetadata()` --calls--> `generatePageMetadata()`  [EXTRACTED]
-  app/(marketing)/pricing/page.tsx → lib/seo/index.ts
+- `ProtectedError()` --calls--> `isDevMode()`  [EXTRACTED]
+  app/(protected)/error.tsx → lib/config/environment.ts
+- `EditPostPage()` --calls--> `getUser()`  [EXTRACTED]
+  app/(protected)/super-admin/blog/[id]/page.tsx → lib/auth/server.ts
+- `KnowledgeBasePage()` --calls--> `createServerClient()`  [EXTRACTED]
+  app/(protected)/super-admin/knowledge-base/page.tsx → lib/supabase/server.ts
+- `validateApiKey()` --calls--> `captureError()`  [EXTRACTED]
+  app/actions/api-keys.ts → lib/system/sentry.ts
 
 ## Import Cycles
 - 2-file cycle: `lib/ai/index.ts -> lib/ai/legal.ts -> lib/ai/index.ts`
@@ -377,99 +389,99 @@
 - 4-file cycle: `lib/ai/index.ts -> lib/ai/providers/gemini.ts -> lib/ai/types.ts -> lib/ai/legal.ts -> lib/ai/index.ts`
 - 4-file cycle: `lib/ai/index.ts -> lib/ai/providers/openai.ts -> lib/ai/types.ts -> lib/ai/legal.ts -> lib/ai/index.ts`
 
-## Communities (349 total, 124 thin omitted)
+## Communities (360 total, 123 thin omitted)
 
 ### Community 0 - "cn"
 Cohesion: 0.02
-Nodes (145): DynamicT, OnboardingPage(), CreateOrgDialog(), Org, AlertDialogMedia(), AlertDialogOverlay(), BreadcrumbEllipsis(), BreadcrumbItem() (+137 more)
+Nodes (119): RecentSales(), SpeakButton(), ChatWidget(), AlertDialogMedia(), AlertDialogOverlay(), AvatarBadge(), AvatarGroup(), AvatarGroupCount() (+111 more)
 
 ### Community 1 - "ticket-list.tsx"
-Cohesion: 0.05
-Nodes (118): ContactSubmissionEntry, deleteContactSubmission(), NewsletterSubscriberEntry, AdminUser, WaitlistEntry, InvitePageProps, ApiUsageStats, AdminBlogCategoriesPage() (+110 more)
+Cohesion: 0.07
+Nodes (72): NewsletterSubscriberEntry, AdminUser, BillingData, BillingTranslator, delay(), getBillingStatusLabel(), Invoice, Purchase (+64 more)
 
 ### Community 2 - "captureError"
-Cohesion: 0.03
-Nodes (140): getApiKeys(), challengeAndVerifyMfa(), disableMfaSchema, disableMfaWithPassword(), enrollMfa(), getMfaStatus(), listMfaFactors(), MfaEnrollResult (+132 more)
+Cohesion: 0.04
+Nodes (112): getContactSubmissions(), getNewContactCount(), getImpersonatedAuthUser(), deleteNewsletterSubscriber(), approveWaitlistEntry(), checkWaitlistApproval(), getWaitlistCount(), rejectWaitlistEntry() (+104 more)
 
 ### Community 3 - "schema.ts"
-Cohesion: 0.03
-Nodes (127): SecurityEvent, SecurityOverview, SecurityStat, TimeRange, ApiUsageStats, UsageLogParams, ActivityLog, ApiKey (+119 more)
+Cohesion: 0.12
+Nodes (28): ContactSubmission, contactSubmissions, NewContactSubmission, NewNewsletterSubscriber, NewsletterSubscriber, newsletterSubscribers, NewWaitlistSubscriber, WaitlistSubscriber (+20 more)
 
-### Community 4 - "app.ts"
-Cohesion: 0.05
-Nodes (87): generateMetadata(), SignupPage(), WHY: The auth callback route exchanges the PKCE code for a session, which, VerifiedPage(), signOutAndRedirect(), AuthBranding(), AuthBrandingProps, OAUTH_PROVIDERS (+79 more)
+### Community 4 - "button.tsx"
+Cohesion: 0.06
+Nodes (65): DynamicT, OnboardingPage(), AdminBlogCategoriesPage(), BlogCategory, EditPostPage(), AdminPostsPage(), LegalGeneratorPage(), MfaChallenge() (+57 more)
 
 ### Community 5 - "logger.ts"
 Cohesion: 0.05
-Nodes (74): AcceptInvitationTxResult, NOTE: Returns dates as ISO strings to avoid serialization issues., NOTE: Returns expiresAt as ISO string to avoid Date serialization issues., AdminTransaction, AdminTransactionStats, FAILED_SUBSCRIPTION_STATUSES, PAID_SUBSCRIPTION_STATUSES, userIdSchema (+66 more)
+Nodes (65): dynamic, dynamic, dynamic, formatCurrency(), dynamic, formatRelativeTime(), dynamic, dynamic (+57 more)
 
 ### Community 6 - "ai/index.ts"
-Cohesion: 0.05
-Nodes (41): formatContextForAI(), getFormattedUserContext(), getUserContext(), NOTE: userId, email, name, account age, and recent activity are excluded, UserContext, AI_PROVIDER_TYPES, EMBEDDING_PROVIDER_TYPES, embeddingProviderCache (+33 more)
+Cohesion: 0.11
+Nodes (28): AI_PROVIDER_TYPES, createProvider(), EMBEDDING_PROVIDER_TYPES, embeddingProviderCache, getAIProvider(), getConfiguredAIProviderType(), getConfiguredEmbeddingProviderType(), getEmbeddingProvider() (+20 more)
 
 ### Community 7 - "sidebar.tsx"
-Cohesion: 0.04
-Nodes (58): NavMain(), NavUser(), Footer(), Icons, SuperAdminSidebar(), OrgDetailSheet(), fetchMembers(), OrgDetailSheetProps (+50 more)
+Cohesion: 0.05
+Nodes (51): NavMain(), NavUser(), OrgDetailSheet(), OrgDetailSheetProps, OrgMember, ChatSearchProps, Collapsible(), CollapsibleContent() (+43 more)
 
 ### Community 8 - "ratelimit/index.ts"
-Cohesion: 0.05
-Nodes (62): getContactSubmissionById(), submitContactForm(), updateContactSubmission(), deleteNewsletterSubscriber(), entryIdSchema, subscribeSchema, subscribeToNewsletter(), addToWaitlist() (+54 more)
+Cohesion: 0.06
+Nodes (57): submitContactForm(), updateContactSubmission(), entryIdSchema, subscribeSchema, subscribeToNewsletter(), addToWaitlist(), addToWaitlistSchema, entryIdSchema (+49 more)
 
-### Community 9 - "getEffectiveUserId"
-Cohesion: 0.07
-Nodes (67): createApiKey(), NOTE: generateApiKey, hashApiKey, and validateApiKeyService, revokeApiKey(), updateApiKey(), validateApiKey(), completeOnboarding(), completeOnboardingStep(), getOnboardingStatus() (+59 more)
+### Community 9 - "createClient"
+Cohesion: 0.06
+Nodes (82): requestPayout(), createApiKey(), getApiKeys(), NOTE: generateApiKey, hashApiKey, and validateApiKeyService, revokeApiKey(), updateApiKey(), validateApiKey(), updateSeats() (+74 more)
 
 ### Community 10 - "dashboard.ts"
-Cohesion: 0.06
+Cohesion: 0.05
 Nodes (49): getActivityData(), getOverviewMetrics(), getRecentSales(), getRevenueData(), mockFallback(), withFallback(), AnalyticsPage(), dynamic (+41 more)
 
-### Community 11 - "core.ts"
-Cohesion: 0.08
-Nodes (56): getSubscriptionStatus(), createOrganization(), deleteOrganization(), getActiveOrgContext(), getOrganization(), getUserOrganizations(), switchActiveOrganization(), updateOrganization() (+48 more)
+### Community 11 - "invitations.ts"
+Cohesion: 0.09
+Nodes (55): createOrganization(), deleteOrganization(), getActiveOrgContext(), getOrganization(), getUserOrganizations(), switchActiveOrganization(), updateOrganization(), acceptInvitation() (+47 more)
 
-### Community 12 - "post-editor.tsx"
-Cohesion: 0.05
-Nodes (45): replyToTicket(), Profile, AdminPostsPage(), DOC_TYPES, LegalDoc, LegalDocType, LegalGeneratorPage(), ActivityLog (+37 more)
+### Community 12 - "dashboard/settings/page.tsx"
+Cohesion: 0.10
+Nodes (21): DatafastTracker, ErrorProps, GlobalError(), Profile, StatsGrid(), StatsGridProps, NotificationPreferences, SettingsNotifications() (+13 more)
 
 ### Community 13 - "creem.ts"
-Cohesion: 0.09
-Nodes (37): DeductCreditsResult, NOTE: This is NOT atomic. For actual usage, use `deductCredits()` which, UsageStats, isValidTierId(), PRICING_TIERS, convertAffiliateReferral(), isWebhookEventProcessed(), logWebhookEventComplete() (+29 more)
+Cohesion: 0.14
+Nodes (33): isValidTierId(), PRICING_TIERS, convertAffiliateReferral(), getCustomerIdByUserId(), isWebhookEventProcessed(), logWebhookEventComplete(), logWebhookEventStart(), savePurchase() (+25 more)
 
-### Community 14 - "csrf-provider.tsx"
-Cohesion: 0.06
-Nodes (45): deleteAiConversation(), InviteCard(), AvatarUploadProps, RecentSales(), CSRFContext, CSRFContextValue, CSRFProviderProps, useOptionalCSRF() (+37 more)
+### Community 14 - "use-chat.ts"
+Cohesion: 0.19
+Nodes (13): deleteAiConversation(), Message, clearGuestConversation(), GuestConversation, loadGuestConversationFromStorage(), RecentConversation, saveGuestConversation(), useChat() (+5 more)
 
 ### Community 15 - "chat/route.ts"
-Cohesion: 0.07
-Nodes (46): dynamic, replySchema, dynamic, GET(), statusSchema, CreateDocSchema, DeleteDocSchema, dynamic (+38 more)
+Cohesion: 0.10
+Nodes (30): dynamic, updateStatusSchema, buildMessages(), ChatRequestSchema, classifySupportIntent(), dynamic, isOfficialHours(), POST() (+22 more)
 
 ### Community 16 - "AnalyticsAdapter"
 Cohesion: 0.06
 Nodes (14): DataFastAdapter, GoogleAnalyticsAdapter, PirschAdapter, PlausibleAdapter, VercelAnalyticsAdapter, AnalyticsAdapter, AnalyticsConfig, AnalyticsProvider (+6 more)
 
 ### Community 17 - "WebhookResult"
-Cohesion: 0.11
-Nodes (17): getCustomerIdByUserId(), resolveCheckoutUserId(), saveCustomerId(), syncSubscriptionToDb(), updateProfileSubscription(), mapCreemEventType(), mapCreemStatus(), resolveProductIdToTier() (+9 more)
+Cohesion: 0.14
+Nodes (10): getUserIdByCustomerId(), resolveCheckoutUserId(), saveCustomerId(), syncSubscriptionToDb(), mapCreemEventType(), mapCreemStatus(), resolveProductIdToTier(), initLemonSqueezy() (+2 more)
 
-### Community 18 - "verifyAdmin"
-Cohesion: 0.06
-Nodes (43): getNewContactCount(), addToWaitlistSchema, approveWaitlistEntry(), entryIdSchema, getWaitlist(), getWaitlistCount(), rejectWaitlistEntry(), removeFromWaitlist() (+35 more)
+### Community 18 - "createClient"
+Cohesion: 0.10
+Nodes (28): getWaitlist(), generateMetadata(), SignupPage(), VerifiedPage(), signOutAndRedirect(), AdminConversationsPage(), dynamic, WaitlistPage() (+20 more)
 
 ### Community 19 - "voice/index.ts"
-Cohesion: 0.08
-Nodes (29): RFC-5737, ALLOWED_SCHEMES, BLOCKED_HOSTNAMES, BLOCKED_IPV4_PREFIXES, isAllowedUrl(), sanitizeUrl(), RFC-1918, createProvider() (+21 more)
+Cohesion: 0.07
+Nodes (36): dynamic, POST(), NOTE: Murf AI does NOT support STT. When VOICE_PROVIDER=murf and no, dynamic, GET(), POST(), VoiceRequestSchema, ACCEPTED_AUDIO_TYPES (+28 more)
 
 ### Community 20 - "getDefaultTierId"
-Cohesion: 0.10
-Nodes (42): buildPortalReturnUrl(), cancelSubscription(), CHECKOUT_CANCEL_PATHS, CHECKOUT_SUCCESS_PATHS, createCheckout(), getBillingData(), openBillingPortal(), PORTAL_RETURN_PATHS (+34 more)
+Cohesion: 0.08
+Nodes (49): buildPortalReturnUrl(), cancelSubscription(), CHECKOUT_CANCEL_PATHS, CHECKOUT_SUCCESS_PATHS, createCheckout(), getBillingData(), openBillingPortal(), PORTAL_RETURN_PATHS (+41 more)
 
 ### Community 21 - "prompts.ts"
 Cohesion: 0.07
 Nodes (47): collectAnswers(), AI_PROVIDER_MSG, AI_PROVIDERS, ANALYTICS_PROVIDER_MSG, ANALYTICS_PROVIDERS, API_KEY_SKIP_HINT, API_KEY_URLS, apiKeyLabel() (+39 more)
 
-### Community 22 - "super-admin/system/page.tsx"
-Cohesion: 0.06
-Nodes (28): getContactSubmissions(), getNewsletterSubscribers(), ContactsPage(), dynamic, AdminConversationsPage(), ConversationStats, NewsletterContent(), dynamic (+20 more)
+### Community 22 - "card.tsx"
+Cohesion: 0.08
+Nodes (35): InvitePageProps, DOC_TYPES, LegalDoc, LegalDocType, dynamic, DependencyInfo, dynamic, HealthStatus (+27 more)
 
 ### Community 23 - "🔒 Security Audit"
 Cohesion: 0.04
@@ -480,12 +492,12 @@ Cohesion: 0.12
 Nodes (23): BrevoProvider, extractBrevoError(), getBrevoClient(), getEmailConfig(), buildHeaders(), formatAddresses(), getEmailConfig(), getErrorMessage() (+15 more)
 
 ### Community 25 - "below-fold-sections.tsx"
-Cohesion: 0.06
-Nodes (27): CodeBlock(), CodeBlockProps, CodeBrowser(), CodeBrowserProps, DigitalProductsSection(), DigitalProductsSectionProps, SectionHeader(), SectionHeaderProps (+19 more)
+Cohesion: 0.11
+Nodes (14): SectionSkeleton(), BelowFoldSections(), ComparisonSection, FAQ, FeaturesSection, ProblemsSection, ComparisonFeature, ComparisonSection() (+6 more)
 
 ### Community 26 - "lib/config.ts"
-Cohesion: 0.09
-Nodes (30): CheckoutSuccessPage(), onRouterTransitionStart, onRequestError, register(), CACHE_TTL, cachedQuery(), CacheOptions, CacheTag (+22 more)
+Cohesion: 0.17
+Nodes (12): AdminSystemPage(), formatUptime(), onRouterTransitionStart, onRequestError, register(), EMAIL_DELIVERABILITY_CHECKLIST, getEnvironment(), IMPERSONATION_MAX_AGE_SECONDS (+4 more)
 
 ### Community 27 - "email/types.ts"
 Cohesion: 0.12
@@ -525,7 +537,7 @@ Nodes (34): For --cluster-only, For git commit hook, For /graphify add, For /gra
 
 ### Community 36 - "legal-generator/index.ts"
 Cohesion: 0.10
-Nodes (29): dynamic, VALID_TYPES, DELETE(), dynamic, idParamSchema, dynamic, idParamSchema, PATCH() (+21 more)
+Nodes (26): dynamic, VALID_TYPES, dynamic, idParamSchema, dynamic, idParamSchema, PATCH(), updateLegalSchema (+18 more)
 
 ### Community 37 - "Features"
 Cohesion: 0.06
@@ -536,8 +548,8 @@ Cohesion: 0.11
 Nodes (25): buildEnvLines(), EnvLine, EnvWritePlan, EnvWritePlanEntry, escapeEnvValue(), generateEnvContent(), hasExistingEnvFile(), planEnvWrites() (+17 more)
 
 ### Community 39 - "actions/super-admin.ts"
-Cohesion: 0.13
-Nodes (28): approveAffiliate(), approveAffiliateSchema, getAffiliateApplications(), getAffiliatePendingPayouts(), processAffiliatePayout(), processPayoutSchema, rejectAffiliate(), rejectAffiliateSchema (+20 more)
+Cohesion: 0.12
+Nodes (30): generateLegalDocAction(), generateSchema, getLegalDocsAction(), publishLegalDocAction(), publishSchema, adminDeleteOrganization(), getOrganizations(), requireAdmin() (+22 more)
 
 ### Community 40 - "🕸️ Graphify — Knowledge Graph for AI Coding Agents"
 Cohesion: 0.06
@@ -548,8 +560,8 @@ Cohesion: 0.13
 Nodes (31): isEmailEnabled(), getEmailContent(), interpolate(), sendContactNotificationEmail(), sendCreditsLowEmail(), sendEmail(), sendOnboardingDay3Email(), sendOrgMemberJoinedEmail() (+23 more)
 
 ### Community 42 - "affiliate.ts"
-Cohesion: 0.11
-Nodes (26): AffiliatePayoutMethod, AffiliateReferralSummary, applyForAffiliate(), ApplyForAffiliateInput, applyForAffiliateSchema, formatCurrencyFromCents(), getAffiliateLink(), getAffiliatePayouts() (+18 more)
+Cohesion: 0.05
+Nodes (42): AffiliatePayoutMethod, AffiliateReferralSummary, applyForAffiliate(), ApplyForAffiliateInput, applyForAffiliateSchema, formatCurrencyFromCents(), getAffiliateLink(), getAffiliatePayouts() (+34 more)
 
 ### Community 43 - "frontend/en.ts"
 Cohesion: 0.10
@@ -564,8 +576,12 @@ Cohesion: 0.10
 Nodes (15): messages, messages, IMPORTANT: All 3 locale files (en, es, fr) MUST have 100% key parity., messages, messages, messages, messages, messages (+7 more)
 
 ### Community 46 - "generatePageMetadata"
-Cohesion: 0.11
-Nodes (16): generateMetadata(), generateMetadata(), generateMetadata(), CookiePolicyPage(), generateMetadata(), generateMetadata(), PrivacyPage(), generateMetadata() (+8 more)
+Cohesion: 0.06
+Nodes (36): generateMetadata(), generateMetadata(), generateMetadata(), generateMetadata(), CookiePolicyPage(), generateMetadata(), generateMetadata(), LandingPage() (+28 more)
+
+### Community 47 - "README.md"
+Cohesion: 0.12
+Nodes (6): Agent Execution Contract, Deploy, Post-Deployment Checklist, Prerequisites, Railway Deployment, Vercel Deployment
 
 ### Community 48 - "Internationalization (i18n)"
 Cohesion: 0.07
@@ -580,12 +596,12 @@ Cohesion: 0.08
 Nodes (26): Admin Impersonation, Analytics (Universal Adapter), API Route Security Rules, Authentication & Middleware, Backend Architecture, Centralized Server Action Utilities, Code Commenting Policy, Core Stack (+18 more)
 
 ### Community 51 - "qstash/route.ts"
-Cohesion: 0.12
-Nodes (17): dynamic, handlers, POST(), processTask(), TaskHandler, TaskPayload, TaskPayloadSchema, handleCleanupWebauthn() (+9 more)
+Cohesion: 0.09
+Nodes (21): dynamic, handlers, POST(), processTask(), TaskHandler, TaskPayload, TaskPayloadSchema, handleCleanupSessions() (+13 more)
 
 ### Community 52 - "devDependencies"
 Cohesion: 0.08
-Nodes (25): babel-plugin-react-compiler, @cyclonedx/cyclonedx-npm, drizzle-kit, eslint, devDependencies, babel-plugin-react-compiler, @cyclonedx/cyclonedx-npm, drizzle-kit (+17 more)
+Nodes (25): babel-plugin-react-compiler, @cyclonedx/cyclonedx-npm, drizzle-kit, eslint, eslint-config-next, devDependencies, babel-plugin-react-compiler, @cyclonedx/cyclonedx-npm (+17 more)
 
 ### Community 53 - "📋 Schema Overview"
 Cohesion: 0.08
@@ -600,16 +616,16 @@ Cohesion: 0.08
 Nodes (24): compilerOptions, declaration, declarationMap, esModuleInterop, forceConsistentCasingInFileNames, lib, module, moduleResolution (+16 more)
 
 ### Community 56 - "Remove Organization Feature"
-Cohesion: 0.08
-Nodes (24): 1. Create Route File, 2. Route Template, 3. Webhook Route Template, 4. Streaming Route Template, 5. Rate Limiting (Public Endpoints), 6. API Usage Logging, 7. Payment Webhook Idempotency, Add API Route (+16 more)
+Cohesion: 0.09
+Nodes (15): Namespace Routing Table, Quick Decision Tree, Agent Execution Contract, Prerequisites, Remove Organization Feature, Step 10: Verify, Step 1: Disable Feature Flag, Step 2: Remove Navigation (+7 more)
 
 ### Community 57 - "super-admin/impersonation.ts"
-Cohesion: 0.18
-Nodes (21): getImpersonatedAuthUser(), getImpersonatedUserProfile(), getImpersonationStatusAction(), ImpersonatedUserProfile, startImpersonationAction(), stopImpersonationAction(), clearImpersonationCookie(), encodePayload() (+13 more)
+Cohesion: 0.13
+Nodes (20): getImpersonatedUserProfile(), getImpersonationStatusAction(), ImpersonatedUserProfile, startImpersonationAction(), stopImpersonationAction(), AuthenticatedUser, authMiddleware, base (+12 more)
 
 ### Community 58 - "pricing-section.tsx"
-Cohesion: 0.12
-Nodes (22): BillingMode, EMPTY_BILLING_CONTEXT, PricingBillingContext, PricingSection(), loadBillingContext(), PricingSectionProps, PricingToggle(), readStringProperty() (+14 more)
+Cohesion: 0.15
+Nodes (20): PricingPage(), JsonLd(), JsonLdProps, safeJsonLdStringify(), BillingMode, EMPTY_BILLING_CONTEXT, PricingBillingContext, PricingSection() (+12 more)
 
 ### Community 59 - "💬 AI Chat"
 Cohesion: 0.08
@@ -624,27 +640,27 @@ Cohesion: 0.09
 Nodes (22): 10. Analytics Providers, 11. Background Jobs Provider (Universal Adapter), 12. Upstash Redis (Rate Limiting), 13. Sentry (Error Monitoring & Performance), 14. End-to-End Testing (Playwright), 1. Application, 2. Security, 3. Environment (+14 more)
 
 ### Community 62 - "jobs/index.ts"
-Cohesion: 0.16
-Nodes (17): getBackgroundJobsProviderType(), isBackgroundJobsEnabled(), isQStashProvider(), isTriggerProvider(), handleCleanupSessions(), escapeHtml(), handleSubscriptionReminder(), SubscriptionReminderPayload (+9 more)
+Cohesion: 0.14
+Nodes (19): getBackgroundJobsProviderType(), isBackgroundJobsEnabled(), isQStashProvider(), isTriggerProvider(), handleCleanupSessions(), handleCleanupWebauthn(), escapeHtml(), handleSubscriptionReminder() (+11 more)
 
 ### Community 63 - "Mandatory Controls"
 Cohesion: 0.09
 Nodes (21): Agent Execution Contract, Audit Checklist, Authentication, Authentication And Authorization, Authorization, Infrastructure, Input And Query Validation, Input, Data, And Errors (+13 more)
 
 ### Community 64 - "logs.ts"
-Cohesion: 0.13
-Nodes (14): extractSignature(), getWebhookLogsAction(), getWebhookStatsAction(), normalizeProviderType(), retryWebhookAction(), WEBHOOK_SIGNATURE_HEADERS, WebhookLogsPage(), clampWebhookLogLimit() (+6 more)
+Cohesion: 0.16
+Nodes (7): clampWebhookLogLimit(), getWebhookLogs(), getWebhooksToRetry(), WEBHOOK_LOG_LIST_PROJECTION, WEBHOOK_LOG_RETRY_PROJECTION, WebhookLogParams, WebhookLogStats
 
 ### Community 65 - "[slug]/page.tsx"
-Cohesion: 0.16
-Nodes (17): BlogPostPage(), extractHeadings(), generateMetadata(), generateStaticParams(), getSlug(), Heading, mdxComponents, PageProps (+9 more)
+Cohesion: 0.11
+Nodes (26): BlogPage(), generateMetadata(), BlogPostPage(), extractHeadings(), generateMetadata(), generateStaticParams(), getSlug(), Heading (+18 more)
 
 ### Community 66 - "🔧 Troubleshooting"
 Cohesion: 0.09
 Nodes (22): 🧠 AI & Voice, 📊 Analytics, 🔐 Authentication, 📋 Background Jobs, 🚀 Build & Deploy, 🗄️ Database & Supabase, Dependencies, 🖥️ Development (+14 more)
 
 ### Community 67 - "⚡ God-Level Prompts"
-Cohesion: 0.09
+Cohesion: 0.10
 Nodes (21): Anti-Hallucination via Context Anchoring, ⚡ God-Level Prompts, 🔧 How to Use, 🧠 Master System Prompt, 📖 Prompt Engineering Reference, ⚡ Quick Jump, 📂 Quick Reference: File Paths, 🔌 The API Architect (+13 more)
 
 ### Community 68 - "src/types.ts"
@@ -656,12 +672,12 @@ Cohesion: 0.10
 Nodes (21): @anthropic-ai/sdk, @getbrevo/brevo, lucide-react, next-intl, @orpc/client, dependencies, @anthropic-ai/sdk, @getbrevo/brevo (+13 more)
 
 ### Community 70 - "invoices/index.ts"
-Cohesion: 0.21
-Nodes (16): dynamic, GET(), formatCurrency(), formatDate(), generateInvoicePDF(), InvoicePDF(), styles, buildInvoiceData() (+8 more)
+Cohesion: 0.24
+Nodes (14): formatCurrency(), formatDate(), generateInvoicePDF(), InvoicePDF(), styles, buildInvoiceData(), createInvoice(), generateInvoiceNumber() (+6 more)
 
 ### Community 71 - "db-sync.ts"
-Cohesion: 0.12
-Nodes (14): getTierRank(), ACTIVE_LIKE_STATUSES, getHighestActiveSubscriptionTier(), getLifetimeFallbackTier(), getPriceIdToTierMap(), getUserIdBySubscriptionId, mapPriceIdToTier(), normalizeCheckoutEmail() (+6 more)
+Cohesion: 0.11
+Nodes (16): getTierRank(), ACTIVE_LIKE_STATUSES, getHighestActiveSubscriptionTier(), getLifetimeFallbackTier(), getPriceIdToTierMap(), getUserIdBySubscriptionId, mapPriceIdToTier(), normalizeCheckoutEmail() (+8 more)
 
 ### Community 72 - "find-missing-locale-keys.ts"
 Cohesion: 0.16
@@ -672,16 +688,12 @@ Cohesion: 0.10
 Nodes (19): 1. Check Existing Components, 2. Create Component File, 3. Component Template, 4. Apply Design System, 5. Export from Index (if `components/ui/`), 6. Verify, Add UI Component, Agent Execution Contract (+11 more)
 
 ### Community 74 - "webhook-handler.ts"
-Cohesion: 0.16
-Nodes (14): dynamic, POST(), dynamic, POST(), dynamic, POST(), dynamic, POST() (+6 more)
+Cohesion: 0.15
+Nodes (15): dynamic, POST(), dynamic, POST(), dynamic, POST(), dynamic, POST() (+7 more)
 
 ### Community 75 - "app/layout.tsx"
-Cohesion: 0.13
-Nodes (16): dmSans, dynamic, fragmentMono, metadata, WHY: We use `localePrefix: 'never'` with cookie-based locale detection., RootLayout(), spaceGrotesk, CSRFProvider() (+8 more)
-
-### Community 76 - "StripeProvider"
-Cohesion: 0.23
-Nodes (3): getUserIdByCustomerId(), getStripeClient(), StripeProvider
+Cohesion: 0.12
+Nodes (17): dmSans, dynamic, fragmentMono, metadata, WHY: We use `localePrefix: 'never'` with cookie-based locale detection., RootLayout(), spaceGrotesk, MotionProvider() (+9 more)
 
 ### Community 77 - "overrides"
 Cohesion: 0.10
@@ -700,40 +712,40 @@ Cohesion: 0.11
 Nodes (18): aliases, components, hooks, lib, ui, utils, iconLibrary, registries (+10 more)
 
 ### Community 81 - "features-section.tsx"
-Cohesion: 0.11
-Nodes (3): BentoGridItem(), BentoItemProps, FeaturesSection()
+Cohesion: 0.07
+Nodes (12): SectionHeader(), SectionHeaderProps, RoiCalculator, TestimonialsGrid, BentoGridItem(), BentoItemProps, FeaturesSection(), FEATURE_HOURS (+4 more)
 
 ### Community 82 - "Steps"
 Cohesion: 0.11
 Nodes (17): 10. Verify, 1. Install the Provider SDK, 2. Create Provider File, 3. Field Mapping Checklist, 4. Batch Limit Reference, 5. Register in Factory, 6. Add Environment Variables, 7. Error Handling (+9 more)
 
 ### Community 83 - "system/health.ts"
-Cohesion: 0.17
-Nodes (14): dynamic, GET(), PublicHealthResponse, get, checkBackgroundJobs(), checkDatabase(), checkPaymentProvider(), checkRedis() (+6 more)
+Cohesion: 0.24
+Nodes (9): checkBackgroundJobs(), checkDatabase(), checkPaymentProvider(), checkRedis(), DependencyStatus, getSystemHealth(), serverStartTime, SystemHealth (+1 more)
 
-### Community 84 - "glow-card.tsx"
-Cohesion: 0.14
-Nodes (12): DatafastTracker, ErrorProps, GlobalError(), DatafastTracker, ErrorProps, ProtectedError(), StatsGrid(), StatsGridProps (+4 more)
+### Community 84 - "(protected)/error.tsx"
+Cohesion: 0.50
+Nodes (3): DatafastTracker, ErrorProps, ProtectedError()
 
 ### Community 85 - "analytics/index.ts"
-Cohesion: 0.18
-Nodes (15): AuthMethod, PROVIDER_FACTORIES, NOTE: Never pass PII (email, name, etc.) to third-party analytics., SSR_NOOP_ADAPTER, trackCheckout(), trackCTA(), trackError(), trackEvent() (+7 more)
+Cohesion: 0.13
+Nodes (28): AnalyticsPageTracker(), AnalyticsProvider(), AnalyticsScript(), useAnalyticsConsent(), hasAnalyticsConsent(), AuthMethod, getAnalyticsAdapter(), getAnalyticsProviderType() (+20 more)
 
-### Community 86 - "isDevMode"
-Cohesion: 0.26
-Nodes (14): AnalyticsPageTracker(), AnalyticsProvider(), AnalyticsScript(), useAnalyticsConsent(), hasAnalyticsConsent(), getAnalyticsAdapter(), getAnalyticsProviderType(), identifyUser() (+6 more)
+### Community 86 - "signup-form.tsx"
+Cohesion: 0.11
+Nodes (31): WHY: The auth callback route exchanges the PKCE code for a session, which, AuthBranding(), AuthBrandingProps, OAUTH_PROVIDERS, OAuthButtons(), OAuthButtonsProps, OAuthProviderConfig, PasswordStrengthMeter() (+23 more)
 
 ### Community 87 - "🤖 AI Agent Readiness"
 Cohesion: 0.12
 Nodes (16): 1. Domain-Driven Decomposition, 2. Zero `any` — Strict Types, 3. Naming Discipline, 4. Single Source of Truth, 5. Universal Adapter Pattern, 6. Server Action Consistency, 🤖 AI Agent Readiness, 🔌 AI IDE Compatibility (+8 more)
 
-### Community 88 - "developer.ts"
-Cohesion: 0.14
-Nodes (14): AppRouter, billingRouter, createKey, CreateKeySchema, developerRouter, listKeys, revokeKey, RevokeKeySchema (+6 more)
+### Community 88 - "routers/support.ts"
+Cohesion: 0.18
+Nodes (9): createTicket, CreateTicketSchema, listTickets, supportRouter, getProfile, updateProfile, UpdateProfileSchema, userRouter (+1 more)
 
-### Community 89 - "rpc/server.ts"
-Cohesion: 0.14
-Nodes (14): DependencyStatusSchema, DetailedHealthResponseSchema, details, healthRouter, PublicHealthResponseSchema, listUsers, ListUsersInputSchema, superAdminRouter (+6 more)
+### Community 89 - "routers/health.ts"
+Cohesion: 0.25
+Nodes (7): DependencyStatusSchema, DetailedHealthResponseSchema, details, get, healthRouter, PublicHealthResponseSchema, publicProcedure
 
 ### Community 90 - "state.ts"
 Cohesion: 0.29
@@ -747,9 +759,9 @@ Nodes (15): 2a. `app/actions/dashboard.ts`, 2b. `components/dashboard/tables/rec
 Cohesion: 0.12
 Nodes (15): 🧠 AI & RAG Pipeline, 📊 Analytics Adapter, 🏗️ Architecture, ⚙️ Configuration Architecture, 🗄️ Data Model, 📁 Directory Structure, 📧 Email Adapter, Entity Relationships (+7 more)
 
-### Community 93 - "isCreditsEnabled"
-Cohesion: 0.20
-Nodes (13): checkUsageLimit(), deductCredits(), getCreditsForTier(), getSupabaseClient(), getUsageStats(), isUsageBasedBillingEnabled(), resetUsage(), isCreditsEnabled() (+5 more)
+### Community 93 - "usage.ts"
+Cohesion: 0.28
+Nodes (13): checkUsageLimit(), deductCredits(), DeductCreditsResult, getCreditsForTier(), getSupabaseClient(), getUsageStats(), isUsageBasedBillingEnabled(), NOTE: This is NOT atomic. For actual usage, use `deductCredits()` which (+5 more)
 
 ### Community 94 - "constants/onboarding.ts"
 Cohesion: 0.19
@@ -759,9 +771,9 @@ Nodes (14): EXPERIENCE_LEVELS, EXPERIENCE_LEVELS_MAP, ExperienceLevel, Goal, GOA
 Cohesion: 0.13
 Nodes (15): Accessibility, 🛠️ Administrative Interface Upgrades, Bundle Optimization, Code Commenting Policy, Component Inventory & Routing, Critical Rules (Read First), Global Enter Key Pattern, Implementation Checklist (New Components) (+7 more)
 
-### Community 96 - "pricing/page.tsx"
-Cohesion: 0.23
-Nodes (12): generateMetadata(), PricingPage(), FAQ, FAQ(), FAQProps, Accordion(), AccordionContent(), AccordionItem() (+4 more)
+### Community 96 - "_relations.ts"
+Cohesion: 0.08
+Nodes (23): activityLogsRelations, affiliatePayoutsRelations, affiliatesRelations, aiConversationsRelations, aiMessagesRelations, apiKeysRelations, apiUsageLogsRelations, invoicesRelations (+15 more)
 
 ### Community 97 - "Security & Privacy"
 Cohesion: 0.13
@@ -775,6 +787,10 @@ Nodes (14): 1. Stripe, 2. Polar, 3. Lemon Squeezy, 4. Dodo Payments, 5. Creem, B
 Cohesion: 0.13
 Nodes (15): 1. Connect, 1. Create, 2. Config, 2. Environment Variables, 3. Build Settings, 4. Deploy, 5. Custom Domain, 🚀 Deployment (+7 more)
 
+### Community 100 - "PaymentProvider"
+Cohesion: 0.13
+Nodes (3): getPolarClient(), PolarProvider, PaymentProvider
+
 ### Community 101 - "setup-wizard"
 Cohesion: 0.13
 Nodes (14): CLI Flags, Development, Execution Flow, Execution Invariants, File Conflict Behavior, Infrastructure, Interactive Flow, Project Identity (+6 more)
@@ -783,13 +799,13 @@ Nodes (14): CLI Flags, Development, Execution Flow, Execution Invariants, File C
 Cohesion: 0.14
 Nodes (13): 1. Create Provider File, 2. Register in Factory, 3. Update Types, 4. Add Environment Variables, 5. Handle Embedding Gaps, 6. Add Unit Tests, 7. Update Documentation, 8. Verify (+5 more)
 
-### Community 103 - "(marketing)/page.tsx"
-Cohesion: 0.19
-Nodes (11): generateMetadata(), LandingPage(), logos, JsonLd(), JsonLdProps, safeJsonLdStringify(), BelowFoldSections(), Logo (+3 more)
+### Community 103 - "actions/user.ts"
+Cohesion: 0.13
+Nodes (18): getSubscriptionStatus(), deleteAccount(), DeleteAccountInput, deleteAccountSchema, getUser(), updateProfile(), CACHE_TAGS, CACHE_TTL (+10 more)
 
 ### Community 104 - "knowledge-base-manager.tsx"
-Cohesion: 0.16
-Nodes (12): CATEGORIES, CategoryFilter(), CategoryFilterProps, KnowledgeCategory, DocumentCard(), DocumentCardProps, DocumentEditorDialog(), DocumentEditorDialogProps (+4 more)
+Cohesion: 0.15
+Nodes (13): KnowledgeBasePage(), CATEGORIES, CategoryFilter(), CategoryFilterProps, KnowledgeCategory, DocumentCard(), DocumentCardProps, DocumentEditorDialog() (+5 more)
 
 ### Community 105 - "carousel.tsx"
 Cohesion: 0.19
@@ -835,9 +851,9 @@ Nodes (13): 1. Plan the Feature, 2. Database Changes (if needed), 3. Create Serv
 Cohesion: 0.15
 Nodes (13): 1. Enable in Supabase Dashboard, 2. Add Provider to Frontend, 3. SVG Icons, Add OAuth Provider, Agent Execution Contract, All Supabase-Supported Providers, Analytics Tracking, Checklist (+5 more)
 
-### Community 116 - "(marketing)/blog/page.tsx"
-Cohesion: 0.24
-Nodes (9): BlogPage(), generateMetadata(), BlogCard(), BlogHero(), BlogSearch(), BlogSearchProps, BlogCategory, BlogPost (+1 more)
+### Community 116 - "org-switcher.tsx"
+Cohesion: 0.13
+Nodes (17): CreateOrgDialog(), Org, Command(), CommandDialog(), CommandEmpty(), CommandGroup(), CommandInput(), CommandItem() (+9 more)
 
 ### Community 117 - "config"
 Cohesion: 0.21
@@ -855,9 +871,9 @@ Nodes (12): Available Plans, Canceling Your Subscription, Common Questions, Cred
 Cohesion: 0.15
 Nodes (13): ➕ Adding a Template, 📋 Background Safeguards, ⚙️ Configuration, 📧 Email, How It Works, 🌐 i18n Content, 🔔 Notification Preferences, Provider Factory Contract (+5 more)
 
-### Community 121 - "csrf.ts"
-Cohesion: 0.26
-Nodes (10): checkCSRF(), CSRFContextValue, generateCSRFToken(), getCSRFSecret(), getOrCreateCSRFToken(), validateCSRFDouble(), validateCSRFToken(), mockCookieStore (+2 more)
+### Community 121 - "(protected)/layout.tsx"
+Cohesion: 0.11
+Nodes (21): DashboardLayout(), DashboardBackground(), AppSidebar(), CSRFProvider(), ImpersonationBanner(), ImpersonationBannerProps, checkCSRF(), CSRFContextValue (+13 more)
 
 ### Community 122 - "security-config-check.ts"
 Cohesion: 0.17
@@ -875,9 +891,9 @@ Nodes (11): 1. Register the Locale in Config, 2. Create UI Message Catalog, 3. C
 Cohesion: 0.17
 Nodes (12): 1. Build Errors, 2. Runtime Errors, 3. Database Errors, 4. Auth Errors, 5. Payment Errors, 6. i18n Errors, Agent Execution Contract, Common Runtime Issues (+4 more)
 
-### Community 126 - "[1.0.0] - 17th August, 2026"
+### Community 126 - "[1.0.0] - 16th August, 2026"
 Cohesion: 0.17
-Nodes (11): [1.0.0] - 17th August, 2026, 🧠 AI & Intelligence, 📋 Changelog, 🚀 Core Architecture & Developer Experience, 🎨 Design System & UI, 🛡️ OWASP Top 10 (2025) — Full Compliance, 💳 Payments & Billing, 🏢 Platform Features (+3 more)
+Nodes (11): [1.0.0] - 16th August, 2026, 🧠 AI & Intelligence, 📋 Changelog, 🚀 Core Architecture & Developer Experience, 🎨 Design System & UI, 🛡️ OWASP Top 10 (2025) — Full Compliance, 💳 Payments & Billing, 🏢 Platform Features (+3 more)
 
 ### Community 127 - "📱 Mobile Responsiveness & Touch Architecture"
 Cohesion: 0.17
@@ -915,13 +931,13 @@ Nodes (11): Auth Page UI Architecture, Auth UI (`components/auth/`), Auth UI Flo
 Cohesion: 0.18
 Nodes (10): Agent Execution Contract, Commands, E2E Tests (`tests/e2e/`), Quality Gates, Repository Baseline, Setup Wizard Package, Test Inventory, Testing (+2 more)
 
-### Community 136 - "(protected)/layout.tsx"
-Cohesion: 0.25
-Nodes (8): DashboardLayout(), DashboardBackground(), AppSidebar(), ImpersonationBanner(), ImpersonationBannerProps, SidebarInset(), getCSRFToken(), isOnboardingEnabled()
+### Community 136 - "schema/users.ts"
+Cohesion: 0.12
+Nodes (15): NewNotificationPreference, NotificationPreference, notificationPreferences, NewProject, projects, AuthEvent, authEvents, NewAuthEvent (+7 more)
 
-### Community 137 - "chart.tsx"
-Cohesion: 0.25
-Nodes (9): ChartConfig, ChartContainer(), ChartContext, ChartContextProps, ChartLegendContent(), ChartTooltipContent(), getPayloadConfigFromPayload(), THEMES (+1 more)
+### Community 137 - "lib/utils.ts"
+Cohesion: 0.06
+Nodes (29): NewsletterForm(), NewsletterFormProps, DependencyStatus, HealthResponse, StatusCard(), StatusCardProps, SystemStatus(), ChartConfig (+21 more)
 
 ### Community 138 - "AI Chat & Voice"
 Cohesion: 0.18
@@ -963,9 +979,9 @@ Nodes (10): 1. Update Schema, 2. Push to Database, 3. Add RLS Policies, 4. Apply
 Cohesion: 0.20
 Nodes (8): DELETE, dynamic, GET, handler, HEAD, PATCH, POST, PUT
 
-### Community 149 - "docs/layout.tsx"
-Cohesion: 0.27
-Nodes (3): DocsRootLayout(), docsLayoutOptions, docsSource
+### Community 149 - "footer.tsx"
+Cohesion: 0.14
+Nodes (7): DocsRootLayout(), docsLayoutOptions, Footer(), Icons, BackToTop(), isDocsEnabled(), docsSource
 
 ### Community 150 - "Support Tickets"
 Cohesion: 0.20
@@ -980,12 +996,12 @@ Cohesion: 0.20
 Nodes (10): Architecture, Future (Medium Effort), ⚠️ Identified Risks, Immediate (Low Effort), ✅ Intent Classification, 🧠 LLM Security, ✅ PII Protection, 📋 Recommendations (+2 more)
 
 ### Community 154 - "PostHogAdapter"
-Cohesion: 0.33
+Cohesion: 0.29
 Nodes (3): getPostHog(), isValidHttpsUrl(), PostHogAdapter
 
-### Community 155 - "receiver.ts"
-Cohesion: 0.24
-Nodes (6): getReceiver(), parseVerifiedBody(), IMPORTANT: This function clones the request before reading the body,, verifyQStashSignature(), mockVerify, mockVerify
+### Community 155 - "updateProfileSubscription"
+Cohesion: 0.21
+Nodes (7): updateProfileSubscription(), DodoProvider, extractCustomerId(), getDodoClient(), mapDodoEventType(), mapDodoStatus(), resolveProductIdToTier()
 
 ### Community 156 - "fixtures.ts"
 Cohesion: 0.31
@@ -995,17 +1011,17 @@ Nodes (5): authenticatedTest, AuthFixtures, skipIfNoAuth(), IMPORTANT: Full enro
 Cohesion: 0.22
 Nodes (9): 1. Create Template Component, 2. Add Send Function, 3. Add i18n Content, 4. Export from Templates Index, 5. Test Locally, 6. Use in Server Action, Add Email Template, Agent Execution Contract (+1 more)
 
-### Community 158 - "users/page.tsx"
-Cohesion: 0.25
-Nodes (7): deleteUserAction(), enrichUsersWithOrgRoles(), getUsers(), AdminUsersPage(), dynamic, UsersTable(), { mockSelect, mockFrom, mockWhere, mockGroupBy }
+### Community 158 - "affiliates-client.tsx"
+Cohesion: 0.08
+Nodes (46): ContactSubmissionEntry, deleteContactSubmission(), WaitlistEntry, ApiUsageStats, Post, ContactsPage(), dynamic, ConversationStats (+38 more)
 
-### Community 159 - "super-admin/tickets/page.tsx"
-Cohesion: 0.28
-Nodes (7): getTickets(), dynamic, generateMetadata(), SupportTicketsPage(), AdminTicketsPage(), dynamic, generateMetadata()
+### Community 159 - "ai/types.ts"
+Cohesion: 0.18
+Nodes (8): NOTE: Anthropic does not provide embedding models. Set EMBEDDING_PROVIDER, NOTE: DeepSeek does not provide embedding models. Set EMBEDDING_PROVIDER, AIProviderType, ChatResponse, DEFAULT_AI_PROVIDER, EmbeddingProviderType, EmbeddingResult, IntentResult
 
-### Community 160 - "system-status.tsx"
-Cohesion: 0.25
-Nodes (6): generateMetadata(), DependencyStatus, HealthResponse, StatusCard(), StatusCardProps, SystemStatus()
+### Community 160 - "AIMessage"
+Cohesion: 0.21
+Nodes (4): AnthropicProvider, DeepSeekProvider, AIMessage, ChatOptions
 
 ### Community 161 - "Affiliate Program"
 Cohesion: 0.22
@@ -1027,16 +1043,6 @@ Nodes (7): ANALYTICS_CONSENT_CHANGED_EVENT, ANALYTICS_CONSENT_COOKIE_NAME, ANALY
 Cohesion: 0.22
 Nodes (6): nextConfig, NOTE: Content-Security-Policy is set dynamically in proxy.ts, UNSTABLE_NEXT_CONFIG_KEYS, withMDX, withNextIntl, REQUIRED_HEADERS
 
-### Community 167 - "middleware.test.ts"
-Cohesion: 0.19
-Nodes (3): mockGetUser, mockResponseCookies, {
-  mockCookieGet,
-  mockCookieSet,
-  mockCookieDelete,
-  mockSelect,
-  mockLimit,
-}
-
 ### Community 168 - "passkeys.test.ts"
 Cohesion: 0.22
 Nodes (8): mockDbDelete, mockDbInsert, mockDbSelect, mockDbUpdate, mockGetUser, mockRequireUser, mockRevalidatePath, mockRevalidateTag
@@ -1045,9 +1051,9 @@ Nodes (8): mockDbDelete, mockDbInsert, mockDbSelect, mockDbUpdate, mockGetUser, 
 Cohesion: 0.22
 Nodes (7): mockGetUserIdByCustomerId, mockIsWebhookEventProcessed, mockLogWebhookEventComplete, mockLogWebhookEventStart, mockSyncSubscriptionToDb, mockUnwrap, mockUpdateProfileSubscription
 
-### Community 170 - "affiliate-internal.test.ts"
-Cohesion: 0.22
-Nodes (5): mockInsertCalls, mockInsertResults, mockSelectResults, mockTransaction, mockUpdateCalls
+### Community 170 - "digital-products-section.tsx"
+Cohesion: 0.14
+Nodes (14): CheckoutSuccessPage(), DigitalProductsSection(), DigitalProductsSectionProps, GuestCheckoutModal(), DigitalProductsSection, DEFAULT_DOWNLOAD_EXPIRY_HOURS, DIGITAL_PRODUCTS, DigitalProduct (+6 more)
 
 ### Community 171 - "Database Schema Reference (32 tables)"
 Cohesion: 0.25
@@ -1058,8 +1064,8 @@ Cohesion: 0.36
 Nodes (4): ApiDocsPage(), ApiReferenceReact, openApiSpec, isApiReferenceEnabled()
 
 ### Community 173 - "authenticate/route.ts"
-Cohesion: 0.39
-Nodes (7): dynamic, getRpConfig(), handleOptions(), handleVerify(), phaseSchema, POST(), verifyAuthenticationSchema
+Cohesion: 0.18
+Nodes (15): dynamic, getRpConfig(), handleOptions(), handleVerify(), phaseSchema, POST(), verifyAuthenticationSchema, dynamic (+7 more)
 
 ### Community 174 - "Dashboard"
 Cohesion: 0.25
@@ -1081,9 +1087,9 @@ Nodes (6): escapeRegex(), mergeEnvContent(), MergeResult, parseEnvFile(), parseE
 Cohesion: 0.29
 Nodes (6): Adding a New Ticket Category, Agent Execution Contract, API & Actions, Architecture Guidelines, Manage Support Tickets, Super-Admin Impersonation
 
-### Community 179 - "rpc/client.ts"
-Cohesion: 0.33
-Nodes (4): Client, getBrowserCSRFToken(), link, router
+### Community 179 - "router.ts"
+Cohesion: 0.15
+Nodes (11): Client, getBrowserCSRFToken(), link, AppRouter, router, billingRouter, developerRouter, listUsers (+3 more)
 
 ### Community 180 - "mfa.test.ts"
 Cohesion: 0.29
@@ -1093,13 +1099,13 @@ Nodes (6): mockMfaChallenge, mockMfaEnroll, mockMfaGetAuthenticatorAssuranceLeve
 Cohesion: 0.29
 Nodes (6): importFactory(), MockCreemProvider, MockDodoProvider, MockLemonSqueezyProvider, MockPolarProvider, MockStripeProvider
 
-### Community 182 - "Deploy"
-Cohesion: 0.33
-Nodes (6): Agent Execution Contract, Deploy, Post-Deployment Checklist, Prerequisites, Railway Deployment, Vercel Deployment
+### Community 182 - "schema/affiliates.ts"
+Cohesion: 0.14
+Nodes (13): PayoutHistoryProps, Affiliate, AffiliatePayout, affiliatePayouts, affiliates, AffiliateStatus, NewAffiliate, NewAffiliatePayout (+5 more)
 
-### Community 183 - "getSecurityOverview"
-Cohesion: 0.40
-Nodes (6): calcDelta(), countAuthEvents(), getSecurityEvents(), getSecurityOverview(), timeRangeToMs(), SecurityDashboardPage()
+### Community 183 - "super-admin/security.ts"
+Cohesion: 0.27
+Nodes (10): calcDelta(), countAuthEvents(), getSecurityEvents(), getSecurityOverview(), SecurityEvent, SecurityOverview, SecurityStat, TimeRange (+2 more)
 
 ### Community 184 - "🧩 Component Inventory"
 Cohesion: 0.33
@@ -1117,9 +1123,9 @@ Nodes (4): FORMAT_VALIDATORS, validateApiKey(), validateApiKeys(), ValidationRes
 Cohesion: 0.33
 Nodes (4): mockDbSelect, mockDbUpdate, mockGetEffectiveUserId, mockGetUser
 
-### Community 188 - "ai-embedding-fallback.test.ts"
-Cohesion: 0.33
-Nodes (5): importFactory(), MockAnthropicProvider, MockDeepSeekProvider, MockGeminiProvider, MockOpenAIProvider
+### Community 188 - "api-usage.ts"
+Cohesion: 0.15
+Nodes (9): ApiUsageStats, UsageLogParams, ActivityLog, ApiKey, ApiUsageLog, apiUsageLogs, NewActivityLog, NewApiKey (+1 more)
 
 ### Community 189 - "ai-provider-factory.test.ts"
 Cohesion: 0.33
@@ -1129,33 +1135,29 @@ Nodes (5): importFactory(), MockAnthropicProvider, MockDeepSeekProvider, MockGem
 Cohesion: 0.40
 Nodes (5): Code Commenting Policy, Key Principles, L1 — File Header Template, L3 — Declaration Doc Examples, Layer Hierarchy
 
-### Community 192 - "contact/page.tsx"
-Cohesion: 0.40
-Nodes (3): generateMetadata(), ContactForm(), onSubmit()
+### Community 193 - "app.ts"
+Cohesion: 0.07
+Nodes (37): createProject(), deleteProject(), getProject(), getProjects(), projectSelect, updateProject(), dynamic, POST() (+29 more)
 
-### Community 193 - "delete-project.test.ts"
-Cohesion: 0.40
-Nodes (3): mockDeleteWhere, mockGetUser, mockSelectWhere
-
-### Community 194 - "csrf.test.ts"
-Cohesion: 0.40
-Nodes (3): mockCookieStore, mockGet, mockSet
+### Community 194 - "impersonation-cookie.ts"
+Cohesion: 0.22
+Nodes (9): encodePayload(), getSigningSecret(), hasRequiredFields(), IMPERSONATION_MAX_AGE_MS, ImpersonationCookiePayload, signEncodedPayload(), signImpersonationPayload(), verifySignedImpersonationCookieValue() (+1 more)
 
 ### Community 195 - "💸 Pricing"
 Cohesion: 0.40
 Nodes (4): 💸 Pricing, 💎 Stack Value Breakdown, 💰 The Agency Arbitrage, ⭐ Why Growth Is the Best-Seller
 
-### Community 196 - "alerts.ts"
-Cohesion: 0.70
-Nodes (4): checkAndAlertBruteForce(), escapeHtml(), getAlertRecipient(), sendSecurityAlert()
+### Community 196 - "downloads/index.ts"
+Cohesion: 0.26
+Nodes (9): dynamic, GET(), dynamic, GET(), isDigitalProductsEnabled(), purchases, DownloadResolution, getSignedDownloadUrl() (+1 more)
 
 ### Community 197 - "locale-parity.test.ts"
 Cohesion: 0.40
 Nodes (3): messages, messages, messages
 
-### Community 198 - "super-admin-affiliates.test.ts"
-Cohesion: 0.40
-Nodes (4): mockRequireAdmin, mockRevalidatePath, mockRevalidateTag, mockUpdateReturning
+### Community 198 - "super-admin/affiliates.ts"
+Cohesion: 0.15
+Nodes (17): approveAffiliate(), approveAffiliateSchema, getAffiliateApplications(), getAffiliatePendingPayouts(), processAffiliatePayout(), processPayoutSchema, rejectAffiliate(), rejectAffiliateSchema (+9 more)
 
 ### Community 200 - "email.test.ts"
 Cohesion: 0.40
@@ -1169,9 +1171,9 @@ Nodes (4): Avatar Image Aspect Ratio & Empty Source Normalization, Color Palette
 Cohesion: 0.50
 Nodes (3): Agent Execution Contract, Steps, Workflow: graphify
 
-### Community 203 - "getAdminTransactionsAction"
-Cohesion: 0.50
-Nodes (4): getAdminTransactionsAction(), getPriceIdToProductMap(), resolvePurchaseProductName(), resolveSubscriptionProductName()
+### Community 203 - "transactions.ts"
+Cohesion: 0.31
+Nodes (8): AdminTransaction, AdminTransactionStats, FAILED_SUBSCRIPTION_STATUSES, getAdminTransactionsAction(), getPriceIdToProductMap(), PAID_SUBSCRIPTION_STATUSES, resolvePurchaseProductName(), resolveSubscriptionProductName()
 
 ### Community 204 - "⚡ SSR / RSC Patterns"
 Cohesion: 0.50
@@ -1189,6 +1191,14 @@ Nodes (4): Library, 🎬 Motion & Animation, Physics, Staggered Fade-In
 Cohesion: 0.50
 Nodes (3): name, private, version
 
+### Community 209 - "Add API Route"
+Cohesion: 0.18
+Nodes (11): 1. Create Route File, 2. Route Template, 3. Webhook Route Template, 4. Streaming Route Template, 5. Rate Limiting (Public Endpoints), 6. API Usage Logging, 7. Payment Webhook Idempotency, Add API Route (+3 more)
+
+### Community 210 - "newsletter/page.tsx"
+Cohesion: 0.27
+Nodes (7): getNewsletterSubscribers(), NewsletterContent(), NewsletterTable(), Alert(), AlertDescription(), AlertTitle(), alertVariants
+
 ### Community 212 - "Mobile & Responsive Standards"
 Cohesion: 0.67
 Nodes (3): Auth Theme Toggle & Locale Switcher, Mobile & Responsive Standards, Responsive Spacing Standards (Per Route Group)
@@ -1205,25 +1215,73 @@ Nodes (3): FadeInStagger Pattern (Required for lists/grids), Micro-Interactions,
 Cohesion: 0.67
 Nodes (3): Scale, Tri-Font System, 🔤 Typography
 
+### Community 218 - "ssrf.ts"
+Cohesion: 0.27
+Nodes (8): RFC-5737, ALLOWED_SCHEMES, BLOCKED_HOSTNAMES, BLOCKED_IPV4_PREFIXES, isAllowedUrl(), sanitizeUrl(), RFC-1918, RFC-1918
+
+### Community 220 - "health/route.ts"
+Cohesion: 0.29
+Nodes (6): dynamic, GET(), PublicHealthResponse, HealthStatus, mockExecute, mockFetch
+
+### Community 252 - "readiness.ts"
+Cohesion: 0.27
+Nodes (9): TIER_IDS, getPaymentProviderReadiness(), normalizePaymentProvider(), PaymentProviderReadiness, PROVIDER_ENV_VARS, PROVIDER_PRICE_ENV, shouldCheckTier(), TIER_ENV_SEGMENTS (+1 more)
+
+### Community 349 - "schema/organizations.ts"
+Cohesion: 0.20
+Nodes (9): InvitationStatus, NewOrganization, NewOrgInvitation, NewOrgMember, Organization, OrgInvitation, orgInvitations, OrgMember (+1 more)
+
+### Community 350 - "developer-experience-section.tsx"
+Cohesion: 0.28
+Nodes (5): CodeBlock(), CodeBlockProps, CodeBrowser(), CodeBrowserProps, DeveloperExperience
+
+### Community 351 - "upload.ts"
+Cohesion: 0.31
+Nodes (8): AllowedBucket, PresignedUrlResponse, requestSignedUploadUrl(), uploadFile(), UploadOptions, UploadResult, uploadToSignedUrl(), validateFile()
+
+### Community 352 - "seat-limits.test.ts"
+Cohesion: 0.25
+Nodes (7): mockDbDelete, mockDbInsert, mockDbSelect, mockDbUpdate, mockFindFirst, mockFindMany, mockGetUser
+
+### Community 353 - "getContactSubmissionById"
+Cohesion: 0.33
+Nodes (6): getContactSubmissionById(), ContactPageProps, ContactSubmissionPage(), ContactDetailView(), handleStatusUpdate(), onSubmit()
+
+### Community 355 - "invoices"
+Cohesion: 0.29
+Nodes (6): Invoice, invoices, NewInvoice, NewTierCredit, TierCredit, tierCredits
+
+### Community 356 - "blog.ts"
+Cohesion: 0.29
+Nodes (6): blogCategories, BlogCategory, NewBlogCategory, NewPost, Post, posts
+
+### Community 357 - "schema/legal.ts"
+Cohesion: 0.29
+Nodes (6): GeneratedLegalDoc, generatedLegalDocs, NewGeneratedLegalDoc, NewUserLegalConsent, UserLegalConsent, userLegalConsents
+
+### Community 358 - "auth.ts"
+Cohesion: 0.33
+Nodes (5): NewPasskey, NewWebauthnChallenge, Passkey, passkeys, WebauthnChallenge
+
 ## Knowledge Gaps
 - **1942 isolated node(s):** `InvitePageProps`, `ApiReferenceReact`, `Heading`, `mdxComponents`, `PageProps` (+1937 more)
   These have ≤1 connection - possible missing edges or undocumented components.
-- **124 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **123 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `captureError()` connect `captureError` to `cn`, `ticket-list.tsx`, `CreemProvider`, `app.ts`, `logger.ts`, `ratelimit/index.ts`, `getEffectiveUserId`, `core.ts`, `post-editor.tsx`, `creem.ts`, `csrf-provider.tsx`, `chat/route.ts`, `WebhookResult`, `verifyAdmin`, `voice/index.ts`, `getDefaultTierId`, `[[...rest]]/route.ts`, `super-admin/system/page.tsx`, `postmark.ts`, `below-fold-sections.tsx`, `receiver.ts`, `super-admin/tickets/page.tsx`, `system-status.tsx`, `legal-generator/index.ts`, `actions/super-admin.ts`, `interpolate`, `affiliate.ts`, `authenticate/route.ts`, `qstash/route.ts`, `email/index.ts`, `super-admin/impersonation.ts`, `pricing-section.tsx`, `jobs/index.ts`, `contact/page.tsx`, `alerts.ts`, `invoices/index.ts`, `db-sync.ts`, `webhook-handler.ts`, `getAdminTransactionsAction`, `StripeProvider`, `handleResetUsage`, `isCreditsEnabled`, `PolarProvider`, `knowledge-base-manager.tsx`?**
-  _High betweenness centrality (0.054) - this node is a cross-community bridge._
-- **Why does `cn()` connect `cn` to `ticket-list.tsx`, `app.ts`, `sidebar.tsx`, `ratelimit/index.ts`, `chart.tsx`, `dashboard.ts`, `core.ts`, `post-editor.tsx`, `(protected)/layout.tsx`, `csrf-provider.tsx`, `super-admin/system/page.tsx`, `below-fold-sections.tsx`, `system-status.tsx`, `pricing-section.tsx`, `features-section.tsx`, `glow-card.tsx`, `pricing/page.tsx`, `(marketing)/page.tsx`, `knowledge-base-manager.tsx`, `carousel.tsx`, `(marketing)/blog/page.tsx`?**
+- **Why does `captureError()` connect `captureError` to `ticket-list.tsx`, `CreemProvider`, `button.tsx`, `logger.ts`, `ratelimit/index.ts`, `createClient`, `lib/utils.ts`, `invitations.ts`, `dashboard/settings/page.tsx`, `creem.ts`, `use-chat.ts`, `chat/route.ts`, `WebhookResult`, `createClient`, `voice/index.ts`, `getDefaultTierId`, `[[...rest]]/route.ts`, `postmark.ts`, `updateProfileSubscription`, `affiliates-client.tsx`, `legal-generator/index.ts`, `actions/super-admin.ts`, `interpolate`, `affiliate.ts`, `digital-products-section.tsx`, `authenticate/route.ts`, `qstash/route.ts`, `email/index.ts`, `super-admin/impersonation.ts`, `pricing-section.tsx`, `jobs/index.ts`, `app.ts`, `downloads/index.ts`, `db-sync.ts`, `webhook-handler.ts`, `transactions.ts`, `StripeProvider`, `newsletter/page.tsx`, `signup-form.tsx`, `handleResetUsage`, `usage.ts`, `getContactSubmissionById`, `PaymentProvider`, `actions/user.ts`, `knowledge-base-manager.tsx`, `org-switcher.tsx`?**
+  _High betweenness centrality (0.057) - this node is a cross-community bridge._
+- **Why does `cn()` connect `cn` to `ticket-list.tsx`, `button.tsx`, `sidebar.tsx`, `lib/utils.ts`, `dashboard.ts`, `invitations.ts`, `dashboard/settings/page.tsx`, `createClient`, `footer.tsx`, `card.tsx`, `below-fold-sections.tsx`, `affiliates-client.tsx`, `digital-products-section.tsx`, `generatePageMetadata`, `pricing-section.tsx`, `[slug]/page.tsx`, `features-section.tsx`, `newsletter/page.tsx`, `signup-form.tsx`, `developer-experience-section.tsx`, `knowledge-base-manager.tsx`, `carousel.tsx`, `org-switcher.tsx`?**
   _High betweenness centrality (0.039) - this node is a cross-community bridge._
-- **Why does `log` connect `logger.ts` to `cn`, `ticket-list.tsx`, `captureError`, `schema.ts`, `app.ts`, `ai/index.ts`, `ratelimit/index.ts`, `getEffectiveUserId`, `post-editor.tsx`, `creem.ts`, `csrf-provider.tsx`, `chat/route.ts`, `verifyAdmin`, `voice/index.ts`, `getDefaultTierId`, `[[...rest]]/route.ts`, `postmark.ts`, `receiver.ts`, `system-status.tsx`, `legal-generator/index.ts`, `authenticate/route.ts`, `qstash/route.ts`, `email/index.ts`, `super-admin/impersonation.ts`, `pricing-section.tsx`, `alerts.ts`, `invoices/index.ts`, `db-sync.ts`, `glow-card.tsx`, `analytics/index.ts`, `trigger/index.ts`?**
-  _High betweenness centrality (0.035) - this node is a cross-community bridge._
+- **Why does `log` connect `logger.ts` to `ticket-list.tsx`, `captureError`, `button.tsx`, `ratelimit/index.ts`, `createClient`, `lib/utils.ts`, `invitations.ts`, `dashboard/settings/page.tsx`, `creem.ts`, `chat/route.ts`, `voice/index.ts`, `getDefaultTierId`, `[[...rest]]/route.ts`, `postmark.ts`, `ai/types.ts`, `legal-generator/index.ts`, `affiliate.ts`, `authenticate/route.ts`, `qstash/route.ts`, `email/index.ts`, `super-admin/impersonation.ts`, `pricing-section.tsx`, `api-usage.ts`, `app.ts`, `downloads/index.ts`, `db-sync.ts`, `transactions.ts`, `(protected)/error.tsx`, `analytics/index.ts`, `signup-form.tsx`, `usage.ts`, `actions/user.ts`, `org-switcher.tsx`?**
+  _High betweenness centrality (0.037) - this node is a cross-community bridge._
 - **What connects `InvitePageProps`, `ApiReferenceReact`, `Heading` to the rest of the system?**
   _1942 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `cn` be split into smaller, more focused modules?**
-  _Cohesion score 0.019227811105983695 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.02215431627196333 - nodes in this community are weakly interconnected._
 - **Should `ticket-list.tsx` be split into smaller, more focused modules?**
-  _Cohesion score 0.04928806133625411 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.06700932800304588 - nodes in this community are weakly interconnected._
 - **Should `captureError` be split into smaller, more focused modules?**
-  _Cohesion score 0.0340415980846925 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.044119485064366956 - nodes in this community are weakly interconnected._

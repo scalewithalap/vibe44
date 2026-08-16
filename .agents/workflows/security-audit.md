@@ -43,7 +43,8 @@ References: `docs/security/SECURITY_AUDIT.md`, `docs/security/THREAT_MODEL.md`, 
 - Use `z.enum()` before Drizzle `eq()` on status/filter params.
 - Never return `parsed.error.flatten()` or raw schema/provider details from API routes or Server Actions.
 - Return generic/translated errors only.
-- Never use bare `.select()`; project explicit fields.
+- Never use bare `.select()` or bare `.returning()`; project explicit fields.
+- Server errors must use `log.error()` from `@/lib/system/logger` and `captureError()` from `@/lib/system/sentry` instead of raw `console.error`.
 - Confirm list limits before execution: cursor max 100, offset max 200, and domain-specific lower caps such as webhook-log reads.
 - Never build SQL with string interpolation.
 

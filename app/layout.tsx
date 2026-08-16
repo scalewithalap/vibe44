@@ -1,9 +1,10 @@
 /**
  * =============================================================================
- * APP
+ * APP ROOT LAYOUT
  * =============================================================================
  *
- * Layout component for this route.
+ * Root layout component with typography, providers, internationalization,
+ * OpenGraph / Twitter metadata, and theme management.
  *
  * =============================================================================
  */
@@ -53,32 +54,66 @@ const fragmentMono = Fragment_Mono({
 
 /**
  * Root metadata config using the central config object.
- * Override in individual pages using generateMetadata or metadata export.
+ * Configured with OpenGraph, Twitter, canonical URLs, and Googlebot directives.
  */
 export const metadata: Metadata = {
   title: {
-    default: config.app.name,
-    template: `%s - ${config.app.name}`,
+    default: `${config.app.shortName} - ${config.app.tagline}`,
+    template: `%s - ${config.app.shortName}`,
   },
   description: config.app.description,
   keywords: config.app.seo.keywords,
-  authors: [{ name: config.app.author.name }],
+  authors: [{ name: config.app.author.name, url: config.app.author.url }],
   creator: config.app.author.name,
+  publisher: config.app.author.name,
   metadataBase: new URL(config.app.url),
+  alternates: {
+    canonical: "/",
+    languages: {
+      "en-US": "/?lang=en",
+      "es-ES": "/?lang=es",
+      "fr-FR": "/?lang=fr",
+    },
+  },
   openGraph: {
     type: "website",
     locale: "en_US",
+    url: config.app.url,
+    title: `${config.app.shortName} - ${config.app.tagline}`,
+    description: config.app.description,
     siteName: config.app.name,
+    images: [
+      {
+        url: "/opengraph.webp",
+        width: 1200,
+        height: 630,
+        alt: `${config.app.name} - ${config.app.tagline}`,
+        type: "image/webp",
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
+    title: `${config.app.shortName} - ${config.app.tagline}`,
+    description: config.app.description,
+    images: ["/opengraph.webp"],
+    creator: config.app.seo.twitterHandle,
+    site: config.app.seo.twitterHandle,
   },
   robots: {
     index: true,
     follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-video-preview": -1,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+    },
   },
   generator: `${config.app.shortName} ${config.app.version}`,
   applicationName: config.app.name,
+  category: "technology",
 };
 
 // =============================================================================
@@ -90,13 +125,7 @@ export const metadata: Metadata = {
  *
  * WHY: We use `localePrefix: 'never'` with cookie-based locale detection.
  * This means page content depends on the NEXT_LOCALE cookie, which is only
- * available at request time — not at build time. Static generation is
- * incompatible with this strategy because a single pre-rendered HTML file
- * cannot serve multiple languages on the same URL.
- *
- * TRADE-OFF: All pages are SSR'd on every request. This is correct behavior
- * for cookie-based i18n but means we rely on CDN caching (Vercel Edge) for
- * performance rather than static HTML files.
+ * available at request time — not at build time.
  */
 export const dynamic = "force-dynamic";
 

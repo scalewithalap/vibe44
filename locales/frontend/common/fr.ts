@@ -205,6 +205,7 @@ const messages = {
       notFound: "Non trouvé",
       generic: "Une erreur inattendue s'est produite",
       rateLimit: "Trop de requêtes. Veuillez réessayer plus tard.",
+      tooManyRequests: "Trop de requêtes",
       invalidEmail: "Adresse email invalide",
       emailRegistered: "Email déjà enregistré",
       userNotFound: "Utilisateur introuvable",

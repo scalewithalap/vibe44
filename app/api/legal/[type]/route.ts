@@ -16,6 +16,7 @@ import { log } from "@/lib/system/logger";
 import { captureError } from "@/lib/system/sentry";
 import { checkRateLimit } from "@/lib/ratelimit/with-rate-limit";
 import { createRateLimitResponse } from "@/lib/ratelimit";
+import { getTranslations } from "next-intl/server";
 
 export const dynamic = "force-dynamic";
 
@@ -36,6 +37,7 @@ export async function GET(
   request: NextRequest,
   { params }: { params: Promise<{ type: string }> },
 ) {
+  const t = await getTranslations("Common.serverErrors");
   try {
     // Rate limit
     const rateLimitResult = await checkRateLimit(request);
@@ -49,7 +51,7 @@ export async function GET(
 
     if (!VALID_TYPES.includes(type as LegalDocType)) {
       return NextResponse.json(
-        { error: "Invalid document type" },
+        { error: t("invalidRequest") },
         { status: 400 },
       );
     }
@@ -61,7 +63,7 @@ export async function GET(
 
     if (!document) {
       return NextResponse.json(
-        { error: "Document not found" },
+        { error: t("documentNotFound") },
         { status: 404 },
       );
     }
@@ -79,7 +81,7 @@ export async function GET(
     log.error("Legal document GET error:", error);
     captureError(error, "get_legal_document");
     return NextResponse.json(
-      { error: "Failed to fetch document" },
+      { error: t("unexpectedError") },
       { status: 500 },
     );
   }

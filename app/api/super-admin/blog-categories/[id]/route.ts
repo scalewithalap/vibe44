@@ -97,7 +97,7 @@ export async function PATCH(
       .update(blogCategories)
       .set(updates)
       .where(eq(blogCategories.id, parsedParams.data.id))
-      .returning();
+      .returning({ id: blogCategories.id, name: blogCategories.name, slug: blogCategories.slug });
 
     if (!updated) {
       return NextResponse.json(
@@ -158,7 +158,7 @@ export async function DELETE(
     const [deleted] = await db
       .delete(blogCategories)
       .where(eq(blogCategories.id, parsedParams.data.id))
-      .returning();
+      .returning({ id: blogCategories.id });
 
     if (!deleted) {
       return NextResponse.json(

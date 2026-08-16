@@ -1,5 +1,7 @@
 "use server";
 
+import { log } from "@/lib/system/logger";
+
 /**
  * Admin — System Health & Usage
  * Server actions for system monitoring and usage management.
@@ -51,7 +53,7 @@ export async function getSystemHealthAction(): Promise<
 
     return { success: true, data: health };
   } catch (error) {
-    console.error("[getSystemHealthAction] Error:", error);
+    log.error("[getSystemHealthAction] Error:", error);
     const t = await getTranslations("SuperAdmin.serverActions");
     return { success: false, error: t("fetchHealthError") };
   }
@@ -103,7 +105,7 @@ export async function triggerUsageResetAction(): Promise<
 
       if (!response.ok) {
         const errorText = await response.text();
-        console.error("[triggerUsageResetAction] QStash error:", errorText);
+        log.error("[triggerUsageResetAction] QStash error:", errorText);
         return {
           success: false,
           error: t("qstashError", { status: response.status }),
@@ -138,7 +140,7 @@ export async function triggerUsageResetAction(): Promise<
       data: { messageId: `direct-${Date.now()}` },
     };
   } catch (error) {
-    console.error("[triggerUsageResetAction] Error:", error);
+    log.error("[triggerUsageResetAction] Error:", error);
     return { success: false, error: t("resetUsageError") };
   }
 }
@@ -182,7 +184,7 @@ export async function getApiUsageStatsAction(options?: {
 
     return { success: true, data: stats };
   } catch (error) {
-    console.error("[getApiUsageStatsAction] Error:", error);
+    log.error("[getApiUsageStatsAction] Error:", error);
     const t = await getTranslations("SuperAdmin.serverActions");
     return { success: false, error: t("fetchApiStatsError") };
   }

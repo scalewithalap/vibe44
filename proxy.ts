@@ -558,6 +558,10 @@ export async function proxy(request: NextRequest) {
         });
 
         // 4. Also set the CSRF cookie on the RESPONSE for the browser
+        // SECURITY NOTE: HttpOnly is intentionally omitted. The double-submit
+        // cookie pattern requires the client to read this cookie and send it
+        // as the X-CSRF-Token header. The HMAC includes the user ID so XSS
+        // could extract it, but the nonce-based CSP is the primary XSS defense.
         supabaseResponse.headers.append(
           "Set-Cookie",
           `__csrf_token=${csrfToken}; Path=/; Max-Age=3600; SameSite=Strict${!isDev ? "; Secure" : ""}`,

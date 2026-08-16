@@ -87,7 +87,8 @@ node dist/index.js --dry-run --yes --skip-install
 - Do not change pricing, billing economics, feature entitlements, or public launch claims unless explicitly requested and verified against source.
 - Never guess table names, columns, environment variables, routes, feature flags, or provider behavior.
 - Never use TypeScript `any`.
-- Never use bare Drizzle `.select()`; project explicit columns.
+- Never use bare Drizzle `.select()` or bare `.returning()`; project explicit columns.
+- Never use unformatted `console.error` in server actions or API routes; use `log.error` from `@/lib/system/logger` and `captureError` from `@/lib/system/sentry`.
 - Never read `config.features.*` directly in app code; use `is[Feature]Enabled()` helpers from `lib/config/app.ts`.
 - Never import provider SDKs directly in app code. Use the factory layer: `getPaymentProvider()`, `getAIProvider()`, `getEmbeddingProvider()`, `getEmailProvider()`, `getVoiceProvider()`, and `getBackgroundJobsProviderType()` / `isBackgroundJobsEnabled()`.
 - Never pass user-provided external redirect URLs to payment providers. Use same-origin allowlisted return paths.
@@ -117,6 +118,7 @@ node dist/index.js --dry-run --yes --skip-install
 - Recharts must use `ResponsiveContainer` with `minWidth={0}`, `minHeight={0}`, and a mounted guard.
 - Preserve RSC boundaries. Add `"use client"` only where browser APIs or client state require it.
 - Super-Admin Modules: Use standardized Glassmorphism 2.0 `CardHeader` layouts. Use the centralized `exportToCsv` (`lib/utils`) utility for table exports.
+- SEO & AEO: Use `generatePageMetadata()` / `generateArticleMetadata()` and schema.org JSON-LD helpers from `lib/seo` with `/opengraph.webp` (1200x630).
 
 ## Documentation And Agent Files
 
